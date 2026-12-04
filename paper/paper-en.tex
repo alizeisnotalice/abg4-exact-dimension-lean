@@ -1,0 +1,260 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\makeatletter
+\def\input@path{{paper/}}
+\makeatother
+\hypersetup{pdftitle={Calibrating an exact dimension for a three-dimensional Brownian exit law},pdfauthor={Haotian Tang, Yibo Peng, Zhihao Zheng}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\dimup}{\overline{\dim}_{\mathrm H}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\gain}{\frac{21667200125}{953884995657993}}
+\newcommand{\Lean}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\source}[2]{\href{https://github.com/alizeisnotalice/Math-Research-2/blob/f8cbc3d2ed6029628e29bc1adc7724d2a08357f9/bishop-icm-harmonic-measure/#1}{#2}}
+\title{Calibrating an exact dimension for a\\three-dimensional Brownian exit law}
+\author{Haotian Tang$^{1}$, Yibo Peng$^{2}$, and Zhihao Zheng$^{3}$\\[4pt]
+{\small $^{1}$ School of Mathematical Sciences, Beijing Normal University, Beijing, China (2024 entering cohort)}\\
+{\small $^{2}$ School of Mathematical Sciences, Beijing Normal University, Beijing, China (2025 entering cohort)}\\
+{\small $^{3}$ School of Physics and Astronomy, Beijing Normal University, Beijing, China (2026 entering cohort)}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a bounded connected domain in three dimensions whose Brownian first-exit law has almost-everywhere local dimension \(2+21667200125/953884995657993\). The domain has a prescribed mixture of flat and periodic replacements on its six faces. A directed quadrature certifies a negative flux entropy for the periodic profile. We transfer it to the actual polyhedral replacements by an energy and Rellich estimate, and count Brownian returns using the physical widths. This yields a strict homogeneous excess, which calibrates the mixed schedule at the stated rational endpoint.
+\end{abstract}
+
+\section{The endpoint and its physical estimates}
+Let $D\subset\R^3$ be bounded, connected and open, and let $p\in D$. For standard Brownian motion $B$ started at $p$, put $\tau_D=\inf\{t\ge0:B_t\notin D\}$ and $\omega=\mathcal L(B_{\tau_D})$. The upper Hausdorff dimension of a finite measure is
+$\dimup\mu=\inf\{\dim_{\mathrm H}E:E\text{ Borel},\ \mu(E^c)=0\}$.
+Challenge 4 asks for an example with an explicit value above two \cite{abg}.
+The extremal number $d_3$ is the supremum of such upper dimensions over domains. A value prescribed for one domain gives a lower bound for $d_3$.
+
+The proof uses the following estimates for the marked construction. On an isolated normalized root patch put $P(a\mid v)=\omega(K_{va})/\omega(K_v)$ for a positive cylinder and child, with $\omega$ the patch law. Write $X=-\log P(a\mid v)$ and $J=-\log(\ell_{va}/\ell_v)$ for information and log contraction.
+\begin{enumerate}
+\item[(H)] The homogeneous flat and periodic root laws have rates $(h_i,\chi_i)$ per generation with $\chi_i>0$, $h_0=2\chi_0$, and the positive template satisfies the signed entropy and Brownian renewal transfer \eqref{eq:physical} with the constants in Section 3.
+\item[(B)] For either $Y=X,J$ the true conditional second moments are uniformly bounded. Given $\delta>0$, some fixed $k,m$ make the conditional mean of a $k$-block divided by $k$ differ by at most $\delta$ from the corresponding homogeneous rate, uniformly at every positive prefix with $m+k$ subsequent labels of the same type. These conditions apply under the normalized isolated mixed root law in each marked face frame.
+\item[(E)] The six limiting patches cover the exit boundary up to a null seam set and are the shared boundaries of the bounded domain and their respective isolated models. For almost every address with cylinder $K_j$, width $t_j$ and endpoint $z$, eventually,
+\begin{equation}\label{eq:trap}
+ B(z,c e^{-\sqrt j}t_j)\subseteq K_j\subseteq B(z,Ct_j)
+ \quad\text{modulo null sets of its patch law}.
+\end{equation}
+The seam set consists of points outside this full union. Here $c,C>0$ are fixed.
+\end{enumerate}
+
+\begin{theorem}[Whole-law endpoint]\label{thm:target}
+There is a bounded connected open set \(D\subset\mathbb R^3\) with a pole \(p\) for which
+\[
+ \lim_{r\downarrow0}\frac{\log\omega(B(z,r))}{\log r}
+ =\dimup\omega=2+g,\qquad g=\gain ,
+ \quad\text{for }\omega\text{-almost every } z .
+\]
+The all-positive schedule has local dimension \(h_1/\chi_1>2+g\) almost everywhere. The mixed frequency is specified in \eqref{eq:mix}.
+\end{theorem}
+The construction builds on the periodic profiles, width-group estimates and mixed prescription of \cite{r33,r36,r42}. We give the physical estimates with the parameters of the coarser generator and use the whole-law comparison to assemble the six patches.
+
+\section{The periodic zero graph and the marked domain}
+For $m\in(1,3,4,7,9,12,13,16,19,21)$ let $\Lambda_m$ contain one vector from each opposite pair of triangular frequencies indexed by $i^2+j^2-ij=m$. Take $i>0$, or $i=0,j>0$, and average $\cos(iu+jv)$ over $\Lambda_m$ to obtain $F_m$. The physical covectors for the phase coordinates are $(1,0)$ and $(-1/2,\sqrt3/2)$. Put
+\[
+ G(u,v,z)=z-523/500+\sum_m a_m e^{-\sqrt m z}F_m(u,v).
+\]
+The ordered integer numerators of $10^7a_m$ are
+\[
+ (19787344,-9381309,-5847249,8671814,0,-1633475,-2246900,0,534629,524175).
+\]
+On the positive zero graph $z=T$, write $p_v=G_z$, $Q=|\nabla G|^2$ and $J_0=\sqrt Q/p_v$. All derivatives defining $Q$ use the Euclidean metric. Integrating $\Delta G=0$ on the upper epigraph in a projected period cell gives \(\langle J_0\sqrt Q\rangle=1\). The unit projected-period mean of $Q$ also equals one. Indeed, $\lvert\nabla G\rvert^2e_3-2G_z\nabla G$ is divergence-free, its flux on the lower graph in projected coordinates is $Q$, and its limiting top flux is $-1$. Thus the average of the signed entropy density $J_0\sqrt Q\,\log\sqrt Q$ equals the average of
+\[
+             H=\tfrac12(Q\log Q/p_v-Q+1).
+\]
+This identity ties the quadrature to a normalized flux.
+
+On each of $1024^2$ square phase cells a vertical slab with positive $G_z$ encloses a crossing at every horizontal point. Overlaps of neighboring slabs give a single graph by strict vertical monotonicity on the union at their common edge. The midpoint root is enclosed inside that same monotone slab. An interval jet encloses the two pure second phase derivatives of $H$ there, taking total derivatives along $G(u,v,T)=0$. For a cell of halfwidth $a=\pi/1024$, iterated midpoint quadrature has mean error at most
+$a^2(\|H_{uu}\|_\infty+\|H_{vv}\|_\infty)/6$. This follows by applying the one-dimensional Taylor formula on each coordinate line, whose linear term averages to zero. The checker sums the cellwise bounds. Explicit Taylor tails enclose exponential, logarithmic and trigonometric functions. IEEE binary64 endpoint arithmetic is enlarged outward. A floating proposal for the height receives its certification from the enclosed derivative and residual.
+
+With 17 rows per numerical block the upper endpoint for the mean of the midpoints is $-8186565145799213/2^{61}$, and the quadrature error is bounded by $1273307472840227/2^{70}$. The resulting strict bound is
+\[
+ -\langle H\rangle>3549/10^6,\quad 0<T<1.404,\quad G_z>1/8,\quad |\nabla T|<0.79 .
+\]
+Both row partitions (17 and 28) pass the strict endpoint test. Lean identifies the exact potential and its Euclidean squared gradient, constructs the \(C^2\) root graph from certified slabs, and proves the midpoint bound for the actual \(1024^2\) partition of the period integral. The directed interval checker supplies the real residual, slope and overlap data for the slabs and the midpoint and Hessian bounds for the entropy integral. The normalized periodic flux identities follow from the divergence calculations above. Section~\ref{sec:verification} gives the corresponding Lean statements.
+
+Use a unit parent square, $b=1/10$, $a=1/4$, $\epsilon=2^{-102}$,
+$w=2^{-45}$, $\delta=2^{-57}$ and $\tau=\epsilon\delta=8^{-53}$.
+In physical coordinates let $g_\epsilon=\epsilon G(x/\epsilon,z/\epsilon+2)$.
+Take a product cutoff equal to one on the square of halfwidth $a$ and zero outside halfwidth $a+w$; in each transition use $1-10t^3+15t^4-6t^5$ for $0\le t\le1$.
+The tapered graph is the top zero of $z+\chi(g_\epsilon-z)$. On the $\tau$-mesh of the square of halfwidth $c=a+2w$, set each height to the smallest multiple of \(\epsilon\delta^2/4\) greater than or equal to the zero, capped at zero. Interpolate on right triangles, using the lower-left to upper-right diagonal of each mesh square. Split the positive first-coordinate trapezoid of the flat ring by its diagonal from lower inner to upper outer vertex and rotate this choice through the other three trapezoids. Keep coplanar marks. In each facet take maximal octadic Whitney squares of relative width at most $1/8$ and clearance $10\sqrt3$ times the square width from the facet edges. Anchor the grid at the facet vertex with lexicographically first planar projection and take the normalized projection of the first parent axis as its first axis, completing with the inward unit normal. Use the first ambient coordinate axis tangent to each cube face to start the marking. Activate tied widths in lexicographic order of their address positions, comparing facet vertices and square centers in their parent frames. At each new square attach the chosen replacement in its oriented facet frame. Using a single flat parent square gives the other replacement.
+
+Interior normal pyramids have height $2b$ times distance to the edge. Under the height and slope estimates $H_0=2\epsilon$, $L=13/16$, their separation and nesting use
+\[
+ H_0+3b\tau < b(1/2-c-3b\tau),\qquad (8+b)^2(1+L^2)<300 .
+\]
+An omitted width tail after cutoff $t$ moves either side by at most $8H_0t/7$. Install one marked patch on each face of the cube, replacing outwards in decreasing physical width, and keep the cube center as pole. Adjacent root pyramid interiors are disjoint since simultaneous membership would give $u<v/5$ and $v<u/5$ for their face distances. The increasing union of the finite connected opens is connected and open, bounded by the original cube and the six root pyramids. Brownian exits on the original straight cube edges have probability zero because projection orthogonal to each line gives a planar Brownian motion, which avoids a specified point at positive times.
+
+\input{coarse-geometry}
+
+\section{The physical decrement and the strict homogeneous surplus}
+The true pre-site Green profile has central inward derivative $\lambda>0$. Comparing the post-site profile with the reflected old one plus the tapered corrector produces a residual solving an inhomogeneous elliptic equation. The Rellich estimate for its flux error is
+\[
+ Q_e \le \sqrt{64(U_1^2+512W+2\sqrt W F)}+2^{33}\epsilon+2^{29}\delta^2 .
+\]
+Here $U_0=2^{32}\epsilon^2+2^{27}\epsilon\delta^2$,
+$U_1=2^{33}\epsilon+2^{28}\delta+2^{36}\delta^2$,
+\[
+\begin{aligned}
+ F={}&2^{34}\epsilon+2^{38}\epsilon/\sqrt w+2^{19}\epsilon/w^{3/2}
+       +2^{35}\sqrt\epsilon+2^{15}\sqrt{\epsilon/w},\\
+ W={}&64\big[4\epsilon(U_1^2+(U_0/\epsilon)^2)
+ +2^{16}(2^{15}\epsilon+U_0)^2+F(2^{15}\epsilon+U_0)\big].
+\end{aligned}
+\]
+The rational replay bounds each square root by a positive rational whose square exceeds the radicand and yields $Q_e<183/10^{10}$. The actual signed entropy cost is under $4/10^6$ in normalized units, and the per-unit-core decrement is bounded below by $e=3549/10^6-(4/10^6)/a_{\min}$, with \(a_{\min}=9/50\).
+
+Let $E_k$ be the signed decrement at physical width group $k$, $A_k,G_k$ its actual incoming and group-start core masses, and $M_k\to M>0$ the root masses. The Brownian estimate required in (H) is
+\begin{equation}\label{eq:physical}
+\begin{gathered}
+ E_k\ge eA_k,\quad E_k\ge eG_k,\qquad
+ NM\le C_g\sum_{k<N}G_k+C_a\sum_{k<N}A_k+
+     B\Theta\sum_{k<N}M_k+NM\Delta,\\
+ h_1/\chi_1-2 \ge
+ \frac{1}{\log8}\liminf_{N\to\infty}\frac{1}{NM}\sum_{k<N}E_k .
+\end{gathered}
+\end{equation}
+The return calculation below decomposes first exits by their last activation. Its finite majorants yield $C_g+C_a<74.664$ and
+$B\Theta+\Delta<1/32767$, with $B=8192$, $\Theta=2^{-28}$,
+$\Delta=24\,2^{6000}\Theta^{341}/(1-\Theta)$.
+
+\begin{lemma}[Escape through a translated cone]\label{lem:cone}
+Let $V$ be a bounded open subset of $\mathbb R^3$ contained, relative to an apex $o$, in $0<r$ and $z\ge-(13/16)\sqrt{x^2+y^2}$. For $p\in V$ and $R>0$, if $|p-o|/R\le4\,8^{-24}$, then
+\[
+ \omega_V^p\{y:|y-o|\ge R\}\le
+ \frac{390625}{134971226324992}<2^{-28}.
+\]
+\end{lemma}
+\begin{proof}
+Set $t=(1-z/r)/(41/25)$. The slope gives $z/r\ge-13/\sqrt{425}>-16/25$, so $0\le t\le1$. Define $q(t)=1-10^{-8}\sum_{j=1}^{14}a_jt^j$, with coefficients in ascending order
+\[
+\begin{gathered}
+61500820,15759791,7538525,4346483,2744403,1828482,1262230,\\
+893534,644513,471696,349238,261025,196631,1197015.
+\end{gathered}
+\]
+Then $m=q(1)=502807/50000000\le q(t)\le1$. For
+$U=\sqrt{r}\,q(t)$ the Cartesian Laplacian is
+\[
+ \Delta U=r^{-3/2}\mathcal Lq,\quad
+ \mathcal Lq=(50t/41-t^2)q''+(50/41-2t)q'+\tfrac34q .
+\]
+Indeed $c=z/r$ satisfies $\nabla c\cdot\nabla r=0$, $|\nabla c|^2=(1-c^2)/r^2$ and $\Delta c=-2c/r^2$. The power coefficients of $164\cdot10^8\mathcal Lq$ are strictly negative through degree thirteen. The degree-thirteen and degree-fourteen coefficients are $-41078131525$ and $41077963755$, whose contribution is nonpositive on $[0,1]$. The accompanying exact certificate checks these integers.
+
+The function $U$ extends continuously to the apex by zero and is bounded on $\overline V$. Exhaust $V$ by relatively compact open sets and stop also at deterministic time $n$. On each compact stopped region It\^o's formula has a mean-zero stochastic integral and a nonpositive drift \cite[Theorem 7.15]{mp}. The stopping times increase to the almost surely finite exit time. Continuity and dominated convergence give $\int U\,d\omega_V^p\le U(p)$. On the outer event $U\ge m\sqrt R$ and elsewhere $U\ge0$. The charge is at most $m^{-1}\sqrt{|p-o|/R}\le 2/(m8^{12})$, as stated.
+\end{proof}
+
+To use this envelope in a coarse chart of slope $L$, suppose the physical point is within $d$ of its coarse epigraph and the boundary center within $d$ of the coarse graph. The vertical Lipschitz inequality and the horizontal triangle inequality put the fluid in a cone with apex lowered by at most $2(1+L)d$. In the inclusive width convention of \cite{r36}, $d\le(16/7)81920\epsilon r_0$, where $r_0$ is the test radius. The translated-apex displacement is then less than $2^{20}\epsilon r_0<8^{-24}r_0$. The post-group convention of \cite{r33} instead gives $4(2/7)128000\epsilon r_0<2^{18}\epsilon r_0$. A start within $8^{-24}r_0$ of the true center lies within $2\,8^{-24}r_0$ of the translated apex, whereas the original outer sphere has distance at least $r_0/2$ from that apex. Apply the lemma to the physical fluid intersected with the test ball. This argument requires an actual epigraph comparison throughout that ball.
+
+At the first exit from a deterministic post-site domain, the position and the centered future path have joint law $\omega_{\mathrm{post}}^p\otimes\mathbb P^0$. Thus a measurable bad future with section probability bounded by $\Theta$ at each eligible position has total probability at most $\Theta\omega_{\mathrm{post}}^p(\text{eligible})$, even after intersection with a later terminal event. One lower coordinate bound on the stage suffices for almost sure finite exit at a finite pole.
+There is also a normalization of the isolated flux that couples different stages without a limiting pole. Suppose $\{z>0\}\subseteq D\subseteq\{z>-H\}$, write $Z$ for the final coordinate of Brownian motion, and put $U_D(x,z)=z-\EE_{(x,z)} Z_{\tau_D}$. This function is harmonic by strong Markov. Stopping the vertical coordinate at exit or at height \(L\) and letting \(L\to\infty\) gives \(U_D\ge0\), since the endpoint height on exit is bounded and the probability of top exit is nonnegative. It is positive in the domain by the maximum principle and \(U_D\ge z\) on \(z>0\). The exterior cap bound gives continuous vanishing on the boundary by forcing the exit to stay arbitrarily near its starting boundary point in probability. Extend \(U_D\) by zero on \(D^c\).
+
+Start the stopped process with Lebesgue measure on $z=0$, counting initial positions outside $D$ as immediate exits. Its exit law $\nu$ is unchanged if the starting plane is raised to any fixed positive height. Indeed the horizontal displacement before first hitting $z=0$ is independent of the horizontal starting position, and its probability convolution preserves Lebesgue measure. This displacement has an everywhere-positive Gaussian mixture density, since the strictly positive vertical hitting time is independent of the horizontal path. Thus $\nu$ and the exit law at each pole above the plane have the same Borel null sets.
+
+To verify $\nu=\Delta U_D$ distributionally, average the initial plane over a smooth probability density $\rho$ supported in $(0,1)$. For $g(z)=\int(v-z)_+\rho(v)\,dv$ one has $g''=\rho$, $|g'|\le1$, and $g(z)=a-z$ when $z\le0$, where $a=\int v\rho(v)\,dv$. The killed occupation operator $G_D f=\EE\int_0^{\tau_D}f(B_s)\,ds$ is symmetric: at dyadic observation times, reversing the path preserves the product of Gaussian transition densities restricted to points at distance at least $\delta$ from $D^c$. Refine the dyadic mesh, then let $\delta\downarrow0$; continuity on the compact time interval gives the killed kernel. It\^o's formula at $\tau_D\wedge T$ gives $G_D\rho=2(\EE g(Z_{\tau_D})-g)$ on letting $T\to\infty$. Here $g$ is bounded along the stopped interior paths. Thus $G_D\rho$ is bounded, which makes $\int \rho G_D|\Delta\phi|$ finite for every compactly supported smooth $\phi$. Dynkin's formula, symmetry, and integration by parts yield
+\[
+ \int\phi\,d\nu=\int\rho\phi+\tfrac12\int (G_D\rho)\Delta\phi
+ =\int \EE g(Z_{\tau_D})\Delta\phi=\int U_D\Delta\phi .
+\]
+The affine difference $a-z$ drops out. For the isolated unit root, every plane point outside the closed footprint starts outside both the domain and the aperture. Its exit is immediate at that point. Restricting plane Lebesgue measure to the unit footprint gives the same finite measures on the aperture at each stage and at the limit. It also gives zero total signed mass change between stages, since the exits of that common entrance both have total mass one. All observations on the aperture can be coupled using the same initial probability on the footprint.
+
+\input{physical-comparison}
+\input{physical-ages}
+
+The factor $\log8$ in \eqref{eq:physical} belongs to physical width groups. The quantities $h_i,\chi_i$ belong to symbolic generations. Section~\ref{sec:grid} proves the last inequality in \eqref{eq:physical}.
+Cesàro convergence of $M_k$ and both estimates on the \emph{same} $E_k$ now give
+\[
+ h_1/\chi_1-2 >
+ \frac{(32766/32767)\big(3549/10^6-(4/10^6)/(9/50)\big)}
+ {(74664/1000)(2079442/10^6)}
+ =g .
+\]
+The logarithm bound follows from $\log 8=3\log2$ and $\log2<0.6931471808$.
+
+\section{Frequency, conditional means and the clock}
+\input{coding-transfer}
+
+\subsection{Calibrating the type frequency}
+Let $s=2+g$. With $A=s\chi_0-h_0\ge0$, $B'=h_1-s\chi_1>0$, put
+\begin{equation}\label{eq:mix}
+ p_*=\frac{A}{A+B'},\qquad
+ \bar h=(1-p_*)h_0+p_*h_1,\qquad
+ \bar\chi=(1-p_*)\chi_0+p_*\chi_1 .
+\end{equation}
+Then $0\le p_*<1$, $\bar\chi>0$ and $\bar h=s\bar\chi$. To select a schedule, partition generations by the square endpoints $j^2$. At these endpoints prescribe cumulative high counts $\lfloor p_*j^2\rfloor$. In an epoch place all new high labels first. An epoch has $2j+1$ positions and at most two switches including its outer endpoint. The rounding and unfinished-epoch error in the cumulative count is at most $2j+2$. It follows that the high frequency tends to $p_*$, while any fixed neighborhood of switching positions has density zero.
+
+For a fixed block length $k$, subtract from each block sum its conditional expectation given the previous blocks. Under (B) the resulting martingale differences $D_b$ have uniformly bounded second moment for fixed $k$, by Cauchy--Schwarz. Their weighted sums $T_N=\sum_{b<N}D_b/(b+1)$ form an $L^2$-bounded martingale: different increments are orthogonal by conditional centering and $\sum(b+1)^{-2}<\infty$. Hence $T_N$ converges almost surely and
+\[
+  N^{-1}\sum_{b<N}D_b=T_N-N^{-1}\sum_{b<N}T_b\longrightarrow0 .
+\]
+For disjoint $k$-blocks, the fraction whose next $m+k$ labels include a switch tends to zero; each switch affects at most $m+k$ possible starts. Uniform conditional second moments also bound the conditional means of these exceptional blocks. All other conditional means differ by at most $k\delta$ from their homogeneous predictions. The terminal incomplete block is harmless by monotonicity of the uncentered information and contraction partial sums. First sending $N\to\infty$, then using a countable sequence $\delta\downarrow0$, proves per-generation limits $\bar h,\bar\chi$ almost surely. This use of (B) allows actual returns to previous faces in the exit law.
+
+\section{From cylinders to the whole exit measure}\label{sec:whole}
+Write $I_j=-\log\omega(K_j)$ on a normalized patch. The two log radii in \eqref{eq:trap} have the form $U_j=-\log t_j+O(\sqrt j+1)$ and $L_j=-\log t_j+O(1)$. Consequently $I_j/j\to\bar h$ and both radii divided by $j$ tend to $\bar\chi$. Set $F(u)=-\log\omega(B(z,e^{-u}))$. The mass sandwich reads $F(L_j)\le I_j\le F(U_j)$. For $0<k<1/\bar\chi$, take $j=\lfloor ku\rfloor$; eventually $U_j<u$, so $\liminf F(u)/u\ge k\bar h$. For $k>1/\bar\chi$ the reverse argument using $L_j>u$ gives $\limsup F(u)/u\le k\bar h$. Passing $k\to1/\bar\chi$ and then $u=-\log r$ gives the Euclidean quotient at every address with the limits and the trapping property.
+
+Write the cube as $(-1/2,1/2)^3$ and index a face by $(i,\sigma)$, $\sigma=\pm1$. Its inward half-space is $\sigma x_i<1/2$. Inside the full pyramid,
+\[
+  |\sigma x_i-1/2|<\tfrac15(1/2-|x_j|)\qquad(j\ne i).
+\]
+Hence $|x_j|<1/2$ on both transverse axes, and $\sigma x_i>1/2-1/10>-1/2$. Each face addition, trapped in its own pyramid by nesting, belongs to the other five inward half-spaces. If $U_i$ is the isolated outward domain at a face, the six-face domain therefore satisfies $D\subseteq U_i$ for every face. At exit through a shared patch $A_i\subseteq U_i^c$, the same Brownian path stopped in $U_i$ exits immediately there. Thus $\omega_D^p|_{A_i}\le\omega_{U_i}^p|_{A_i}$. In the face frame the pole is above the original plane, so the planar entrance formula identifies the null sets of the latter restriction with those of the isolated normalized root law.
+
+Within each open face pyramid the box and corresponding isolated domain have identical boundary, because the other face additions lie in disjoint pyramids. All points of the limiting boundary away from the six open pyramids are on the original cube edges. Indeed the original open faces belong to their respective pyramids, and all new material is contained in the half pyramids, whose closures touch the walls of the full pyramids only at the original edges. The six shared patches and the polar edges therefore exhaust the box exit boundary.
+
+For finite Radon measures $\mu\ll\nu$ on Euclidean space, differentiation by centered balls gives $\mu(B(z,r))/\nu(B(z,r))\to d\mu/d\nu(z)\in(0,\infty)$ at $\mu$-almost every point. Its logarithm divided by $\log r$ tends to zero. This transfers the isolated exact exponent to the box restriction on $A_i$. A second application of differentiation, now to the box restriction against the complete box law, gives the same local exponent for the whole box measure at almost every point of the restriction. For completeness, given pointwise exponent $s$, use $t<s$ and sets of uniform small radii where $\omega(B(x,r))\le r^t$ to obtain the lower dimension bound for any full carrier by a covering argument. For $t>s$, on sets where $\omega(B(x,r))\ge r^t$ for all sufficiently small $r$, a disjoint ball selection gives finite $\HH^t$ content at every scale by enlarging its disjoint balls by a factor five. Countably many such sets cover almost all the mass. Letting $t$ tend to $s$ gives $\dimup\omega=s$.
+
+\section{From stage entropy to the terminal root}\label{sec:grid}
+
+For increasing open stages, every compact initial path segment before the finite limiting exit lies in some stage. Thus the stopped times increase to the limiting exit time and continuity gives convergence of the stopped locations. For each fixed ambient observation window whose wall has zero mass under the limiting law, the exit masses converge. At physical width $t=8^{-m}$, a grid cube of side $t$ can be divided into $1024^3$ subcubes. Any subcube meeting a stage boundary lies in the chart of radius $t/160$ centered at one of its boundary points. Its surface area is at most $2\pi(\sqrt3\,t/1024)^2$ because the graph slope is at most $13/16$. The full cap therefore has area at most $C t^2$ uniformly in $m$. If $w=\int f\,dS>0$ on a cap of area $v$, integration of the supporting line of $x\log x$ at $w/v$ gives $w\log(w/v)\le\int f\log f\,dS$. Summation over the root of mass $M_m$ yields
+\[
+ H(\text{grid at }m)\ge 2m\log8 + \log M_m -\log C - M_m^{-1}\int_{\rm root}f\log f\,dS .
+\]
+This argument requires the stated chart bound at each stage and the flux density on the actual stage boundary. For the moving grids, let $X$ and $Y$ be their labels on the same stopped path at the old and terminal boundary. Suppose $X$ takes $N$ values. At each value $j$ of $Y$, prescribe a list $L_j$ of at most $L$ nearby labels. With $\delta=\Prob(X\notin L_Y)$, the following explicit entropy estimate holds:
+\[
+ H(X)-H(Y)\le\log(2L)+\delta\log(2N).
+\]
+To prove it, assign subprobabilities $s_{ij}=\mathbf1_{i\in L_j}/(2L)+1/(2N)$. Write $p_{ij}$ for the joint masses and $r_i,c_j$ for their two marginals. Applying $\log u\le u-1$ to $u=c_js_{ij}/r_i$ and using $p_{ij}\le r_i$ gives
+$p_{ij}(\log c_j-\log r_i+\log s_{ij})\le c_js_{ij}-p_{ij}$.
+Zero joint atoms satisfy this inequality directly with $0\log0=0$. Summation gives the displayed bound. Three-dimensional cubic cells differing by at most one index on each axis need at most $27$ neighbors. On a bounded observation region at exponential spatial resolution, $\log N=O(m)$. Thus an excursion or root-crossing exceptional probability $o(1)$ suffices for $o(m)$ loss in the moving-grid entropy. Coarsening by $\lfloor\sqrt m\rfloor$ octadic scales costs at most $3\lfloor\sqrt m\rfloor\log 8$ by the maximum entropy of the fine cells in one coarse cell. The physical bound on the probability of displacement at the coarsened scale, including excursions near the root seam, remains essential.
+
+\input{grid-transfer}
+
+\section{Verification}\label{sec:verification}
+The classical proof establishes Theorem~\ref{thm:target} for the specified six-face domain. The directed R42 verifier evaluates the actual real functions by outward-enclosed endpoint arithmetic and explicit Taylor remainders. Its two receipts summarize the slabs and entropy bounds obtained from the cell calculations. The rational kernels bound the trace error and signed entropy cost, and certify the waiting-time constants and final quotient. Formula~\eqref{eq:mix} specifies the mixing frequency intrinsically from the homogeneous information and contraction rates. The numerical certification concerns the dimension endpoint and the homogeneous surplus, with the mixing frequency given in exact formula form.
+
+\paragraph{Periodic potential.}
+The file \Lean{ABG4/PeriodicGenerator.lean} defines the exact triangular spectrum, mode averages and potential. In namespace \Lean{ABG4.Periodic}, the theorems \Lean{physicalG_harmonic} and \Lean{Q_eq_physical_gradient} identify the Euclidean harmonic function and its actual squared gradient. The theorems \Lean{slab_of_residual} and \Lean{smooth_graph_of_slabs} construct a \(C^2\) zero graph from certified centered residuals and positive slab slopes on a locally finite cover with chains of overlapping slabs at shared points. The theorem \Lean{periodMean_eq_grid} identifies the normalized integral of the actual density over the phase square with the average of its \(1024^2\) cell means. The theorem \Lean{entropy_of_cell_bounds} gives the strict entropy bound from real midpoint and Hessian inequalities. The R42 enclosures of those real functions and the divergence identities identifying the compensated density with physical flux entropy are analytic and numerical inputs to this part of the argument.
+
+\paragraph{Physical site order.}
+The file \Lean{ABG4/OrganizedSites.lean} formalizes the order of all valid symbolic sites. The theorem \Lean{Rules.enumeration_level_monotone} gives the decreasing-width order, with a symbolic code for ties. Each whole width group is retained or discarded together by \Lean{Rules.exists_level_cutoff}. The corresponding finite initial segment in physical widths follows from \Lean{Layout.exists_physical_cutoff}.
+
+\Lean{Layout.Geometry.facetIncidence} derives the global incidence required by the physical stage construction from each parent's local facet geometry and sibling pyramid disjointness. Applying this result to the R42 generator requires supplying the local Whitney charts, containment and sibling separation for its actual facets.
+
+\paragraph{Brownian exit laws.}
+In \Lean{Harmonic/PoleComparison.lean}, the two theorems
+\begin{center}
+\Lean{harmonicMeasure_mutuallyAbsolutelyContinuous_of_poles}\\
+\Lean{harmonicMeasure_common_window_mutuallyAbsolutelyContinuous}
+\end{center}
+give the measure-class comparison for ordinary Brownian first exit. The first compares interior poles of a connected open domain with almost surely finite exit. The second compares the actual exit laws of two such domains on a Borel boundary patch in an open window where the domains coincide. Interior poles may be chosen separately for the two domains.
+
+The Lean endpoint assembles the six faces conditional on the calibrated estimates for the actual isolated root law. It also supplies the rooted Brownian entrance, the gated strong Markov estimate, the stage-to-ball probability interfaces, the rational constants and the clock interpolation. Deriving the true cylinder law for the explicit mixed root in Lean still requires the physical flux and return estimates for the high seed, uniform conditional long-block rates, and the boundary strip and ball trapping estimates. These estimates and the local Whitney geometry are supplied by the classical argument.
+
+\begin{thebibliography}{9}
+\bibitem{mp} P. M\"orters and Y. Peres, \emph{Brownian Motion}, Cambridge University Press, 2010, Chapter 7. \href{https://www.mi.uni-koeln.de/~moerters/book/book.pdf}{Author manuscript}.
+\bibitem{abg} M. Albert, M. Badger and A. Genschaw, \emph{One-ring Bourgain alternative and a 5-decimal bound on the dimension of harmonic measure}, Section 2, Challenge 4, \href{https://arxiv.org/html/2610.28037v1\#S2}{arXiv:2610.28037v1}.
+\bibitem{jk} D. S. Jerison and C. E. Kenig, \emph{Boundary behavior of harmonic functions in non-tangentially accessible domains}, Adv. Math. \textbf{46} (1982), 80--147. \href{https://doi.org/10.1016/0001-8708(82)90055-X}{Publisher record}.
+\bibitem{r33} H. Tang and Z. Zheng, \source{paper/ten-shell-wolff/papers/ten-shell-en.tex}{\emph{A ten-shell Wolff construction}}, sections on the corrected profile, signed entropy and finite-pole consequence.
+\bibitem{r36} H. Tang and Z. Zheng, \source{paper/ten-shell-prescription/proof-source-en.md}{\emph{Prescribing the dimension of harmonic measure with a ten-shell generator}}, sections on edge tails, homogeneous blocks and the full boundary.
+\bibitem{r42} \source{paper/coarser-wolff/proof.md}{\emph{Coarser physical realization of a ten-shell Brownian example}} and its \source{paper/coarser-wolff/mixed-transfer.md}{mixed transfer}, archived research sources, round 42.
+\end{thebibliography}
+\end{document}
