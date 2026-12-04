@@ -233,3 +233,62 @@
 'ABG4.OctadicWhitney.markedCatalog_finite_level' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ABG4.OctadicWhitney.orientedWindow_projects_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ABG4.OctadicWhitney.sameFacet_windows_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FacetSlopes.taperRoot_hessian_operator_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FacetSlopes.r42_profile_slope_from_phase_jet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FlatRate.flat_rate_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FlatRate.flat_tree_cylinder_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FlatRate.pole_aperture_exactDimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.JetCellCertificate.centerRawBoxWith_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.JetCellCertificate.cellAverage_upper_of_jet_boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.JetCellCertificate.slab_of_centered_raw_enclosures' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.RowReplayPair.slab_replayed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.RowReplayPair.midpoint_exists_replayed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.RowReplayPair.shared_crossing_replayed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.RowReplayPair.actualHessian_negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedCenterReplayPair.fixed_jet_cache_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedCenterReplayPair.fixedModel_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.eventually_conditional_block_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.exists_common_block_and_run_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ae_schedule_rate_of_conditional_block_means' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ae_condExp_eq_prefixWordIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Harmonic.MeasurePowerBound.discrete_information' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.smoothRellich_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.smoothRellich_R42_trace_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalEntropyNear.core_after_period_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalEntropyNear.certified_shared_near_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalEntropyNear.normalized_site_decrement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalEntropyNear.signed_site_decrement_rescale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ReflectedKernel.oddHalfBallData_normal_probability_average' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ReflectedKernel.harmonicMeasure_translatedHalfBall_cap_axis_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ReflectedKernel.abs_laplacian_oddHalfBallData_normal_le_at_47_100' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalPotentialCorrection.exists_positive_physical_inwardDerivative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalPotentialCorrection.traceBound_lt_two_pow_thirteen_eps_of_physical_site' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.OrientedFacetWindows.roundedLocalFacetGeometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.OrientedFacetWindows.rounded_cap_inter_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalLongRunGeometry.uniform_root_atoms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ae_physical_cylinders_of_wordLaws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.center_box_endpoint_of_physical_wordLaws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Harmonic.harmonicMeasure_map_affineSimilarity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Harmonic.harmonicMeasure_similarity_map_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedLayout.mixedGraft_eq_address_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedLayout.generatorBounds_of_phaseJet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedLayout.flat_actual_cylinder_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedLayout.mixedBox_endpoint_of_actual_wordLaws' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalAge.physical_pre_group_excursion_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalAge.physical_post_site_age_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalEntropyFar.brownian_far_log_moment_of_local_caps' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalEntropyFar.far_correction' depends on axioms: [propext, Classical.choice, Quot.sound]

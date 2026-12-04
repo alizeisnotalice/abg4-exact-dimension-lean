@@ -1,5 +1,7 @@
 # Calibrating an exact dimension for a three-dimensional Brownian exit law
 
+Haotian Tang, Yibo Peng, and Zhihao Zheng
+
 [English manuscript](paper/paper-en.pdf) · [LaTeX source](paper/paper-en.tex) · [Theorem correspondence](THEOREMS.md)
 
 ## Classical result
@@ -8,11 +10,11 @@ The manuscript proves that the ordinary Brownian first-exit law at the center of
 
 ## Lean result
 
-The Lean development constructs a bounded connected open cube graft from six isometric copies of one horizontal root. Its center-pole law has the displayed exact local exponent and upper Hausdorff dimension if the actual root aperture law satisfies the calibrated cylinder estimates. The six-face proof uses the polarity of the cube edges, finite exits in the isolated face domains, and dominated-measure differentiation. Lean also verifies the passage from uniform exponential log-width tails on the true prefix cylinders to the second moments used in the block strong law. The explicit mixed root and its physical long-block estimates remain to be formalized.
+The Lean development constructs a bounded connected open cube graft from six isometric copies of one horizontal root. The physical word theorem uses the actual normalized Brownian prefix laws and the exact mixing density to give the calibrated cylinder estimates under its stated assumptions. These include long-run word probabilities, incoming power and moment estimates, and Euclidean ball trapping. The six-face proof uses the polarity of the cube edges, finite exits in the isolated face domains, and dominated-measure differentiation. [Physical word laws](ABG4/PhysicalPrefixLaws.lean) · [Six-face endpoint](ABG4/FaceEndpoint.lean)
 
-The periodic generator and tapered graph use the actual triangular Fourier potential. Vertical and horizontal derivative inequalities propagate from the periodic zero to the taper region. The central triangular grid and eight ring facets use symbolic finite indices and exact upward nodal rounding. Every marked facet has a maximal octadic Whitney catalog. Periodic divergence identities identify the compensated entropy with physical signed surface entropy. The first phase cell has a kernel-checked root slab and lower vertical derivative. The directed whole-grid integration is replayed by the numerical certificate program. [Tapered graph](ABG4/TaperedGenerator.lean) · [Whitney sites](ABG4/OctadicWhitney.lean) · [Periodic flux](ABG4/PeriodicFlux.lean) · [First-cell certificate](ABG4/PeriodicInterval.lean)
+The periodic generator and tapered graph use the actual triangular Fourier potential. The central mesh and the eight ring facets use exact upward nodal rounding. The oriented Whitney windows are disjoint and have the prescribed old fluid under the central slope and taper bounds. Periodic divergence identifies the compensated entropy with physical signed surface entropy. Lean has replayed two adjacent R42 cells, including their midpoint brackets, common crossing and Hessian signs. Whole-grid integration is replayed by the directed numerical verifier. [Tapered graph](ABG4/TaperedGenerator.lean) · [Oriented windows](ABG4/OrientedFacetWindows.lean) · [Periodic flux](ABG4/PeriodicFlux.lean) · [Adjacent-cell replay](checks/R42-pair-replay.md)
 
-The planar entrance law is locally finite and equals the distributional Laplacian of height minus the expected exit height. For nested stages the common finite planar footprint gives a positive continuation gain on the shared boundary and exact total mass balance. The explicit cone barrier gives the Brownian escape bound under the stated punctured-sector containment. The actual polyhedral trace estimates, waiting-time assembly and terminal cylinder estimates remain inputs to the endpoint. [Planar flux](Harmonic/PlanarFlux.lean) · [Mass balance](Harmonic/PlanarBalance.lean) · [Cone escape](ABG4/ConeExit.lean)
+The planar entrance law is locally finite and equals the distributional Laplacian of height minus the expected exit height. Nested stages give an exact total mass balance and a positive continuation gain on the shared boundary. Lean proves the normalized physical potential correction from the stated flat-site geometry, the smooth Rellich trace bound, and the near entropy comparison given the projected trace estimate. The rounded-graph trace, far entropy, waiting-time budget and terminal cylinder estimates still enter the proof of the strict surplus and the final mixed-root rates. [Planar flux](Harmonic/PlanarFlux.lean) · [Potential correction](ABG4/PhysicalPotentialCorrection.lean) · [Smooth trace](ABG4/RellichSmooth.lean) · [Near entropy](ABG4/PhysicalEntropyNear.lean)
 
 ## Reproduction
 
@@ -36,7 +38,7 @@ The full replay writes newly generated receipts to a temporary directory and com
 
 The full replay completed with exit status 0 on 2026-12-05 using Python 3.13.18, NumPy 2.5.4, and a temporary directory on the data volume. Both 1024×1024 grids were recomputed with outward-enclosed IEEE binary64 interval arithmetic and explicit Taylor remainders. The replay checked that each enclosed midpoint root belongs to the monotone slab used for its Hessian bound. The regenerated receipts matched the archived SHA-256 digests.
 
-The default Lake build passed. An independent fresh kernel replay of `Harmonic.PlanarFlux` exited successfully in 324.14 seconds. [Lake output](certificates/build.txt) · [Axiom output](certificates/axioms.txt)
+The default Lake build completed 8,338 jobs. All 262 axiom queries used only `propext`, `Classical.choice`, and `Quot.sound`. Fresh kernel replays of `Harmonic.PlanarFlux` and `ABG4.PhysicalPrefixLaws` exited successfully in 324.14 and 344.08 seconds, respectively. [Lake output](certificates/build.txt) · [Axiom output](certificates/axioms.txt)
 
 | Row block | Receipt SHA-256 |
 | --- | --- |
