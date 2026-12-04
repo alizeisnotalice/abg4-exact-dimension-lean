@@ -10,6 +10,10 @@ The manuscript proves that the ordinary Brownian first-exit law at the center of
 
 The Lean development constructs a bounded connected open cube graft from six isometric copies of one horizontal root. Its center-pole law has the displayed exact local exponent and upper Hausdorff dimension if the actual root aperture law satisfies the calibrated cylinder estimates. The six-face proof uses the polarity of the cube edges, finite exits in the isolated face domains, and dominated-measure differentiation. Lean also verifies the passage from uniform exponential log-width tails on the true prefix cylinders to the second moments used in the block strong law. The explicit mixed root and its physical long-block estimates remain to be formalized.
 
+The periodic generator and tapered graph use the actual triangular Fourier potential. Vertical and horizontal derivative inequalities propagate from the periodic zero to the taper region. The central triangular grid and eight ring facets use symbolic finite indices and exact upward nodal rounding. Every marked facet has a maximal octadic Whitney catalog. Periodic divergence identities identify the compensated entropy with physical signed surface entropy. The first phase cell has a kernel-checked root slab and lower vertical derivative. The directed whole-grid integration is replayed by the numerical certificate program. [Tapered graph](ABG4/TaperedGenerator.lean) · [Whitney sites](ABG4/OctadicWhitney.lean) · [Periodic flux](ABG4/PeriodicFlux.lean) · [First-cell certificate](ABG4/PeriodicInterval.lean)
+
+The planar entrance law is locally finite and equals the distributional Laplacian of height minus the expected exit height. For nested stages the common finite planar footprint gives a positive continuation gain on the shared boundary and exact total mass balance. The explicit cone barrier gives the Brownian escape bound under the stated punctured-sector containment. The actual polyhedral trace estimates, waiting-time assembly and terminal cylinder estimates remain inputs to the endpoint. [Planar flux](Harmonic/PlanarFlux.lean) · [Mass balance](Harmonic/PlanarBalance.lean) · [Cone escape](ABG4/ConeExit.lean)
+
 ## Reproduction
 
 Use Lean v4.36.0 and the committed Lake manifest, which pins mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
@@ -31,6 +35,8 @@ latexmk -pdf -outdir=build/tex paper/paper-en.tex
 The full replay writes newly generated receipts to a temporary directory and compares them with the two archived files. It respects the configured process temporary directory. No random seed is used. The two row partitions share the same interval arithmetic and do not constitute independent implementations.
 
 The full replay completed with exit status 0 on 2026-12-05 using Python 3.13.18, NumPy 2.5.4, and a temporary directory on the data volume. Both 1024×1024 grids were recomputed with outward-enclosed IEEE binary64 interval arithmetic and explicit Taylor remainders. The replay checked that each enclosed midpoint root belongs to the monotone slab used for its Hessian bound. The regenerated receipts matched the archived SHA-256 digests.
+
+The default Lake build passed. An independent fresh kernel replay of `Harmonic.PlanarFlux` exited successfully in 324.14 seconds. [Lake output](certificates/build.txt) · [Axiom output](certificates/axioms.txt)
 
 | Row block | Receipt SHA-256 |
 | --- | --- |

@@ -269,14 +269,15 @@ private theorem map_orthogonalPath {n : ℕ} (L : Ambient n ≃ₗᵢ[ℝ] Ambie
     exact hProj (γ t)
   simpa only [hPath, hProj] using map_rowProjectionPath_euclideanWiener hrows p
 
-private def rotateAbout {n : ℕ} (p : Ambient n) (L : Ambient n ≃ₗᵢ[ℝ] Ambient n)
+/-- Apply a linear isometry to displacement from the center. -/
+def rotateAbout {n : ℕ} (p : Ambient n) (L : Ambient n ≃ₗᵢ[ℝ] Ambient n)
     (x : Ambient n) : Ambient n := p + L (x - p)
 
-private theorem continuous_rotateAbout {n : ℕ} (p : Ambient n)
+theorem continuous_rotateAbout {n : ℕ} (p : Ambient n)
     (L : Ambient n ≃ₗᵢ[ℝ] Ambient n) : Continuous (rotateAbout p L) :=
   continuous_const.add (L.continuous.comp (continuous_id.sub continuous_const))
 
-private theorem rotateAbout_dist {n : ℕ} (p x : Ambient n)
+theorem rotateAbout_dist {n : ℕ} (p x : Ambient n)
     (L : Ambient n ≃ₗᵢ[ℝ] Ambient n) : dist (rotateAbout p L x) p = dist x p := by
   rw [rotateAbout, dist_eq_norm, dist_eq_norm, add_comm p, add_sub_cancel_right, L.norm_map]
 
@@ -297,7 +298,8 @@ private theorem map_rotatePathAbout {n : ℕ} (p : Ambient n) (L : Ambient n ≃
     map_translatePath_euclideanWiener_add, neg_add_cancel, map_orthogonalPath, map_zero,
     map_translatePath_euclideanWiener]
 
-private theorem harmonicMeasure_ball_rotate {n : ℕ} (p : Ambient n)
+/-- The centered ball exit law is invariant under isometries fixing the center. -/
+theorem harmonicMeasure_ball_rotate {n : ℕ} (p : Ambient n)
     (L : Ambient n ≃ₗᵢ[ℝ] Ambient n) (r : ℝ) {V : Set (Ambient n)} (hV : MeasurableSet V) :
     harmonicMeasure (Metric.ball p r) p (rotateAbout p L ⁻¹' V) =
       harmonicMeasure (Metric.ball p r) p V := by
@@ -470,7 +472,8 @@ theorem continuousOn_harmonicMeasure_toReal {n : ℕ} {U S : Set (Ambient n)}
         dist (poleAverage U S t p).toReal (harmonicMeasure U p S).toReal := dist_triangle4 _ _ _ _
     _ < ε := by rw [dist_comm] at hpq; linarith
 
-private theorem finiteExit_extend_to_exterior {n : ℕ} {U : Set (Ambient n)} (hU : IsOpen U)
+/-- Brownian paths started outside an open domain exit at time zero. -/
+theorem finiteExit_extend_to_exterior {n : ℕ} {U : Set (Ambient n)} (hU : IsOpen U)
     (hFin : ∀ x ∈ U, ∀ᵐ γ ∂euclideanWiener n x, exitTime U γ ≠ ⊤) (x : Ambient n) :
     ∀ᵐ γ ∂euclideanWiener n x, exitTime U γ ≠ ⊤ := by
   by_cases hx : x ∈ U

@@ -81,7 +81,7 @@ With 17 rows per numerical block the upper endpoint for the mean of the midpoint
 \[
  -\langle H\rangle>3549/10^6,\quad 0<T<1.404,\quad G_z>1/8,\quad |\nabla T|<0.79 .
 \]
-Both row partitions (17 and 28) pass the strict endpoint test. Lean identifies the exact potential and its Euclidean squared gradient, constructs the \(C^2\) root graph from certified slabs, and proves the midpoint bound for the actual \(1024^2\) partition of the period integral. The directed interval checker supplies the real residual, slope and overlap data for the slabs and the midpoint and Hessian bounds for the entropy integral. The normalized periodic flux identities follow from the divergence calculations above. Section~\ref{sec:verification} gives the corresponding Lean statements.
+Both row partitions (17 and 28) pass the strict endpoint test. Lean identifies the exact potential and its Euclidean squared gradient, constructs the \(C^2\) root graph from certified slabs, and proves the midpoint bound for the actual \(1024^2\) partition of the period integral. It certifies the slab on the first cell and the shared trigonometric enclosures for the grid midpoints. The directed R42 interval checker supplies the full-grid residual, slope and overlap data for the slabs and the midpoint and Hessian bounds for the entropy integral. The normalized periodic flux identities follow from the divergence calculations above. Section~\ref{sec:verification} gives the corresponding Lean statements.
 
 Use a unit parent square, $b=1/10$, $a=1/4$, $\epsilon=2^{-102}$,
 $w=2^{-45}$, $\delta=2^{-57}$ and $\tau=\epsilon\delta=8^{-53}$.
@@ -231,8 +231,15 @@ Zero joint atoms satisfy this inequality directly with $0\log0=0$. Summation giv
 \section{Verification}\label{sec:verification}
 The classical proof establishes Theorem~\ref{thm:target} for the specified six-face domain. The directed R42 verifier evaluates the actual real functions by outward-enclosed endpoint arithmetic and explicit Taylor remainders. Its two receipts summarize the slabs and entropy bounds obtained from the cell calculations. The rational kernels bound the trace error and signed entropy cost, and certify the waiting-time constants and final quotient. Formula~\eqref{eq:mix} specifies the mixing frequency intrinsically from the homogeneous information and contraction rates. The numerical certification concerns the dimension endpoint and the homogeneous surplus, with the mixing frequency given in exact formula form.
 
+\begingroup
+\setlength{\emergencystretch}{2em}
 \paragraph{Periodic potential.}
 The file \Lean{ABG4/PeriodicGenerator.lean} defines the exact triangular spectrum, mode averages and potential. In namespace \Lean{ABG4.Periodic}, the theorems \Lean{physicalG_harmonic} and \Lean{Q_eq_physical_gradient} identify the Euclidean harmonic function and its actual squared gradient. The theorems \Lean{slab_of_residual} and \Lean{smooth_graph_of_slabs} construct a \(C^2\) zero graph from certified centered residuals and positive slab slopes on a locally finite cover with chains of overlapping slabs at shared points. The theorem \Lean{periodMean_eq_grid} identifies the normalized integral of the actual density over the phase square with the average of its \(1024^2\) cell means. The theorem \Lean{entropy_of_cell_bounds} gives the strict entropy bound from real midpoint and Hessian inequalities. The R42 enclosures of those real functions and the divergence identities identifying the compensated density with physical flux entropy are analytic and numerical inputs to this part of the argument.
+
+\Lean{PeriodicInterval.firstCell_slab} certifies the root bracket \([1/200,1/50]\) and the derivative lower bound \(1/4\) on the entire first phase cell \([0,\pi/512]^2\), using a 48-bit dyadic interval kernel. The theorem \Lean{PhaseTable.gridTrig_sound} certifies the shared sine and cosine enclosures at the exact grid-midpoint arguments of the triangular modes. Replaying the full directed R42 slab, overlap, midpoint and Hessian calculation in Lean remains open.
+
+\paragraph{Taper and rounded generator.}
+The file \Lean{ABG4/TaperedGenerator.lean} constructs the tapered zero of the actual scaled and shifted Fourier field. The input is a periodic zero in \([0,2]\) with positive vertical derivative from the zero up to height two. The theorem \Lean{taperRoot_isGreatest} selects the highest zero on each vertical line, and \Lean{profile_height_depth} proves that the rounded graph stays between heights \(-2\epsilon\) and zero. In \Lean{ABG4/RoundedGenerator.lean}, the octadic mesh carries two affine triangles per square and eight marked flat ring cells. The theorems \Lean{triangleCell_eq_convexHull} and \Lean{exists_ringCell} give the cell geometry and ring cover. At each node, \Lean{roundedProfile_height_node} identifies the stored height with the exact upward-rounded rational.
 
 \paragraph{Physical site order.}
 The file \Lean{ABG4/OrganizedSites.lean} formalizes the order of all valid symbolic sites. The theorem \Lean{Rules.enumeration_level_monotone} gives the decreasing-width order, with a symbolic code for ties. Each whole width group is retained or discarded together by \Lean{Rules.exists_level_cutoff}. The corresponding finite initial segment in physical widths follows from \Lean{Layout.exists_physical_cutoff}.
@@ -247,7 +254,15 @@ In \Lean{Harmonic/PoleComparison.lean}, the two theorems
 \end{center}
 give the measure-class comparison for ordinary Brownian first exit. The first compares interior poles of a connected open domain with almost surely finite exit. The second compares the actual exit laws of two such domains on a Borel boundary patch in an open window where the domains coincide. Interior poles may be chosen separately for the two domains.
 
-The Lean endpoint assembles the six faces conditional on the calibrated estimates for the actual isolated root law. It also supplies the rooted Brownian entrance, the gated strong Markov estimate, the stage-to-ball probability interfaces, the rational constants and the clock interpolation. Deriving the true cylinder law for the explicit mixed root in Lean still requires the physical flux and return estimates for the high seed, uniform conditional long-block rates, and the boundary strip and ball trapping estimates. These estimates and the local Whitney geometry are supplied by the classical argument.
+\paragraph{Entrance flux and cone escape.}
+The theorem \Lean{planarEntranceMeasure_distributionalFlux} in
+\Lean{Harmonic/PlanarFlux.lean} identifies the actual planar entrance measure with \(\Delta U_D\) and proves its finiteness on compact sets for outward open domains with a lower height bound. In \Lean{Harmonic/PlanarBalance.lean}, the theorem \Lean{planarEntranceMeasure_nested_balance} proves the balance of removed, replacement and shared flux for nested stages with a finite entrance footprint. The theorem \Lean{signedFluxEntropy_rescale_cancel} verifies the resulting logarithmic cancellation under rescaling for integrable entropy and mass differences.
+
+In \Lean{ABG4/ConeExit.lean}, the theorem \Lean{exit_charge_in_punctured_cone} proves Lemma~\ref{lem:cone}'s numerical bound for the actual Brownian exit law of a bounded open subset of the punctured cone. Its proof derives the stopped supermean inequality under these geometric hypotheses.
+
+The Lean endpoint assembles the six faces conditional on the calibrated estimates for the actual isolated root law. It also supplies the rooted Brownian entrance, gated strong Markov estimate, stage-to-ball probability interfaces, rational constants and clock interpolation. The remaining physical work in Lean includes verifying the generator's local Whitney geometry, the quantitative Rellich and age estimates for the actual stage laws, the uniform long-block comparison and the cylinder strip and ball trapping estimates. The classical argument supplies these estimates.
+\par
+\endgroup
 
 \begin{thebibliography}{9}
 \bibitem{mp} P. M\"orters and Y. Peres, \emph{Brownian Motion}, Cambridge University Press, 2010, Chapter 7. \href{https://www.mi.uni-koeln.de/~moerters/book/book.pdf}{Author manuscript}.
