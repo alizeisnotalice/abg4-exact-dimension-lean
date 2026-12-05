@@ -1,18 +1,4 @@
-ℹ [8244/8338] Replayed ABG4.RellichSmooth
-info: ABG4/RellichSmooth.lean:490:0: 'ABG4.Periodic.measurePreserving_cartCoordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/RellichSmooth.lean:491:0: 'ABG4.Periodic.rellichComponent_eq_physical_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/RellichSmooth.lean:492:0: 'ABG4.Periodic.smoothRellich_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/RellichSmooth.lean:493:0: 'ABG4.Periodic.abs_rellichVolumeDensity_integral_le' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/RellichSmooth.lean:494:0: 'ABG4.Periodic.smoothRellich_surfaceEnergy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/RellichSmooth.lean:495:0: 'ABG4.Periodic.smoothRellich_R42_trace_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [8328/8338] Replayed ABG4.PhysicalMixedLayoutIntegration
-info: ABG4/PhysicalMixedLayoutIntegration.lean:97:0: 'ABG4.PhysicalMixedLayout.generatorBounds_of_phaseJet' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/PhysicalMixedLayoutIntegration.lean:98:0: 'ABG4.PhysicalMixedLayout.physicalPrefixGraft_eq_mixedGraft' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/PhysicalMixedLayoutIntegration.lean:99:0: 'ABG4.PhysicalMixedLayout.prefix_clock_eq_logWidth' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/PhysicalMixedLayoutIntegration.lean:100:0: 'ABG4.PhysicalMixedLayout.prefix_word_logContraction' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/PhysicalMixedLayoutIntegration.lean:101:0: 'ABG4.PhysicalMixedLayout.flat_actual_graft_root' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/PhysicalMixedLayoutIntegration.lean:102:0: 'ABG4.PhysicalMixedLayout.flat_actual_cylinder_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ABG4/PhysicalMixedLayoutIntegration.lean:103:0: 'ABG4.PhysicalMixedLayout.mixedBox_endpoint_of_actual_wordLaws' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-Build completed successfully (8338 jobs).
+Command: lake build
+Elapsed wall time: 39.94 s
+Exit status: 0
+Build completed successfully (8504 jobs).

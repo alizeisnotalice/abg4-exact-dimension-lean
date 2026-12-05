@@ -1,0 +1,31 @@
+{
+  "stages": [
+    {
+      "grid": 256,
+      "cells": 65536,
+      "slope_unresolved": 6356,
+      "parent_overlap_lower": null
+    },
+    {
+      "grid": 512,
+      "cells": 25424,
+      "slope_unresolved": 10292,
+      "parent_overlap_lower": 0.00981234311699397
+    },
+    {
+      "grid": 1024,
+      "cells": 41168,
+      "slope_unresolved": 0,
+      "parent_overlap_lower": 0.004998042279687808
+    }
+  ],
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "source_sha256": {
+    "verify_periodic.py": "82e8fafc1ca8e6dca9539ac060559382cc2d1ea303f7bd590653f03c7edf427a",
+    "interval_cell.py": "548d67f5a8b3d1e44d92d49e27d47bfe8315f11034023374bde68585d6b832cb",
+    "lattice_modes.py": "850199b6d33a7b0a49df9594b994350062cfb7464238de352cd4882f2021e121",
+    "seed.json": "7b652baf57d18b9f2dd366a3e80fd216da15d0180d4029400dd6b1ef5fef3d13"
+  },
+  "wall_seconds": 11.316192042002513
+}

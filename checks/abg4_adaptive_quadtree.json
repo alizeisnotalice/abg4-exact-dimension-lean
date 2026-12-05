@@ -1,0 +1,56 @@
+{
+  "source_sha256": {
+    "verify_periodic.py": "82e8fafc1ca8e6dca9539ac060559382cc2d1ea303f7bd590653f03c7edf427a",
+    "interval_cell.py": "548d67f5a8b3d1e44d92d49e27d47bfe8315f11034023374bde68585d6b832cb",
+    "lattice_modes.py": "850199b6d33a7b0a49df9594b994350062cfb7464238de352cd4882f2021e121",
+    "seed.json": "7b652baf57d18b9f2dd366a3e80fd216da15d0180d4029400dd6b1ef5fef3d13"
+  },
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "block_cells": 2048,
+  "refinement": "quarter",
+  "stages": [
+    {
+      "grid": 128,
+      "checked": 16384,
+      "slope_unresolved": 3142,
+      "subdivided": 4096
+    },
+    {
+      "grid": 256,
+      "checked": 16384,
+      "slope_unresolved": 6356,
+      "subdivided": 4096
+    },
+    {
+      "grid": 512,
+      "checked": 16384,
+      "slope_unresolved": 8718,
+      "subdivided": 4096
+    },
+    {
+      "grid": 1024,
+      "checked": 16384,
+      "slope_unresolved": 0,
+      "subdivided": 0
+    }
+  ],
+  "all_cell_evaluations": 65536,
+  "leaf_count": 53248,
+  "midpoint": [
+    -0.0035472804032839456,
+    -0.0035472455282690818
+  ],
+  "quadrature_error": 0.00010171547708199495,
+  "entropy": [
+    -0.003648995880365941,
+    -0.0034455300511870863
+  ],
+  "entropy_shortfall_exact": "931974445835764983/9007199254740992000000",
+  "frozen_entropy_pass": false,
+  "slope_squared_upper": 0.6686936284293055,
+  "frozen_slope_pass": false,
+  "vertical_lower": 0.23972627856932674,
+  "minimum_overlap": 0.0006614941083475759,
+  "elapsed_seconds": 8.268504291998397
+}

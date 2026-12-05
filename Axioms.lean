@@ -299,3 +299,21 @@ example (G : Set (Ambient 3)) (hG : G ⊆ SixFaces.horizontalPyramid)
 #print axioms ABG4.PhysicalAge.physical_post_site_age_bound
 #print axioms ABG4.PhysicalEntropyFar.brownian_far_log_moment_of_local_caps
 #print axioms ABG4.PhysicalEntropyFar.far_correction
+
+#print axioms ABG4.MixedPhaseGeometry.finite_tail_closed_phase
+#print axioms ABG4.MixedPhaseGeometry.limiting_tail_closed_phase
+#print axioms ABG4.MixedPhaseGeometry.actual_limiting_bilateral_graph
+#print axioms ABG4.MixedPhaseGeometry.actual_limiting_corkscrews
+#print axioms ABG4.Periodic.capProfile_brownianCorrection_R42_trace_bound_of_collar_value
+#print axioms Harmonic.brownianGreen3_distributional_laplacian
+#print axioms Harmonic.planarEntranceMeasure_restrict_affineFace_eq
+#print axioms ABG4.PhysicalFarGreen.height_div_32_le_brownianGreen3_of_subset_halfBall
+#print axioms ABG4.actual_wordLaw_power_of_paired_returns
+#print axioms ABG4.PhysicalWordTransfer.of_pairedReturns
+#print axioms ABG4.PhysicalWordTransfer.of_stepMoments
+#print axioms ABG4.PhysicalEdgeFlux.physical_fine_flux_age_total
+#print axioms ABG4.PhysicalLongLag.physical_long_width_charge_measure
+#print axioms ABG4.SlopeBlock32.verified_blocks
+#print axioms ABG4.IntegerRectSlabs.periodic_rect_graph
+#print axioms ABG4.R42FourthQuadrature.entropy_of_fourth_boxes
+#print axioms ABG4.ExprAxisDerivative.H_line_fourth_box

@@ -292,3 +292,24 @@
  Classical.choice,
  Quot.sound]
 'ABG4.PhysicalEntropyFar.far_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedPhaseGeometry.finite_tail_closed_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedPhaseGeometry.limiting_tail_closed_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedPhaseGeometry.actual_limiting_bilateral_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedPhaseGeometry.actual_limiting_corkscrews' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.capProfile_brownianCorrection_R42_trace_bound_of_collar_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Harmonic.brownianGreen3_distributional_laplacian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Harmonic.planarEntranceMeasure_restrict_affineFace_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalFarGreen.height_div_32_le_brownianGreen3_of_subset_halfBall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.actual_wordLaw_power_of_paired_returns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalWordTransfer.of_pairedReturns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalWordTransfer.of_stepMoments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalEdgeFlux.physical_fine_flux_age_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalLongLag.physical_long_width_charge_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.SlopeBlock32.verified_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.IntegerRectSlabs.periodic_rect_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42FourthQuadrature.entropy_of_fourth_boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ExprAxisDerivative.H_line_fourth_box' depends on axioms: [propext, Classical.choice, Quot.sound]

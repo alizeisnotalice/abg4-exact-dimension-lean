@@ -1,0 +1,24 @@
+{
+  "grid": 256,
+  "rows": 256,
+  "cells": 65536,
+  "block_cells": 2048,
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "source_sha256": {
+    "verify_periodic.py": "82e8fafc1ca8e6dca9539ac060559382cc2d1ea303f7bd590653f03c7edf427a",
+    "interval_cell.py": "548d67f5a8b3d1e44d92d49e27d47bfe8315f11034023374bde68585d6b832cb",
+    "lattice_modes.py": "850199b6d33a7b0a49df9594b994350062cfb7464238de352cd4882f2021e121",
+    "seed.json": "7b652baf57d18b9f2dd366a3e80fd216da15d0180d4029400dd6b1ef5fef3d13"
+  },
+  "horizontal_axes": 2,
+  "raw_partial_keys": 52,
+  "fourth_bound_average_upper": 754.6368984138479,
+  "fourth_bound_peak": 16665.967044277786,
+  "midpoint_upper": -0.0035503566873973176,
+  "periodic_overlap_lower": 0.0001662884899844563,
+  "fourth_error_upper": 3.327922509740546e-07,
+  "entropy_upper": -0.003550023895146343,
+  "entropy_threshold_pass": true,
+  "wall_seconds": 11.08215158299572
+}

@@ -1,0 +1,36 @@
+{
+  "grid": 256,
+  "rows": 256,
+  "cells": 65536,
+  "block_cells": 2048,
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "source_sha256": {
+    "verify_periodic.py": "82e8fafc1ca8e6dca9539ac060559382cc2d1ea303f7bd590653f03c7edf427a",
+    "interval_cell.py": "548d67f5a8b3d1e44d92d49e27d47bfe8315f11034023374bde68585d6b832cb",
+    "lattice_modes.py": "850199b6d33a7b0a49df9594b994350062cfb7464238de352cd4882f2021e121",
+    "seed.json": "7b652baf57d18b9f2dd366a3e80fd216da15d0180d4029400dd6b1ef5fef3d13"
+  },
+  "horizontal_axes": 2,
+  "raw_partial_keys": 52,
+  "fourth_bound_average_upper": 341.6283534328036,
+  "fourth_bound_peak": 7556.7088332377325,
+  "midpoint_upper": -0.0035503566873973176,
+  "periodic_overlap_lower": 0.0001662884899844563,
+  "fourth_error_upper": 1.506569172199602e-07,
+  "entropy_upper": -0.0035502060304800974,
+  "entropy_threshold_pass": true,
+  "expression_sha256": "2e5336b8b142c5c7d30d5ae9f4e039d684c1a56b6e34bb5fe8feb1cbbba74bbc",
+  "directed_raw_runner_sha256": "bb07f969b6aedaa35123d0d416a4d932add8e2617ed66b10559b520ab701a89d",
+  "dag_nodes": 1624,
+  "fourth_mean_width_upper": [
+    306.1956640406722,
+    288.9364401945592
+  ],
+  "fourth_peak_width_upper": [
+    11487.58539962911,
+    10005.63406703419
+  ],
+  "fourth_average_strictly_below_755": true,
+  "wall_seconds": 7.790760334006336
+}

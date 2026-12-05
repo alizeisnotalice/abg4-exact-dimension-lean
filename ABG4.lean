@@ -63,3 +63,16 @@ public import ABG4.PhysicalMixedLayoutIntegration
 public import ABG4.PhysicalAge
 public import ABG4.PhysicalEntropyFar
 public import Harmonic.ExitSimilarity
+public import ABG4.PhysicalWordComparison
+public import ABG4.PhysicalEdgeFlux
+public import ABG4.PhysicalFarGreen
+public import ABG4.SlopeBlock32
+public import ABG4.IntegerRectSlabs
+public import ABG4.R42FourthQuadrature
+public import ABG4.ExprAxisDerivative
+public import ABG4.EntropyTaylorRecurrence
+public import ABG4.FixedPeriodicSums
+public import ABG4.PhysicalLongLag
+public import Harmonic.AffineFaceFlux
+public import ABG4.RellichBrownianValueTraceBound
+public import ABG4.MixedPhaseGeometryIntegration
