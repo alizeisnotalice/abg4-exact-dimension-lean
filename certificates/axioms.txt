@@ -384,3 +384,38 @@
  Classical.choice,
  Quot.sound]
 'ABG4.PhysicalLongLag.actual_mixed_site_aperture_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedHomogeneousFlat.actual_flat_homogeneous_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedHomogeneousAperture.homogeneous_aperture_twoSided_power' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHomogeneousCoding.actual_homogeneous_stationary_rates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHomogeneousEndpoint.actual_stationary_high_seed_and_calibrated_endpoint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHighLocalDimension.actual_pure_high_localDimension' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHighGridCoupling.actual_stage_grid_bad_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.TerminalOctadicGrid.disjoint_ball_of_color_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.TerminalOctadicGrid.card_coarsenAperture_preimage_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.eventually_octadic_terminalEntropy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.terminal_decrement_le_dimension_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_comparison_trace_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_comparison_value_trace_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_centered_forcing_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_centered_bulk_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_cartesian_l2_energy_of_ambient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.exists_r42_comparison_full_cap_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_site_rellich_trace_of_bulk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Rellich.r42_roundedRiseBudget_of_phase_jet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.ae_r42_graphJacobian_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_core_entropy_of_rellich_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedAgePartition.actual_mixed_age_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedAgePartition.actual_mixed_long_age_tail_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalMixedPreGroup.actual_preGroup_failure_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedPreGroup.tendsto_preGroupMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalRingBands.groupDensity_ring_bands_charge' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -96,11 +96,11 @@ def r42RimGradientForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space) 
       fderiv ℝ χ y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
         fderiv ℝ r42B y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)
 
-theorem r42_rim_gradient_forcing_budget
+theorem r42_rim_gradient_forcing_budget_on_window
     {D : Set Space} {o : Space} {t lam : ℝ}
-    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {K : Set (Phase × ℝ)}
+    {M : ℝ} {K : Set (Phase × ℝ)}
     (hM : 0 ≤ M) (hKm : MeasurableSet K)
-    (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
     (hAlpha : ∀ w ∈ K, w.1 ∈ r42TaperRim →
       |r42Alpha (r42OddOld D o t lam) (r42Horizontal (rellichCartesianPoint w))| ≤ 128) :
     (∫ w in K, (r42RimGradientForcing D o t lam (rellichCartesianPoint w))^2) ≤
@@ -110,8 +110,8 @@ theorem r42_rim_gradient_forcing_budget
   let q := fun w : Phase × ℝ ↦ Real.exp (-2 * (w.2 / epsilon + 2))
   let C : ℝ := (17280 / width)^2
   have hPm : MeasurableSet P := hKm.inter (isCompact_r42TaperRim.measurableSet.preimage measurable_fst)
-  have hPC : P ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M :=
-    fun _ hp ↦ hK hp.1
+  have hPC : ∀ w ∈ P, -2*epsilon ≤ w.2 ∧ w.2 ≤ M :=
+    fun w hp ↦ hK w hp.1
   have heq : (∫ w in P, F w) = ∫ w in K, F w := by
     symm
     apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hKm (show P ⊆ K from inter_subset_left)
@@ -122,9 +122,9 @@ theorem r42_rim_gradient_forcing_budget
     simp [F, r42RimGradientForcing, r42Taper_fderiv_zero_off_rim hOff]
   have hInt : IntegrableOn q P := by
     have hqc : Continuous q := by dsimp [q]; fun_prop (disch := exact epsilon_pos.ne')
-    have hH : Continuous ((profile d).height ∘ rellichHorizontalPoint) :=
-      (profile d).continuous_height.comp rellichHorizontalPoint.continuous
-    exact (hqc.continuousOn.integrableOn_compact (isCompact_rellichGraphCap hH L M)).mono_set hPC
+    exact (hqc.continuousOn.integrableOn_compact (isCompact_r42TaperRim.prod
+      (isCompact_Icc : IsCompact (Icc (-2*epsilon) M)))).mono_set
+        (fun w hw ↦ ⟨hw.2, hPC w hw⟩)
   have hPoint (w : Phase × ℝ) (hw : w ∈ P) : F w ≤ C * q w := by
     let y := rellichCartesianPoint w
     let e := Real.exp (-(w.2 / epsilon + 2))
@@ -136,7 +136,7 @@ theorem r42_rim_gradient_forcing_budget
         |fderiv ℝ (cutoff ∘ r42Horizontal) y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
           fderiv ℝ r42B y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ B := by
       have hz : -2 * epsilon ≤ y 2 :=
-        (profile_height_depth d (rellichHorizontalPoint w.1)).1.trans (hPC hw).2.1
+        (hPC w hw).1
       rw [abs_mul]
       exact mul_le_mul (r42Taper_horizontal_derivative_bound y i)
         (r42B_horizontal_derivative_bound y hz i) (abs_nonneg _)
@@ -166,7 +166,7 @@ theorem r42_rim_gradient_forcing_budget
         integral_mono_ae hi (hInt.const_mul C) (ae_restrict_of_forall_mem hPm hPoint)
       rw [integral_const_mul] at hm
       exact hm.trans (mul_le_mul_of_nonneg_left
-        (r42_taperedCap_decay_budget d hM hPC isCompact_r42TaperRim (fun w hw ↦ hw.2)) (sq_nonneg _))
+        (r42_window_decay_budget hM hPC isCompact_r42TaperRim (fun w hw ↦ hw.2)) (sq_nonneg _))
     · rw [integral_undef hi]
       exact mul_nonneg (sq_nonneg _) (mul_nonneg ENNReal.toReal_nonneg
         (div_nonneg epsilon_pos.le (by norm_num)))
@@ -177,6 +177,18 @@ theorem r42_rim_gradient_forcing_budget
       (mul_le_mul_of_nonneg_right volumeReal_r42TaperRim_le
         (div_nonneg epsilon_pos.le (by norm_num))) (sq_nonneg _)
     _ ≤ _ := by norm_num [C, width, epsilon, Certificate.w, Certificate.eps, Certificate.sqrtEpsDivW])
+
+theorem r42_rim_gradient_forcing_budget
+    {D : Set Space} {o : Space} {t lam : ℝ}
+    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hKm : MeasurableSet K)
+    (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+    (hAlpha : ∀ w ∈ K, w.1 ∈ r42TaperRim →
+      |r42Alpha (r42OddOld D o t lam) (r42Horizontal (rellichCartesianPoint w))| ≤ 128) :
+    (∫ w in K, (r42RimGradientForcing D o t lam (rellichCartesianPoint w))^2) ≤
+      ((2 : ℝ)^15 * (Certificate.sqrtEpsDivW : ℝ))^2 :=
+  r42_rim_gradient_forcing_budget_on_window hM hKm (fun w hw ↦
+    ⟨(profile_height_depth d _).1.trans (hK hw).2.1, (hK hw).2.2⟩) hAlpha
 
 theorem r42Plate_norm_le_of_taperRim {w : Phase × ℝ} (hw : w.1 ∈ r42TaperRim) :
     ‖r42Plate (r42Horizontal (rellichCartesianPoint w))‖ ≤ (355/1000 : ℝ) := by

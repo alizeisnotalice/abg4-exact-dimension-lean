@@ -267,7 +267,7 @@ private theorem uncovered_shifted_lineCover (B : GeneratorBounds t) (p : ℝ) (i
   · change A.symm (e z) = z
     rw [← hAe, AffineEquiv.symm_apply_apply]
 
-private theorem shifted_ae_addressCoverage (B : GeneratorBounds t) (p : ℝ) (i : ℕ) :
+theorem shifted_ae_addressCoverage (B : GeneratorBounds t) (p : ℝ) (i : ℕ) :
     ∀ᵐ z ∂physicalRootProbability (suffixGraft B p i),
       z ∈ (suffixLayout (roundedNodeHeight t) p i).addressCoverage := by
   let hD := suffixRoot_open B p i
@@ -378,6 +378,14 @@ def shiftedCode (B : GeneratorBounds t) (p : ℝ) (i : ℕ) :
   measurable := fun n => @shiftedAddressAt_measurable t B p i n ⊤
   depth := shiftedAddressAt_length p i
   nested := shiftedAddressAt_prefix B p i
+
+/-- The isolated suffix selects the unique covered address of the indicated depth. -/
+theorem shiftedCode_atDepth_eq_iff (B : GeneratorBounds t) (p : ℝ) (i n : ℕ) {z : Ambient 3}
+    (hz : z ∈ (suffixLayout (roundedNodeHeight t) p i).addressCoverage)
+    (w : ShiftedAddress t p i) :
+    (shiftedCode B p i).atDepth n z = w ↔
+      w.val.length = n ∧ z ∈ (suffixLayout (roundedNodeHeight t) p i).window w :=
+  shiftedAddressAt_eq_iff B p i n hz w
 
 private theorem shiftedCode_fiber (B : GeneratorBounds t) (p : ℝ) (i k : ℕ)
     (w : ShiftedAddress t p i) (hlen : w.val.length = k) :

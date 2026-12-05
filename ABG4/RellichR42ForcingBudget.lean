@@ -43,19 +43,15 @@ theorem r42_vertical_decay_budget {M : ℝ} (hM : -2 * epsilon ≤ M) :
 
 /-- Integrating over any portion of the actual rounded cap preserves the
 vertically integrated Fourier decay, with the actual projected area as factor. -/
-theorem r42_taperedCap_decay_budget
-    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {K : Set (Phase × ℝ)}
-    (hM : 0 ≤ M) (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+theorem r42_window_decay_budget
+    {M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
     {S : Set Phase} (hS : IsCompact S) (hProj : ∀ w ∈ K, w.1 ∈ S) :
     (∫ w in K, Real.exp (-2 * (w.2 / epsilon + 2))) ≤ volume.real S * (epsilon / 2) := by
   let a := -2 * epsilon
   let q := fun z : ℝ ↦ Real.exp (-2 * (z / epsilon + 2))
   have haM : a ≤ M := by dsimp [a]; linarith only [epsilon_pos.le, hM]
-  have hSub : K ⊆ S ×ˢ Icc a M := by
-    intro w hw
-    have h := hK hw
-    change w.1 ∈ rellichSquare L ∧ ((profile d).height (rellichHorizontalPoint w.1) ≤ w.2 ∧ w.2 ≤ M) at h
-    exact ⟨hProj w hw, (profile_height_depth d _).1.trans h.2.1, h.2.2⟩
+  have hSub : K ⊆ S ×ˢ Icc a M := fun w hw ↦ ⟨hProj w hw, hK w hw⟩
   have hc : Continuous (fun w : Phase × ℝ ↦ q w.2) := by
     dsimp [q]
     fun_prop (disch := exact epsilon_pos.ne')
@@ -72,6 +68,14 @@ theorem r42_taperedCap_decay_budget
       simpa only [one_mul, integral_const, MeasureTheory.measureReal_def, Measure.restrict_apply_univ, smul_eq_mul, mul_one] using h
     _ ≤ _ := mul_le_mul_of_nonneg_left (r42_vertical_decay_budget haM) ENNReal.toReal_nonneg
 
+theorem r42_taperedCap_decay_budget
+    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+    {S : Set Phase} (hS : IsCompact S) (hProj : ∀ w ∈ K, w.1 ∈ S) :
+    (∫ w in K, Real.exp (-2 * (w.2 / epsilon + 2))) ≤ volume.real S * (epsilon / 2) :=
+  r42_window_decay_budget hM (fun w hw ↦
+    ⟨(profile_height_depth d _).1.trans (hK hw).2.1, (hK hw).2.2⟩) hS hProj
+
 /-- The third-dimensional forcing contribution in which the derivative hits
 the old normal coefficient and the Fourier perturbation, with the taper
 undifferentiated. This is the fourth term of the published forcing budget. -/
@@ -82,11 +86,11 @@ def r42BulkGradientForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space)
       fderiv ℝ A y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
       fderiv ℝ r42B y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)
 
-theorem r42_bulk_gradient_forcing_budget
+theorem r42_bulk_gradient_forcing_budget_on_window
     {D : Set Space} {o : Space} {t lam : ℝ}
-    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {K : Set (Phase × ℝ)}
+    {M : ℝ} {K : Set (Phase × ℝ)}
     (hM : 0 ≤ M) (hKm : MeasurableSet K)
-    (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
     {S : Set Phase} (hS : IsCompact S) (hProj : ∀ w ∈ K, w.1 ∈ S) (hArea : volume.real S ≤ 1)
     (hA : ∀ w ∈ K, ∀ i : Fin 2,
       |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal)
@@ -98,9 +102,9 @@ theorem r42_bulk_gradient_forcing_budget
   let C : ℝ := (36 * 2^30)^2
   have hInt : IntegrableOn q K := by
     have hqc : Continuous q := by dsimp [q]; fun_prop (disch := exact epsilon_pos.ne')
-    have hH : Continuous ((profile d).height ∘ rellichHorizontalPoint) :=
-      (profile d).continuous_height.comp rellichHorizontalPoint.continuous
-    exact (hqc.continuousOn.integrableOn_compact (isCompact_rellichGraphCap hH L M)).mono_set hK
+    exact (hqc.continuousOn.integrableOn_compact (hS.prod
+      (isCompact_Icc : IsCompact (Icc (-2*epsilon) M)))).mono_set
+        (fun w hw ↦ ⟨hProj w hw, hK w hw⟩)
   have hPoint (w : Phase × ℝ) (hw : w ∈ K) : F w ≤ C * q w := by
     let y := rellichCartesianPoint w
     let e := Real.exp (-(w.2 / epsilon + 2))
@@ -109,7 +113,7 @@ theorem r42_bulk_gradient_forcing_budget
     have hb (i : Fin 2) :
         |fderiv ℝ r42B y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ 9 * e := by
       have hz : -2 * epsilon ≤ y 2 :=
-        (profile_height_depth d (rellichHorizontalPoint w.1)).1.trans (hK hw).2.1
+        (hK w hw).1
       exact r42B_horizontal_derivative_bound y hz i
     have hp (i : Fin 2) :
         |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal) y
@@ -144,13 +148,27 @@ theorem r42_bulk_gradient_forcing_budget
         exact (ae_restrict_of_forall_mem hKm (fun w hw => hPoint w hw))
       rw [integral_const_mul] at hm
       exact hm.trans (mul_le_mul_of_nonneg_left
-        (r42_taperedCap_decay_budget d hM hK hS hProj) (sq_nonneg _))
+        (r42_window_decay_budget hM hK hS hProj) (sq_nonneg _))
     · rw [integral_undef hi]
       exact mul_nonneg (sq_nonneg _) (mul_nonneg ENNReal.toReal_nonneg (div_nonneg epsilon_pos.le (by norm_num)))
   exact hbound.trans (calc
     _ ≤ C * (1 * (epsilon/2)) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hArea (div_nonneg epsilon_pos.le (by norm_num))) (sq_nonneg _)
     _ ≤ _ := by norm_num [C, epsilon, Certificate.eps])
+
+theorem r42_bulk_gradient_forcing_budget
+    {D : Set Space} {o : Space} {t lam : ℝ}
+    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hKm : MeasurableSet K)
+    (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+    {S : Set Phase} (hS : IsCompact S) (hProj : ∀ w ∈ K, w.1 ∈ S) (hArea : volume.real S ≤ 1)
+    (hA : ∀ w ∈ K, ∀ i : Fin 2,
+      |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal)
+        (rellichCartesianPoint w) (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30) :
+    (∫ w in K, (r42BulkGradientForcing D o t lam (rellichCartesianPoint w))^2) ≤
+      ((2 : ℝ)^35 / 2^51)^2 :=
+  r42_bulk_gradient_forcing_budget_on_window hM hKm (fun w hw ↦
+    ⟨(profile_height_depth d _).1.trans (hK hw).2.1, (hK hw).2.2⟩) hS hProj hArea hA
 
 /-- Discharge the fourth numerical forcing coefficient for the actual
 normalized pre-site potential and the actual scaled tapered comparison. -/

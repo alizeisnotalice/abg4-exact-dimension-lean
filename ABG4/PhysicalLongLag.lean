@@ -424,6 +424,42 @@ structure GroupedMarkedCurves (heights : NodeIndex → ℝ) (Q : OctadicPlacemen
   covers : ∀ i (x : Ambient 2), x ∈ frontier (markedCell i) →
     ∃ k u, u ∈ Icc (0 : ℝ) 1 ∧ Q.place (graphLift (markedHeight heights i) x) = curve k u
 
+/-- The actual lifted marked edges within the long-lag distance. -/
+def markedEdgeNear (h : NodeIndex → ℝ) (Q : OctadicPlacement) (j : ℕ) : Set (Ambient 3) :=
+  {x | ∃ i, ∃ y ∈ frontier (markedCell i),
+    dist x (Q.place (graphLift (markedHeight h i) y)) < 25*octadicScale j*octadicScale Q.exponent}
+
+/-- Cover a marked-edge neighborhood by boundary-centered balls on the
+relevant portions of the grouped curves. -/
+theorem long_marked_edge_cap_cover {h : NodeIndex → ℝ} {Q : OctadicPlacement}
+    (curves : GroupedMarkedCurves h Q) {j : ℕ} (hj : 4 ≤ j)
+    (F : Set (Ambient 3)) :
+    let t := octadicScale Q.exponent
+    let s := longScale j t
+    ∃ caps : MarkedCurveIndex → Finset (Ambient 3),
+      (∀ i z, z ∈ caps i → z ∈ F) ∧ (∀ i, ((caps i).card : ℝ) ≤ 4*t/s) ∧
+      (F ∩ markedEdgeNear h Q j) ⊆ ⋃ i, ⋃ z ∈ caps i, ball z (4*s) := by
+  classical
+  dsimp only
+  let t := octadicScale Q.exponent
+  let s := longScale j t
+  have hC (i : MarkedCurveIndex) := long_curve_cover (F := F) (octadicScale_pos Q.exponent)
+    (show 3 ≤ j by omega) (curves.curve i) (curves.speed i)
+  choose caps hF hCard hCover using hC
+  refine ⟨caps, hF, hCard, ?_⟩
+  rintro x ⟨hx, i, y, hy, hd⟩
+  obtain ⟨k, u, hu, hEq⟩ := curves.covers i y hy
+  exact mem_iUnion.mpr ⟨k, hCover k ⟨hx, u, hu, hEq ▸ hd⟩⟩
+
+
+/-- A late oriented Whitney child is contained in the corresponding
+marked-edge neighborhood. -/
+theorem lateChildWindows_subset_markedEdgeNear (h : NodeIndex → ℝ) (Q : OctadicPlacement)
+    {j : ℕ} (hj : 1 ≤ j) : lateChildWindows h Q j ⊆ markedEdgeNear h Q j := by
+  rintro x ⟨i,q,hq,hLag,hWindow⟩
+  obtain ⟨y,hy,hd⟩ := late_child_window_near_marked_edge h i hq hj hLag Q hWindow
+  exact ⟨i,y,hy,hd⟩
+
 /-- The long-age cap cover of the literal oriented child windows, by
 boundary-centered balls for the grouped marked curves. -/
 theorem long_child_cap_cover {h : NodeIndex → ℝ} {Q : OctadicPlacement}
@@ -434,18 +470,9 @@ theorem long_child_cap_cover {h : NodeIndex → ℝ} {Q : OctadicPlacement}
     ∃ caps : MarkedCurveIndex → Finset (Ambient 3),
       (∀ i z, z ∈ caps i → z ∈ F) ∧ (∀ i, ((caps i).card : ℝ) ≤ 4*t/s) ∧
       (F ∩ lateChildWindows h Q j) ⊆ ⋃ i, ⋃ z ∈ caps i, ball z (4*s) := by
-  classical
-  dsimp only
-  let t := octadicScale Q.exponent
-  let s := longScale j t
-  have hC (i : MarkedCurveIndex) := long_curve_cover (F := F) (octadicScale_pos Q.exponent)
-    (show 3 ≤ j by omega) (curves.curve i) (curves.speed i)
-  choose caps hF hCard hCover using hC
-  refine ⟨caps, hF, hCard, ?_⟩
-  rintro x ⟨hx, i, q, hq, hLag, hWindow⟩
-  obtain ⟨y, hy, hd⟩ := late_child_window_near_marked_edge h i hq (by omega) hLag Q hWindow
-  obtain ⟨k, u, hu, hEq⟩ := curves.covers i y hy
-  exact mem_iUnion.mpr ⟨k, hCover k ⟨hx, u, hu, hEq ▸ hd⟩⟩
+  obtain ⟨caps,hF,hCount,hCover⟩ := long_marked_edge_cap_cover curves hj F
+  exact ⟨caps,hF,hCount,(inter_subset_inter_right F
+    (lateChildWindows_subset_markedEdgeNear h Q (by omega))).trans hCover⟩
 
 
 /-- The finite root law is bounded by the whole planar entrance law. -/
@@ -467,17 +494,14 @@ theorem rootMeasure_le_planarFlux {G : Set (Ambient 3)} (hG : G ⊆ horizontalPy
       lintegral_mono fun x => measure_mono inter_subset_left
     _ ≤ _ := lintegral_mono' Measure.restrict_le_self le_rfl
 
-/-- For a late cylinder in one site, the explicit small-cap cover and the
-actual Brownian convolution give the long-age per-site charge. The
-quantitative upper-cutoff, Carleson and lower aperture inputs retain their
-physical units. -/
-theorem physical_long_site_charge {G : Set (Ambient 3)} (hG : G ⊆ horizontalPyramid)
+/-- The actual long-age flux estimate on the marked-edge neighborhood. -/
+theorem physical_long_marked_edge_charge {G : Set (Ambient 3)} (hG : G ⊆ horizontalPyramid)
     (hD : IsOpen (horizontalRoot G)) (hDc : (horizontalRoot G)ᶜ.Nonempty)
     (hCont : Continuous (planarFluxPotential (horizontalRoot G)))
     {h : NodeIndex → ℝ} {Q : OctadicPlacement} (curves : GroupedMarkedCurves h Q)
     {j : ℕ} (hj : 4 ≤ j) {A hit : Set (Ambient 3)}
     (late : hit ⊆ (frontier (horizontalRoot G) ∩
-      closedBall Q.center (4*octadicScale Q.exponent)) ∩ lateChildWindows h Q j)
+      closedBall Q.center (4*octadicScale Q.exponent)) ∩ markedEdgeNear h Q j)
     {B value : ℝ} (hB : 0 ≤ B) (hVal : 0 ≤ value)
     (outer : ∀ x ∈ closedBall Q.center (12*octadicScale Q.exponent),
       planarFluxPotential (horizontalRoot G) x ≤ B)
@@ -504,7 +528,7 @@ theorem physical_long_site_charge {G : Set (Ambient 3)} (hG : G ⊆ horizontalPy
   have hup : upperHalfSpace 2 ⊆ D := subset_union_left
   have hBelow : ∀ x ∈ D, -(1/10 : ℝ) ≤ planarHeight x :=
     horizontalRoot_bounded_below hG
-  obtain ⟨caps, hCap, hCard, hcover⟩ := long_child_cap_cover curves hj F
+  obtain ⟨caps, hCap, hCard, hcover⟩ := long_marked_edge_cap_cover curves hj F
   obtain ⟨hlocFin, _⟩ := planarEntranceMeasure_distributionalFlux hD hup hBelow
   let : IsFiniteMeasureOnCompacts ν := hlocFin
   have hb (z : Ambient 3) (hz : z ∈ F) : μ.real (ball z (4*s)) ≤ (2:ℝ)^9*(4*s)*(q*B) := by
@@ -558,6 +582,33 @@ theorem physical_long_site_charge {G : Set (Ambient 3)} (hG : G ⊆ horizontalPy
       ac_rfl
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hBudget hq) hA
 
+
+/-- For a late cylinder in one site, the explicit small-cap cover and the
+actual Brownian convolution give the long-age per-site charge. The
+quantitative upper-cutoff, Carleson and lower aperture inputs retain their
+physical units. -/
+theorem physical_long_site_charge {G : Set (Ambient 3)} (hG : G ⊆ horizontalPyramid)
+    (hD : IsOpen (horizontalRoot G)) (hDc : (horizontalRoot G)ᶜ.Nonempty)
+    (hCont : Continuous (planarFluxPotential (horizontalRoot G)))
+    {h : NodeIndex → ℝ} {Q : OctadicPlacement} (curves : GroupedMarkedCurves h Q)
+    {j : ℕ} (hj : 4 ≤ j) {A hit : Set (Ambient 3)}
+    (late : hit ⊆ (frontier (horizontalRoot G) ∩
+      closedBall Q.center (4*octadicScale Q.exponent)) ∩ lateChildWindows h Q j)
+    {B value : ℝ} (hB : 0 ≤ B) (hVal : 0 ≤ value)
+    (outer : ∀ x ∈ closedBall Q.center (12*octadicScale Q.exponent),
+      planarFluxPotential (horizontalRoot G) x ≤ B)
+    (carleson : B ≤ (2:ℝ)^(3840+14*128)*value)
+    (lower : octadicScale Q.exponent/640*value ≤ (horizontalRootMeasure G).real A)
+    (cutoff : ∀ z ∈ frontier (horizontalRoot G) ∩ closedBall Q.center (4*octadicScale Q.exponent),
+      Nonempty (UpperFluxCutoff z (4*longScale j (octadicScale Q.exponent))))
+    (cones : ∀ z ∈ frontier (horizontalRoot G) ∩ closedBall Q.center (4*octadicScale Q.exponent),
+      ∀ k < (j-4)/24,
+        ShellCone (horizontalRoot G) z (shellRadius j (octadicScale Q.exponent) (k+1))) :
+    (horizontalRootMeasure G).real hit ≤
+      (2:ℝ)^6000*(Certificate.theta : ℝ)^((j-4)/24)*(horizontalRootMeasure G).real A := by
+  exact physical_long_marked_edge_charge hG hD hDc hCont curves hj
+    (late.trans (inter_subset_inter_right _
+      (lateChildWindows_subset_markedEdgeNear h Q (by omega)))) hB hVal outer carleson lower cutoff cones
 
 /-- At one width, summation over the disjoint site apertures charges
 only the actual finite terminal root mass (M). -/

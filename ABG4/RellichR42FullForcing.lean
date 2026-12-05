@@ -180,10 +180,9 @@ private theorem r42ForcingComponent_continuousAt {D : Set Space} {o y : Space} {
       (((hdχ 0).mul (hdB 0)).add ((hdχ 1).mul (hdB 1)))
 
 private theorem r42BulkValueForcing_budget
-    {D : Set Space} {o : Space} {t lam : ℝ} {T : Phase → ℝ} (d : PeriodicGraphData T)
-    {L M : ℝ} {K : Set (Phase × ℝ)}
-    (hKm : MeasurableSet K)
-    (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+    {D : Set Space} {o : Space} {t lam : ℝ} {K : Set (Phase × ℝ)}
+    (hKm : MeasurableSet K) (hKvol : volume K ≠ ⊤)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2)
     (hVol : volume.real K ≤ 1)
     (hA : ∀ w ∈ K, |(Δ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal))
       (rellichCartesianPoint w)| ≤ (2 : ℝ)^31) :
@@ -192,9 +191,6 @@ private theorem r42BulkValueForcing_budget
   let F := fun w : Phase × ℝ ↦ (r42BulkValueForcing D o t lam (rellichCartesianPoint w))^2
   let C : ℝ := 2^34 * epsilon
   change (∫ w in K, F w) ≤ C^2
-  have hKvol : volume K ≠ ⊤ :=
-    measure_ne_top_of_subset hK ((isCompact_rellichGraphCap
-      ((profile d).continuous_height.comp rellichHorizontalPoint.continuous) L M).measure_ne_top)
   by_cases hi : IntegrableOn F K
   · have hh : (∫ w in K, F w) ≤ ∫ _ : Phase × ℝ in K, C^2 := by
       apply setIntegral_mono_on hi (integrableOn_const hKvol) hKm
@@ -202,7 +198,7 @@ private theorem r42BulkValueForcing_budget
       let y := rellichCartesianPoint w
       have hχ := cutoff_bounds (r42Horizontal y)
       have hb := scaledG_sub_height_bound (r42Horizontal y) (z := y 2)
-        ((profile_height_depth d _).1.trans (hK hw).2.1)
+        (hK w hw)
       have ha := hA w hw
       have hAbs : |r42BulkValueForcing D o t lam y| ≤ C := by
         unfold r42BulkValueForcing
@@ -221,6 +217,94 @@ private theorem r42BulkValueForcing_budget
 
 /-- The full published squared (L^2) forcing budget, for the actual
 normalized odd old potential and the actual tapered Fourier field. -/
+theorem r42_actual_comparison_forcing_budget_on_window
+    {D : Set Space} {o : Space} {t lam H : ℝ}
+    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
+    (hLower : ∀ x ∈ D, -H ≤ planarHeight x)
+    (hCont : Continuous (planarFluxPotential D)) (ht : 0 < t) (hlam : 0 < lam)
+    (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
+      (x ∈ D ↔ 0 < plateHeight r42Normal (x - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
+      lam (Ici 0) 0)
+    {M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
+    {S : Set Phase} (hS : IsCompact S) (hProj : ∀ w ∈ K, w.1 ∈ S)
+    (hArea : volume.real S ≤ 1)
+    (hRadius : ∀ w ∈ K, ‖r42Plate (r42Horizontal (rellichCartesianPoint w))‖ ≤ 47 / 100)
+    (hBall : ∀ w ∈ K, rellichCartesianPoint w ∈ ball 0 (74 / 100)) :
+    (∫ w in K, ((Δ (r42ComparisonField D o t lam)) (rellichCartesianPoint w))^2) ≤
+      (Certificate.forcing : ℝ)^2 := by
+  let U := r42OddOld D o t lam
+  let F := fun (i : Fin 5) (w : Phase × ℝ) ↦ r42ForcingComponent D o t lam i (rellichCartesianPoint w)
+  let b := r42ForcingCoefficient
+  have hb (i : Fin 5) : 0 < b i := by
+    fin_cases i <;>
+      norm_num [b, r42ForcingCoefficient, epsilon, width, Certificate.eps, Certificate.w,
+        Certificate.invSqrtW, Certificate.sqrtEpsDivW]
+  obtain ⟨hOld, hOldSmooth⟩ := r42OddOld_harmonic hD hUpper hLower hCont ht hlam hOldGeometry
+  let X := { w | ‖r42Plate (r42Horizontal (rellichCartesianPoint w))‖ ≤ (47 / 100 : ℝ) }
+  let R := S ×ˢ Icc (-2*epsilon) M
+  have hX : IsClosed X :=
+    isClosed_le (r42Plate.continuous.comp
+      (r42Horizontal.continuous.comp contDiff_r42CartesianPoint.continuous)).norm continuous_const
+  have hR : IsCompact R := hS.prod isCompact_Icc
+  have hSub : K ⊆ R := fun w hw ↦ ⟨hProj w hw, hK w hw⟩
+  have hKvol : volume K ≠ ⊤ := measure_ne_top_of_subset hSub hR.measure_ne_top
+  have hAt (w : Phase × ℝ) (hw : w ∈ X) :
+      ContDiffAt ℝ 3 U (r42Plate (r42Horizontal (rellichCartesianPoint w))) := by
+    let p := r42Plate (r42Horizontal (rellichCartesianPoint w))
+    have hp : p ∈ ball 0 (74/100 : ℝ) := by
+      rw [mem_ball, dist_zero_right]
+      exact (show ‖p‖ ≤ 47/100 from hw).trans_lt (by norm_num)
+    exact ((hOldSmooth p hp).contDiffAt (isOpen_ball.mem_nhds hp)).of_le (by simp)
+  have hI (i : Fin 5) : IntegrableOn (fun w ↦ (F i w)^2) K := by
+    have hc : ContinuousOn (fun w ↦ (F i w)^2) (R ∩ X) := by
+      intro w hw
+      exact (((r42ForcingComponent_continuousAt (hAt w hw.2) i).comp
+        contDiff_r42CartesianPoint.continuous.continuousAt).pow 2).continuousWithinAt
+    exact (hc.integrableOn_compact (hR.inter_right hX)).mono_set fun w hw ↦
+      ⟨hSub hw, hRadius w hw⟩
+  have hVol : volume.real K ≤ 1 := by
+    let Z := S ×ˢ Icc (-2 * epsilon) M
+    refine (measureReal_mono hSub hR.measure_ne_top).trans ?_
+    change volume.real (S ×ˢ Icc (-2*epsilon) M) ≤ _
+    rw [Measure.volume_eq_prod, measureReal_prod_prod, Real.volume_real_Icc_of_le
+      (by linarith only [hM, epsilon_pos.le])]
+    exact (mul_le_of_le_one_right ENNReal.toReal_nonneg
+      (by linarith only [hMmax])).trans hArea
+  have hA (w : Phase × ℝ) (hw : w ∈ K) (i : Fin 2) :
+      |fderiv ℝ (r42Alpha U ∘ r42Horizontal)
+        (rellichCartesianPoint w) (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30 :=
+    r42Alpha_horizontal_derivative_bound hD hUpper hLower hCont ht hlam
+      hOldGeometry hRight (hRadius w hw) i
+  have hA₀ (w : Phase × ℝ) (_ : w ∈ K) (hr : w.1 ∈ r42TaperRim) :
+      |r42Alpha U (r42Horizontal (rellichCartesianPoint w))| ≤ 128 := by
+    have hh := r42Alpha_bounds hD hUpper hLower hCont ht hlam
+      hOldGeometry hRight (r42Plate_norm_le_of_taperRim hr)
+    exact (abs_of_nonneg ((by norm_num : (0 : ℝ) ≤ 1/16).trans hh.1)).symm ▸ hh.2
+  have hB (i : Fin 5) : (∫ w in K, (F i w)^2) ≤ (b i)^2 := by
+    fin_cases i
+    · exact r42BulkValueForcing_budget hKm hKvol (fun w hw ↦ (hK w hw).1) hVol (fun w hw ↦
+        r42Alpha_laplacian_bound hD hUpper hLower hCont ht hlam hOldGeometry hRight (hRadius w hw))
+    · exact r42_mixed_value_forcing_budget_on_window hM hMmax hKm hK (fun w hw _ i ↦ hA w hw i)
+    · exact r42_taper_value_forcing_budget_on_window hM hMmax hKm hK hA₀
+    · exact r42_bulk_gradient_forcing_budget_on_window hM hKm hK hS hProj hArea hA
+    · exact r42_rim_gradient_forcing_budget_on_window hM hKm hK hA₀
+  have heq (w : Phase × ℝ) (hw : w ∈ K) :
+      (Δ (r42ComparisonField D o t lam)) (rellichCartesianPoint w) = ∑ i, F i w := by
+    rw [laplacian_r42ComparisonField (hOld _ (hBall w hw)) (hAt w (hRadius w hw))]
+    simp only [Fin.sum_univ_five, F, r42ForcingComponent]
+    rfl
+  have hs : (∑ i : Fin 5, b i) = (Certificate.forcing : ℝ) := by
+    norm_num [Fin.sum_univ_five, b, r42ForcingCoefficient, Certificate.forcing,
+      epsilon, width, Certificate.eps, Certificate.w, Certificate.invSqrtW, Certificate.sqrtEpsDivW]
+  rw [← hs]
+  calc
+    _ = ∫ w in K, (∑ i, F i w)^2 := integral_congr_ae
+      (ae_restrict_of_forall_mem hKm fun w hw ↦ congrArg (fun x : ℝ ↦ x^2) (heq w hw))
+    _ ≤ _ := integral_sq_finite_le F b hb hI hB
+
 theorem r42_actual_comparison_forcing_budget
     {D : Set Space} {o : Space} {t lam H : ℝ}
     (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
@@ -238,79 +322,10 @@ theorem r42_actual_comparison_forcing_budget
     (hRadius : ∀ w ∈ K, ‖r42Plate (r42Horizontal (rellichCartesianPoint w))‖ ≤ 47 / 100)
     (hBall : ∀ w ∈ K, rellichCartesianPoint w ∈ ball 0 (74 / 100)) :
     (∫ w in K, ((Δ (r42ComparisonField D o t lam)) (rellichCartesianPoint w))^2) ≤
-      (Certificate.forcing : ℝ)^2 := by
-  let U := r42OddOld D o t lam
-  let F := fun (i : Fin 5) (w : Phase × ℝ) ↦ r42ForcingComponent D o t lam i (rellichCartesianPoint w)
-  let b := r42ForcingCoefficient
-  have hb (i : Fin 5) : 0 < b i := by
-    fin_cases i <;>
-      norm_num [b, r42ForcingCoefficient, epsilon, width, Certificate.eps, Certificate.w,
-        Certificate.invSqrtW, Certificate.sqrtEpsDivW]
-  obtain ⟨hOld, hOldSmooth⟩ := r42OddOld_harmonic hD hUpper hLower hCont ht hlam hOldGeometry
-  let X := { w | ‖r42Plate (r42Horizontal (rellichCartesianPoint w))‖ ≤ (47 / 100 : ℝ) }
-  let R := rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M
-  have hX : IsClosed X :=
-    isClosed_le (r42Plate.continuous.comp
-      (r42Horizontal.continuous.comp contDiff_r42CartesianPoint.continuous)).norm continuous_const
-  have hR : IsCompact R := isCompact_rellichGraphCap
-    ((profile d).continuous_height.comp rellichHorizontalPoint.continuous) L M
-  have hAt (w : Phase × ℝ) (hw : w ∈ X) :
-      ContDiffAt ℝ 3 U (r42Plate (r42Horizontal (rellichCartesianPoint w))) := by
-    let p := r42Plate (r42Horizontal (rellichCartesianPoint w))
-    have hp : p ∈ ball 0 (74/100 : ℝ) := by
-      rw [mem_ball, dist_zero_right]
-      exact (show ‖p‖ ≤ 47/100 from hw).trans_lt (by norm_num)
-    exact ((hOldSmooth p hp).contDiffAt (isOpen_ball.mem_nhds hp)).of_le (by simp)
-  have hI (i : Fin 5) : IntegrableOn (fun w ↦ (F i w)^2) K := by
-    have hc : ContinuousOn (fun w ↦ (F i w)^2) (R ∩ X) := by
-      intro w hw
-      exact (((r42ForcingComponent_continuousAt (hAt w hw.2) i).comp
-        contDiff_r42CartesianPoint.continuous.continuousAt).pow 2).continuousWithinAt
-    exact (hc.integrableOn_compact (hR.inter_right hX)).mono_set fun w hw ↦
-      ⟨hK hw, hRadius w hw⟩
-  have hVol : volume.real K ≤ 1 := by
-    let Z := S ×ˢ Icc (-2 * epsilon) M
-    have hSub : K ⊆ Z := fun w hw ↦ ⟨hProj w hw,
-      (profile_height_depth d _).1.trans (hK hw).2.1, (hK hw).2.2⟩
-    have hZ := (hS.prod (isCompact_Icc :
-      IsCompact (Icc (-2*epsilon) M))).measure_ne_top (μ := (volume : Measure (Phase × ℝ)))
-    refine (measureReal_mono hSub hZ).trans ?_
-    dsimp only [Z]
-    rw [Measure.volume_eq_prod, measureReal_prod_prod, Real.volume_real_Icc_of_le
-      (by linarith only [hM, epsilon_pos.le])]
-    exact (mul_le_of_le_one_right ENNReal.toReal_nonneg
-      (by linarith only [hMmax])).trans hArea
-  have hA (w : Phase × ℝ) (hw : w ∈ K) (i : Fin 2) :
-      |fderiv ℝ (r42Alpha U ∘ r42Horizontal)
-        (rellichCartesianPoint w) (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30 :=
-    r42Alpha_horizontal_derivative_bound hD hUpper hLower hCont ht hlam
-      hOldGeometry hRight (hRadius w hw) i
-  have hA₀ (w : Phase × ℝ) (_ : w ∈ K) (hr : w.1 ∈ r42TaperRim) :
-      |r42Alpha U (r42Horizontal (rellichCartesianPoint w))| ≤ 128 := by
-    have hh := r42Alpha_bounds hD hUpper hLower hCont ht hlam
-      hOldGeometry hRight (r42Plate_norm_le_of_taperRim hr)
-    exact (abs_of_nonneg ((by norm_num : (0 : ℝ) ≤ 1/16).trans hh.1)).symm ▸ hh.2
-  have hB (i : Fin 5) : (∫ w in K, (F i w)^2) ≤ (b i)^2 := by
-    fin_cases i
-    · exact r42BulkValueForcing_budget d hKm hK hVol (fun w hw ↦
-        r42Alpha_laplacian_bound hD hUpper hLower hCont ht hlam hOldGeometry hRight (hRadius w hw))
-    · exact r42_mixed_value_forcing_budget d hM hMmax hKm hK (fun w hw _ i ↦ hA w hw i)
-    · exact r42_taper_value_forcing_budget d hM hMmax hKm hK hA₀
-    · exact r42_bulk_gradient_forcing_budget d hM hKm hK hS hProj hArea hA
-    · exact r42_rim_gradient_forcing_budget d hM hKm hK hA₀
-  have heq (w : Phase × ℝ) (hw : w ∈ K) :
-      (Δ (r42ComparisonField D o t lam)) (rellichCartesianPoint w) = ∑ i, F i w := by
-    rw [laplacian_r42ComparisonField (hOld _ (hBall w hw)) (hAt w (hRadius w hw))]
-    simp only [Fin.sum_univ_five, F, r42ForcingComponent]
-    rfl
-  have hs : (∑ i : Fin 5, b i) = (Certificate.forcing : ℝ) := by
-    norm_num [Fin.sum_univ_five, b, r42ForcingCoefficient, Certificate.forcing,
-      epsilon, width, Certificate.eps, Certificate.w, Certificate.invSqrtW, Certificate.sqrtEpsDivW]
-  rw [← hs]
-  calc
-    _ = ∫ w in K, (∑ i, F i w)^2 := integral_congr_ae
-      (ae_restrict_of_forall_mem hKm fun w hw ↦ congrArg (fun x : ℝ ↦ x^2) (heq w hw))
-    _ ≤ _ := integral_sq_finite_le F b hb hI hB
+      (Certificate.forcing : ℝ)^2 :=
+  r42_actual_comparison_forcing_budget_on_window hD hUpper hLower hCont ht hlam hOldGeometry hRight
+    hM hMmax hKm (fun w hw ↦ ⟨(profile_height_depth d _).1.trans (hK hw).2.1,
+      (hK hw).2.2⟩) hS hProj hArea hRadius hBall
 
 private theorem cartLaplacian_r42ComparisonField {D : Set Space} {o : Space} {w : Phase × ℝ}
     {t lam : ℝ} (hU : ContDiffAt ℝ 2 (r42OddOld D o t lam) (rellichCartesianPoint w))
@@ -379,6 +394,7 @@ theorem r42_actual_cartesian_forcing_budget
       d hM hMmax hKm hK hS hProj hArea hRadius hBall
 
 #print axioms laplacian_r42ComparisonField
+#print axioms r42_actual_comparison_forcing_budget_on_window
 #print axioms r42_actual_comparison_forcing_budget
 #print axioms r42_actual_cartesian_forcing_budget
 

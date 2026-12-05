@@ -849,12 +849,12 @@ theorem scaledRemainder_line_bounds (q v : Ambient 2 × ℝ)
       _ = _ := by rw [div_eq_mul_inv]; ring
 
 
-/-- Coarse global Hessian bound on the portion of the actual tapered field
-above the bottom of the published cap. -/
-theorem field_hessian_bound (q v : Ambient 2 × ℝ)
-    (hq : -2*TaperedGenerator.epsilon ≤ q.2) :
+private theorem field_hessian_le_of_scaled_remainder (q v : Ambient 2 × ℝ)
+    (hq : -2*TaperedGenerator.epsilon ≤ q.2) {B : ℝ}
+    (hR₂ : |iteratedDeriv 2 (fun t : ℝ ↦ scaledRemainder (q+t • v)) 0| ≤ B*‖v‖^2) :
     |iteratedFDeriv ℝ 2 (fun p : Ambient 2 × ℝ => TaperedGenerator.field p.1 p.2) q ![v,v]| ≤
-      (2^17/TaperedGenerator.epsilon)*‖v‖^2 := by
+      ((128/TaperedGenerator.width^2)*(6*TaperedGenerator.epsilon) +
+        2*(4/TaperedGenerator.width)*150 + B)*‖v‖^2 := by
   let w := TaperedGenerator.width
   let ε := TaperedGenerator.epsilon
   let C (t : ℝ) := TaperedGenerator.cutoff (q.1+t • v.1)
@@ -883,7 +883,7 @@ theorem field_hessian_bound (q v : Ambient 2 × ℝ)
   have hR0 : |R 0| ≤ 6*ε := by
     simpa only [R,scaledRemainder,zero_smul,add_zero] using TaperedGenerator.scaledG_sub_height_bound q.1 hq
   have hRs := scaledRemainder_line_bounds q v hq
-  have hCR := abs_second_mul_le hC hR hC0 hC1 hC2 hR0 hRs.1 hRs.2
+  have hCR := abs_second_mul_le hC hR hC0 hC1 hC2 hR0 hRs.1 hR₂
   have hField : (fun t : ℝ => TaperedGenerator.field (q+t • v).1 (q+t • v).2) =
       (fun t => (q.2+t*v.2)+C t*R t) := rfl
   have hAff : ContDiff ℝ 2 (fun t : ℝ => q.2+t*v.2) := by fun_prop
@@ -898,12 +898,18 @@ theorem field_hessian_bound (q v : Ambient 2 × ℝ)
       (hC.mul hR).contDiffAt,hA0,zero_add] at he
     exact he.symm
   rw [hEq]
-  refine hCR.trans ?_
-  calc
-    _ = (((128/w^2)*(6*ε))+2*(4/w)*150+4500/ε)*‖v‖^2 := by ring
-    _ ≤ _ := by
-      apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
-      norm_num [w, ε, TaperedGenerator.width,TaperedGenerator.epsilon,Certificate.w,Certificate.eps]
+  convert hCR using 1
+  ring
+
+/-- Coarse global Hessian bound on the portion of the actual tapered field
+above the bottom of the published cap. -/
+theorem field_hessian_bound (q v : Ambient 2 × ℝ)
+    (hq : -2*TaperedGenerator.epsilon ≤ q.2) :
+    |iteratedFDeriv ℝ 2 (fun p : Ambient 2 × ℝ => TaperedGenerator.field p.1 p.2) q ![v,v]| ≤
+      (2^17/TaperedGenerator.epsilon)*‖v‖^2 := by
+  refine (field_hessian_le_of_scaled_remainder q v hq (scaledRemainder_line_bounds q v hq).2).trans ?_
+  apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+  norm_num [TaperedGenerator.width,TaperedGenerator.epsilon,Certificate.w,Certificate.eps]
 
 theorem taperRoot_hessian_bound {T : Periodic.Phase → ℝ}
     (h : TaperedGenerator.PeriodicGraphData T) (hT : Continuous T)
@@ -1050,5 +1056,150 @@ theorem r42_profile_slope_from_phase_jet {T : Periodic.Phase → ℝ}
   rw [H x hx,H y hy]
   exact r42_rounded_triangle_slope_from_phase_jet hT hTper hRange hRoot hVertical hRatio i x y
 
+
+private theorem r42_mode_second_bound {m : ℕ} {k : ℤ × ℤ}
+    (hk : k ∈ Periodic.modes m) (X W : Periodic.Space) (hX : 0 ≤ X 2) :
+    |iteratedDeriv 2 (fun t : ℝ ↦ Periodic.physicalMode k m (X + t • W)) 0| ≤
+      4 * m * ‖W‖^2 := by
+  let a := -Real.sqrt (m : ℝ) * X 2
+  let b := -Real.sqrt (m : ℝ) * W 2
+  let c := Periodic.waveX k * X 0 + Periodic.waveY k * X 1
+  let d := Periodic.waveX k * W 0 + Periodic.waveY k * W 1
+  let C := Real.sqrt (m : ℝ) * ‖W‖
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  have hcoord : |W 2| ≤ ‖W‖ := by
+    simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le W (2 : Fin 3)
+  have hb : |b| ≤ C := by
+    dsimp only [b, C]
+    rw [abs_mul, abs_neg, abs_of_nonneg (Real.sqrt_nonneg _)]
+    exact mul_le_mul_of_nonneg_left hcoord (Real.sqrt_nonneg _)
+  have hwave := Periodic.wave_norm_sq k
+  rw [(Finset.mem_filter.mp hk).2.2, Int.cast_natCast] at hwave
+  have hW : W 0 ^ 2 + W 1 ^ 2 ≤ ‖W‖^2 := by
+    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
+    linarith only [sq_nonneg (W 2)]
+  have hcs : d ^ 2 ≤ (Periodic.waveX k ^ 2 + Periodic.waveY k ^ 2) *
+      (W 0 ^ 2 + W 1 ^ 2) := by
+    dsimp only [d]
+    nlinarith only [sq_nonneg (Periodic.waveX k * W 1 - Periodic.waveY k * W 0)]
+  have hd : |d| ≤ C := by
+    apply (sq_le_sq₀ (abs_nonneg _) hC).mp
+    rw [sq_abs, show C ^ 2 = (m : ℝ) * ‖W‖ ^ 2 by
+      dsimp only [C]; rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]]
+    rw [hwave] at hcs
+    exact hcs.trans (mul_le_mul_of_nonneg_left hW (Nat.cast_nonneg _))
+  have he : (fun t : ℝ ↦ Periodic.physicalMode k m (X + t • W)) =
+      (fun t : ℝ ↦ Real.exp (a + t * b) * Real.cos (c + t * d)) := by
+    funext t
+    simp only [Periodic.physicalMode, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, a, b, c, d]
+    congr 2 <;> ring
+  have hB := (exp_cos_affine_bounds a b c d
+    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Real.sqrt_nonneg _)) hX)).2
+  rw [he]
+  calc
+    _ ≤ (|b| + |d|)^2 := hB.trans_eq (by ring)
+    _ ≤ (2 * C)^2 := pow_le_pow_left₀ (by positivity) (by linarith only [hb, hd]) 2
+    _ = _ := by dsimp only [C]; rw [mul_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]; ring
+
+private theorem r42_second_spectral_mass :
+    (∑ m ∈ Periodic.shells, ∑ _k ∈ Periodic.modes m, |Periodic.weight m| * (m : ℝ)) ≤ 24 := by
+  have he (m : ℕ) (hm : m ∈ Periodic.shells) :
+      (∑ _k ∈ Periodic.modes m, |Periodic.weight m| * (m : ℝ)) =
+        |(Periodic.numerator m : ℝ)| / 10000000 * m := by
+    rw [← Finset.sum_mul]
+    have hc : (0 : ℝ) < (Periodic.modes m).card := by
+      have hc' : 0 < (Periodic.modes m).card := by
+        simp only [Periodic.shells, Finset.mem_insert, Finset.mem_singleton] at hm
+        rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+      exact_mod_cast hc'
+    rw [Finset.sum_const,nsmul_eq_mul,Periodic.weight,abs_div,abs_div,
+      abs_of_pos hc,abs_of_pos (by norm_num : (0:ℝ)<10000000)]
+    field_simp [hc.ne']
+  rw [Finset.sum_congr rfl he]
+  norm_num [Periodic.shells, Periodic.numerator, Finset.sum_insert]
+
+private theorem r42_oscillation_second_sharp (X W : Periodic.Space) (hX : 0 ≤ X 2) :
+    |iteratedDeriv 2 (fun t : ℝ ↦ oscillation (X + t • W)) 0| ≤ 96 * ‖W‖^2 := by
+  rw [oscillation_iteratedDeriv_eq X W 2 (by decide)]
+  calc
+    _ ≤ ∑ m ∈ Periodic.shells, |∑ k ∈ Periodic.modes m, Periodic.weight m *
+          iteratedDeriv 2 (fun t : ℝ ↦ Periodic.physicalMode k m (X + t • W)) 0| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ m ∈ Periodic.shells, ∑ k ∈ Periodic.modes m,
+        |Periodic.weight m| * (4 * m * ‖W‖^2) := by
+      apply Finset.sum_le_sum
+      intro m _
+      apply (Finset.abs_sum_le_sum_abs _ _).trans
+      apply Finset.sum_le_sum
+      intro k hk
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left (r42_mode_second_bound hk X W hX) (abs_nonneg _)
+    _ = (∑ m ∈ Periodic.shells, ∑ _k ∈ Periodic.modes m, |Periodic.weight m| * (m : ℝ)) *
+        (4 * ‖W‖^2) := by
+      simp only [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro m _
+      apply Finset.sum_congr rfl
+      intro k _
+      ring
+    _ ≤ _ := (mul_le_mul_of_nonneg_right r42_second_spectral_mass (by positivity)).trans_eq (by ring)
+
+/-- Sharpened directional Hessian of the actual normalized Fourier remainder
+on the region used by the physical cap. -/
+theorem r42_scaledRemainder_second_bound (q v : Ambient 2 × ℝ)
+    (hq : -2*TaperedGenerator.epsilon ≤ q.2) :
+    |iteratedDeriv 2 (fun t : ℝ ↦ scaledRemainder (q+t • v)) 0| ≤
+      (384/TaperedGenerator.epsilon)*‖v‖^2 := by
+  let ε := TaperedGenerator.epsilon
+  have hε : 0 < ε := TaperedGenerator.epsilon_pos
+  let X := TaperedGenerator.scaledPoint q.1 q.2
+  let W := liftDirection v
+  have hX : 0 ≤ X 2 := by
+    change 0 ≤ q.2/ε+2
+    have h := div_le_div_of_nonneg_right hq hε.le
+    have he : (-2*ε)/ε = -2 := mul_div_cancel_right₀ _ hε.ne'
+    change (-2*ε)/ε ≤ q.2/ε at h
+    linarith only [h, he]
+  have inv_one : ε*ε⁻¹ = 1 := mul_inv_cancel₀ hε.ne'
+  have inv_two : ε*ε⁻¹^2 = ε⁻¹ := by rw [pow_two,← mul_assoc,inv_one,one_mul]
+  rw [scaledRemainder_line_iteratedDeriv q v 2 (by decide) (by decide)]
+  change |(ε*ε⁻¹^2)*iteratedDeriv 2 (fun t : ℝ ↦ oscillation (X+t • W)) 0| ≤ _
+  rw [inv_two,abs_mul,abs_of_nonneg (inv_nonneg.mpr hε.le)]
+  have hn := (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (by norm_num) (norm_nonneg _))).mpr (lift_norm_bound v)
+  calc
+    _ ≤ ε⁻¹*(96*‖W‖^2) := mul_le_mul_of_nonneg_left (r42_oscillation_second_sharp X W hX) (inv_nonneg.mpr hε.le)
+    _ ≤ ε⁻¹*(96*(2*‖v‖)^2) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hn (by norm_num)) (inv_nonneg.mpr hε.le)
+    _ = _ := by rw [div_eq_mul_inv]; ring
+
+/-- The physical cutoff and actual Fourier coefficients yield the sharper
+field Hessian bound needed for the R42 reflected trace. -/
+theorem r42_field_hessian_bound (q v : Ambient 2 × ℝ)
+    (hq : -2*TaperedGenerator.epsilon ≤ q.2) :
+    |iteratedFDeriv ℝ 2 (fun p : Ambient 2 × ℝ ↦ TaperedGenerator.field p.1 p.2) q ![v,v]| ≤
+      (2^9/TaperedGenerator.epsilon)*‖v‖^2 := by
+  refine (field_hessian_le_of_scaled_remainder q v hq (r42_scaledRemainder_second_bound q v hq)).trans ?_
+  apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+  norm_num [TaperedGenerator.width, TaperedGenerator.epsilon, Certificate.w, Certificate.eps]
+
+/-- Sharp tapered-root Hessian using the certified vertical and slope bounds. -/
+theorem r42_taperRoot_hessian_bound {T : Periodic.Phase → ℝ}
+    (h : TaperedGenerator.PeriodicGraphData T) (hT : Continuous T)
+    (hL : ∀ x, ‖fderiv ℝ (TaperedGenerator.taperRoot h) x‖ ≤ (4/5:ℝ))
+    (hV : ∀ x, (1/8:ℝ) ≤ TaperedGenerator.fieldVertical x (TaperedGenerator.taperRoot h x)) :
+    DiagonalHessianBound (TaperedGenerator.taperRoot h) (2^12/TaperedGenerator.epsilon) := by
+  have hh := taperRoot_hessian_from_field h hT hL hV
+    (M := (2^9/TaperedGenerator.epsilon))
+    (div_nonneg (by positivity) TaperedGenerator.epsilon_pos.le)
+    (fun x w => r42_field_hessian_bound (x,TaperedGenerator.taperRoot h x) w
+      (TaperedGenerator.taperRoot_depth h x).1)
+  have hc : 8 * (2^9/TaperedGenerator.epsilon) = 2^12/TaperedGenerator.epsilon := by
+    rw [div_eq_mul_inv, ← mul_assoc, div_eq_mul_inv]
+    norm_num
+  simpa only [hc] using hh
+
+#print axioms r42_scaledRemainder_second_bound
+#print axioms r42_field_hessian_bound
+#print axioms r42_taperRoot_hessian_bound
 
 end ABG4.FacetSlopes

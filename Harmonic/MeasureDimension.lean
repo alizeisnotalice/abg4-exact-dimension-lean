@@ -262,7 +262,7 @@ private theorem eventually_ball_le_of_tendsto_localDimensionQuotient
   exact ENNReal.ofReal_le_ofReal hpow.le
 
 omit [BorelSpace X] in
-private theorem eventually_le_ball_of_tendsto_localDimensionQuotient
+theorem eventually_le_ball_of_tendsto_localDimensionQuotient
     {μ : Measure X} [IsFiniteMeasure μ] {x : X} {d : ℝ} {a : ℝ≥0}
     (hx : x ∈ μ.support) (ha : d < (a : ℝ))
     (h : Tendsto (localDimensionQuotient μ x) (𝓝[>] 0) (𝓝 d)) :

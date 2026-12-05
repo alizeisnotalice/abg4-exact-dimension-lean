@@ -11,17 +11,14 @@ open scoped ContDiff Laplacian
 
 noncomputable section
 
-private theorem r42B_value_on_cap
-    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {w : Phase × ℝ}
-    (hw : w ∈ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M) :
-    |r42B (rellichCartesianPoint w)| ≤ 6 * epsilon := by
-  apply scaledG_sub_height_bound
-  exact (profile_height_depth d _).1.trans hw.2.1
+private theorem r42B_value_on_window {w : Phase × ℝ} (hw : -2*epsilon ≤ w.2) :
+    |r42B (rellichCartesianPoint w)| ≤ 6 * epsilon :=
+  scaledG_sub_height_bound _ hw
 
-private theorem r42_rim_volume
-    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ}
+private theorem r42_rim_volume_on_window
+    {M : ℝ}
     (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) {K : Set (Phase × ℝ)}
-    (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M) :
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M) :
     let P := K ∩ Prod.fst ⁻¹' r42TaperRim
     volume P ≠ ⊤ ∧ volume.real P ≤ 3 * width := by
   let P := K ∩ Prod.fst ⁻¹' r42TaperRim
@@ -29,7 +26,7 @@ private theorem r42_rim_volume
   have ha : -2*epsilon ≤ M := by linarith only [epsilon_pos.le, hM]
   have hP : P ⊆ Z := by
     intro w hw
-    exact ⟨hw.2, (profile_height_depth d _).1.trans (hK hw.1).2.1, (hK hw.1).2.2⟩
+    exact ⟨hw.2, hK w hw.1⟩
   have hZ := (isCompact_r42TaperRim.prod (isCompact_Icc :
     IsCompact (Icc (-2*epsilon) M))).measure_ne_top (μ := (volume : Measure (Phase × ℝ)))
   refine ⟨measure_ne_top_of_subset hP hZ, (measureReal_mono hP hZ).trans ?_⟩
@@ -38,11 +35,11 @@ private theorem r42_rim_volume
   exact (mul_le_of_le_one_right ENNReal.toReal_nonneg (by linarith only [hMmax])).trans
     volumeReal_r42TaperRim_le
 
-private theorem integral_sq_le_const_sq_mul_rim_volume
-    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ}
+private theorem integral_sq_le_const_sq_mul_rim_volume_on_window
+    {M : ℝ}
     (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) {K : Set (Phase × ℝ)}
     (hKm : MeasurableSet K)
-    (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
     {F : Phase × ℝ → ℝ} {B : ℝ} (hB : 0 ≤ B)
     (hZero : ∀ w ∈ K, w.1 ∉ r42TaperRim → F w = 0)
     (hBound : ∀ w ∈ K, w.1 ∈ r42TaperRim → |F w| ≤ B) :
@@ -54,7 +51,7 @@ private theorem integral_sq_le_const_sq_mul_rim_volume
     intro w hw
     rw [hZero w hw.1 (fun hr ↦ hw.2 ⟨hw.1,hr⟩)]
     norm_num
-  obtain ⟨hFin, hA⟩ := r42_rim_volume d hM hMmax hK
+  obtain ⟨hFin, hA⟩ := r42_rim_volume_on_window hM hMmax hK
   rw [hIntEq]
   change (∫ w in P, (F w)^2) ≤ _
   by_cases hi : IntegrableOn (fun w ↦ (F w)^2) P
@@ -82,11 +79,11 @@ def r42TaperValueForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space) :
   r42Alpha (r42OddOld D o t lam) (r42Horizontal y) *
     (Δ (cutoff ∘ r42Horizontal)) y * r42B y
 
-theorem r42_mixed_value_forcing_budget
+theorem r42_mixed_value_forcing_budget_on_window
     {D : Set Space} {o : Space} {t lam : ℝ}
-    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {K : Set (Phase × ℝ)}
+    {M : ℝ} {K : Set (Phase × ℝ)}
     (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
-    (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
     (hA : ∀ w ∈ K, w.1 ∈ r42TaperRim → ∀ i : Fin 2,
       |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal)
         (rellichCartesianPoint w) (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30) :
@@ -94,7 +91,7 @@ theorem r42_mixed_value_forcing_budget
       ((2 : ℝ)^38 * epsilon * (Certificate.invSqrtW : ℝ))^2 := by
   let C : ℝ := 90 * 2^30 * epsilon / width
   have hC : 0 ≤ C := div_nonneg (mul_nonneg (by norm_num) epsilon_pos.le) width_pos.le
-  have hh := integral_sq_le_const_sq_mul_rim_volume d hM hMmax hKm hK
+  have hh := integral_sq_le_const_sq_mul_rim_volume_on_window hM hMmax hKm hK
     (F := fun w ↦ r42MixedValueForcing D o t lam (rellichCartesianPoint w)) hC
     (fun w _ hw ↦ by
       have hOff : (cartCoordinates (rellichCartesianPoint w)).1 ∉ r42TaperRim := by
@@ -114,25 +111,38 @@ theorem r42_mixed_value_forcing_budget
       simp only [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), Fin.sum_univ_two]
       calc
         _ ≤ (2 * (6 * epsilon)) * (B + B) := by
-          apply mul_le_mul (mul_le_mul_of_nonneg_left (r42B_value_on_cap d (hK hw)) (by norm_num))
+          apply mul_le_mul (mul_le_mul_of_nonneg_left (r42B_value_on_window (hK w hw).1) (by norm_num))
           · exact (abs_add_le _ _).trans (add_le_add (hb 0) (hb 1))
           · exact abs_nonneg _
           · exact mul_nonneg (by norm_num) (mul_nonneg (by norm_num) epsilon_pos.le)
         _ = _ := by dsimp [C, B]; ring)
   exact hh.trans (by norm_num [C, width, epsilon, Certificate.w, Certificate.eps, Certificate.invSqrtW])
-
-theorem r42_taper_value_forcing_budget
+theorem r42_mixed_value_forcing_budget
     {D : Set Space} {o : Space} {t lam : ℝ}
     {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {K : Set (Phase × ℝ)}
     (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
     (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+    (hA : ∀ w ∈ K, w.1 ∈ r42TaperRim → ∀ i : Fin 2,
+      |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal)
+        (rellichCartesianPoint w) (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30) :
+    (∫ w in K, (r42MixedValueForcing D o t lam (rellichCartesianPoint w))^2) ≤
+      ((2 : ℝ)^38 * epsilon * (Certificate.invSqrtW : ℝ))^2 :=
+  r42_mixed_value_forcing_budget_on_window hM hMmax hKm
+    (fun w hw ↦ ⟨(profile_height_depth d _).1.trans (hK hw).2.1, (hK hw).2.2⟩) hA
+
+
+theorem r42_taper_value_forcing_budget_on_window
+    {D : Set Space} {o : Space} {t lam : ℝ}
+    {M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
     (hA : ∀ w ∈ K, w.1 ∈ r42TaperRim →
       |r42Alpha (r42OddOld D o t lam) (r42Horizontal (rellichCartesianPoint w))| ≤ 128) :
     (∫ w in K, (r42TaperValueForcing D o t lam (rellichCartesianPoint w))^2) ≤
       ((2 : ℝ)^19 * epsilon * (Certificate.invSqrtW : ℝ) / width)^2 := by
   let C : ℝ := 23040 * epsilon / width^2
   have hC : 0 ≤ C := div_nonneg (mul_nonneg (by norm_num) epsilon_pos.le) (sq_nonneg _)
-  have hh := integral_sq_le_const_sq_mul_rim_volume d hM hMmax hKm hK
+  have hh := integral_sq_le_const_sq_mul_rim_volume_on_window hM hMmax hKm hK
     (F := fun w ↦ r42TaperValueForcing D o t lam (rellichCartesianPoint w)) hC
     (fun w _ hw ↦ by
       have hOff : (cartCoordinates (rellichCartesianPoint w)).1 ∉ r42TaperRim := by
@@ -146,10 +156,22 @@ theorem r42_taper_value_forcing_budget
         _ ≤ (128 * (30/width^2)) * (6 * epsilon) := by
           exact mul_le_mul (mul_le_mul (hA w hw hr)
             (r42Taper_laplacian_bound _) (abs_nonneg _) (by norm_num))
-            (r42B_value_on_cap d (hK hw)) (abs_nonneg _)
+            (r42B_value_on_window (hK w hw).1) (abs_nonneg _)
             (mul_nonneg (by norm_num) (div_nonneg (by norm_num) (sq_nonneg _)))
         _ = _ := by dsimp [C]; ring)
   exact hh.trans (by norm_num [C, width, epsilon, Certificate.w, Certificate.eps, Certificate.invSqrtW])
+
+theorem r42_taper_value_forcing_budget
+    {D : Set Space} {o : Space} {t lam : ℝ}
+    {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
+    (hK : K ⊆ rellichGraphCap ((profile d).height ∘ rellichHorizontalPoint) L M)
+    (hA : ∀ w ∈ K, w.1 ∈ r42TaperRim →
+      |r42Alpha (r42OddOld D o t lam) (r42Horizontal (rellichCartesianPoint w))| ≤ 128) :
+    (∫ w in K, (r42TaperValueForcing D o t lam (rellichCartesianPoint w))^2) ≤
+      ((2 : ℝ)^19 * epsilon * (Certificate.invSqrtW : ℝ) / width)^2 :=
+  r42_taper_value_forcing_budget_on_window hM hMmax hKm
+    (fun w hw ↦ ⟨(profile_height_depth d _).1.trans (hK hw).2.1, (hK hw).2.2⟩) hA
 
 #print axioms r42_mixed_value_forcing_budget
 #print axioms r42_taper_value_forcing_budget

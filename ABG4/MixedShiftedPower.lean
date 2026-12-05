@@ -79,7 +79,7 @@ theorem actual_shifted_localReturns :
     show m*r/2 = m*(r/2) by ring] at hMap
   exact hMap
 
-private theorem shifted_aperture_thin (B : GeneratorBounds t) (p : ℝ) (i : ℕ) :
+theorem shifted_aperture_thin (B : GeneratorBounds t) (p : ℝ) (i : ℕ) :
     doublePyramidRoot (suffixRoot B p i) 0 1 (1/5) ⊆ closedThinPyramid 0 1 (1/10) := by
   intro z hz j
   have hpyr := horizontalPyramid_eq_unitDoublePyramid.symm ▸ hz.2
@@ -88,7 +88,7 @@ private theorem shifted_aperture_thin (B : GeneratorBounds t) (p : ℝ) (i : ℕ
   exact ⟨by simpa [pyramidWallGap] using (sub_nonneg.mpr (hf j).le),
     by simpa [pyramidHeight,pyramidWallGap] using h⟩
 
-private theorem shifted_frontier_footprint_eq (B : GeneratorBounds t) (p : ℝ) (i : ℕ) :
+theorem shifted_frontier_footprint_eq (B : GeneratorBounds t) (p : ℝ) (i : ℕ) :
     frontier (suffixRoot B p i) ∩ openFootprintWindow =
       doublePyramidRoot (suffixRoot B p i) 0 1 (1/5) := by
   ext z
@@ -104,7 +104,7 @@ private theorem shifted_frontier_footprint_eq (B : GeneratorBounds t) (p : ℝ) 
     exact ⟨hz, horizontalPyramid_subset_openFootprintWindow
       (horizontalPyramid_eq_unitDoublePyramid.symm ▸ hp)⟩
 
-private theorem shifted_reference_aperture_mass (B : GeneratorBounds t) (p : ℝ) (i : ℕ) :
+theorem shifted_reference_aperture_mass (B : GeneratorBounds t) (p : ℝ) (i : ℕ) :
     let ν := planarEntranceMeasure (suffixRoot_open B p i)
     0 < ν openFootprintWindow ∧ ν openFootprintWindow ≠ ∞ := by
   intro ν
@@ -115,7 +115,7 @@ private theorem shifted_reference_aperture_mass (B : GeneratorBounds t) (p : ℝ
   rw [← horizontalRootMeasure_univ_eq_planarEntranceMeasure hpyr hU]
   exact ⟨horizontalRootMeasure_univ_pos hpyr hU, measure_ne_top _ _⟩
 
-private theorem physical_prefix_aperture_mass (B : GeneratorBounds t) (p : ℝ)
+theorem physical_prefix_aperture_mass (B : GeneratorBounds t) (p : ℝ)
     (a : (rules (roundedNodeHeight t) p).Address) :
     let L := layout (roundedNodeHeight t) p
     let μ := planarEntranceMeasure (mixedGraft_topology B p).2.2.2.1
