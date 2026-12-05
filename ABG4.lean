@@ -85,3 +85,9 @@ public import ABG4.MixedPhysicalEndpoint
 public import ABG4.FixedR42ParentGraph
 public import ABG4.FixedR42ParentSlope
 public import ABG4.FixedR42Midpoint256Replay
+public import ABG4.RellichR42ActiveForcing
+public import ABG4.RellichR42ResidualValue
+public import ABG4.WidthAgeFlux
+public import ABG4.PhysicalCarleson
+public import ABG4.PhysicalMixedHarnack
+public import ABG4.PhysicalApertureLower

@@ -114,7 +114,7 @@ private theorem fderiv_comp_affineFaceChart {n : ℕ}
   rw [(hg.hasFDerivAt.comp x he).fderiv]
   rfl
 
-private theorem laplacian_comp_affineFaceChart {n : ℕ}
+theorem laplacian_comp_affineFaceChart {n : ℕ}
     (c : Ambient (n + 1)) (L : Ambient (n + 1) ≃ₗᵢ[ℝ] Ambient (n + 1))
     (g : Ambient (n + 1) → ℝ) (x : Ambient (n + 1)) :
     (Δ (g ∘ affineFaceChart c L)) x = (Δ g) (affineFaceChart c L x) := by

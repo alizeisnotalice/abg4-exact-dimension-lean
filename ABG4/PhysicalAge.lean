@@ -526,7 +526,7 @@ theorem markedEdgeTube_subset_projected (h : NodeIndex → ℝ) (parent : Octadi
   exact mem_iUnion.mpr ⟨i, mem_iUnion.mpr ⟨y, mem_ball.mpr
     (hu.trans_lt ((mul_lt_mul_iff_right₀ (octadicScale_pos parent.exponent)).mp hClose))⟩⟩
 
-private theorem rootExit_finite {D : Set (Ambient 3)} (hD : IsOpen D) {a : ℝ}
+theorem rootExit_finite {D : Set (Ambient 3)} (hD : IsOpen D) {a : ℝ}
     (below : ∀ y ∈ D, a ≤ y.ofLp 2) :
     ∀ᵐ w ∂rootExperiment, exitTime D (translatePath (planeEmbed w.1) w.2) ≠ ⊤ := by
   let path (w : Ambient 2 × Path (Ambient 3)) := translatePath (planeEmbed w.1) w.2

@@ -180,6 +180,58 @@ theorem smoothstep_deriv_bound (s : ℝ) : |deriv smoothstep s| ≤ 15/8 := by
       rw [he]
       norm_num
 
+private theorem smoothstep_second_eq (s : ℝ) :
+    deriv (deriv smoothstep) s =
+      -60*positivePower 1 s+180*positivePower 2 s-120*positivePower 3 s
+        +60*positivePower 1 (s-1)+180*positivePower 2 (s-1)+120*positivePower 3 (s-1) := by
+  rw [show deriv smoothstep = _ from funext smoothstep_deriv_eq]
+  have hs := (hasDerivAt_id s).sub_const 1
+  have h2 := (positivePower_hasDeriv 0 s).const_mul 30
+  have h3 := (positivePower_hasDeriv 1 s).const_mul 60
+  have h4 := (positivePower_hasDeriv 2 s).const_mul 30
+  have h2' := ((positivePower_hasDeriv 0 (s-1)).comp s hs).const_mul 30
+  have h3' := ((positivePower_hasDeriv 1 (s-1)).comp s hs).const_mul 60
+  have h4' := ((positivePower_hasDeriv 2 (s-1)).comp s hs).const_mul 30
+  have he := (((((h2.neg.add h3).sub h4).add h2').add h3').add h4')
+  have hFun : (fun t =>
+      -30*positivePower 2 t+60*positivePower 3 t-30*positivePower 4 t
+        +30*positivePower 2 (t-1)+60*positivePower 3 (t-1)+30*positivePower 4 (t-1)) =
+      ((((((-fun y => 30*positivePower 2 y) + fun y => 60*positivePower 3 y) -
+        fun y => 30*positivePower 4 y) + fun y => 30*(positivePower 2 ∘ fun x => id x-1) y) +
+          fun y => 60*(positivePower 3 ∘ fun x => id x-1) y) +
+            fun y => 30*(positivePower 4 ∘ fun x => id x-1) y) := by
+    funext t
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Function.comp_apply, id_eq]
+    ring
+  rw [hFun, he.deriv]
+  norm_num
+  ring
+
+theorem smoothstep_second_bound (s : ℝ) : |deriv (deriv smoothstep) s| ≤ 15 := by
+  rw [smoothstep_second_eq]
+  rcases le_total s 0 with hs | h₀
+  · have hs' : s-1 ≤ 0 := by linarith only [hs]
+    norm_num [positivePower, max_eq_right hs, max_eq_right hs']
+  · rcases le_total s 1 with h₁ | hs
+    · have he :
+          -60*positivePower 1 s+180*positivePower 2 s-120*positivePower 3 s
+            +60*positivePower 1 (s-1)+180*positivePower 2 (s-1)+120*positivePower 3 (s-1) =
+          -60*(s*(1-s))*(1-2*s) := by
+        simp [positivePower, max_eq_left h₀, max_eq_right (sub_nonpos.mpr h₁)]
+        ring
+      rw [he, abs_mul, abs_mul, abs_of_neg (by norm_num : (-60:ℝ) < 0),
+        abs_of_nonneg (mul_nonneg h₀ (sub_nonneg.mpr h₁))]
+      have hquad : s*(1-s) ≤ 1/4 := by nlinarith only [sq_nonneg (s-1/2)]
+      have hlin : |1-2*s| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+      exact (mul_le_of_le_one_right (by positivity) hlin).trans (by linarith)
+    · have he :
+          -60*positivePower 1 s+180*positivePower 2 s-120*positivePower 3 s
+            +60*positivePower 1 (s-1)+180*positivePower 2 (s-1)+120*positivePower 3 (s-1) = 0 := by
+        simp only [positivePower, max_eq_left h₀, max_eq_left (sub_nonneg.mpr hs)]
+        ring
+      rw [he, abs_zero]
+      norm_num
+
 /-- The one-coordinate cutoff with the published core and transition width. -/
 noncomputable def axisCutoff (t : ℝ) : ℝ := smoothstep ((|t|-core)/width)
 
@@ -253,6 +305,50 @@ theorem axisCutoff_deriv_bound (t : ℝ) : |deriv axisCutoff t| ≤ (15/8)/width
     rw [hl.deriv, abs_zero]
     exact div_nonneg (by norm_num) width_pos.le
   · exact by_sign 1 (hasDerivAt_abs_pos ht) (by norm_num)
+
+/-- The actual one-coordinate taper has the inverse-square-width curvature bound. -/
+theorem axisCutoff_second_bound (t : ℝ) : |deriv (deriv axisCutoff) t| ≤ 15 / width^2 := by
+  have hconst (a : ℝ) (ha : |a| = 1)
+      (hNear : ∀ᶠ s in nhds t, axisCutoff s = smoothstep ((a*s-core)/width)) :
+      |deriv (deriv axisCutoff) t| ≤ 15/width^2 := by
+    let q := fun s : ℝ => (a*s-core)/width
+    have hq (s : ℝ) : HasDerivAt q (a/width) s := by
+      simpa [q] using (((hasDerivAt_id s).const_mul a).sub_const core).div_const width
+    have he : deriv (smoothstep ∘ q) = fun s => deriv smoothstep (q s) * (a/width) := by
+      funext s
+      exact ((smoothstep_contDiff.differentiable (by norm_num) (q s)).hasDerivAt.comp s (hq s)).deriv
+    have hD : DifferentiableAt ℝ (deriv smoothstep) (q t) := by
+      have hS := smoothstep_contDiff
+      rw [show (2 : ℕ∞ω) = 1+1 by rfl, contDiff_succ_iff_deriv] at hS
+      exact hS.2.2.differentiable (by norm_num) _
+    change axisCutoff =ᶠ[nhds t] smoothstep ∘ q at hNear
+    have hf : HasDerivAt (fun s => deriv smoothstep (q s) * (a/width))
+        ((deriv (deriv smoothstep) (q t) * (a/width)) * (a/width)) t := by
+      simpa only [Function.comp_apply] using (hD.hasDerivAt.comp t (hq t)).mul_const (a/width)
+    rw [hNear.deriv.deriv_eq, he, hf.deriv]
+    simp only [abs_mul, abs_div, abs_of_pos width_pos, ha]
+    calc
+      _ ≤ (15 * (1/width)) * (1/width) :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right (smoothstep_second_bound _) (one_div_nonneg.mpr width_pos.le))
+          (one_div_nonneg.mpr width_pos.le)
+      _ = _ := by ring
+  rcases lt_trichotomy t 0 with ht | rfl | ht
+  · refine hconst (-1) (by norm_num) ?_
+    filter_upwards [Iio_mem_nhds ht] with s hs
+    have hs' : s < 0 := hs
+    rw [axisCutoff, abs_of_neg hs']
+    ring_nf
+  · have hnb : axisCutoff =ᶠ[nhds (0:ℝ)] fun _ => 1 := by
+      filter_upwards [(continuous_abs.tendsto' (0:ℝ) 0 abs_zero).eventually
+        (eventually_lt_nhds core_pos)] with s hs
+      exact axisCutoff_eq_one hs.le
+    rw [hnb.deriv.deriv_eq]
+    simp [show 0 ≤ (15 : ℝ) / width^2 by positivity]
+  · refine hconst 1 (by norm_num) ?_
+    filter_upwards [Ioi_mem_nhds ht] with s hs
+    have hs' : 0 < s := hs
+    rw [axisCutoff, abs_of_pos hs', one_mul]
 
 private theorem axisCutoff_horizontal_deriv (k : Fin 2) (x v : Ambient 2) :
     fderiv ℝ (fun y : Ambient 2 => axisCutoff (y.ofLp k)) x v =

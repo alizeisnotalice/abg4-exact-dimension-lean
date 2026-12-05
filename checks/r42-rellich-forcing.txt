@@ -1,0 +1,8 @@
+Python 3.13.18
+Exact Fourier weighted shell majorant 268948369/30000000
+Squared forcing term 1, ratio to certified coefficient squared = 9/16
+Squared forcing term 2, ratio to certified coefficient squared = 362387865600/977343800449
+Squared forcing term 3, ratio to certified coefficient squared = 5662310400/977343800449
+Squared forcing term 4, ratio to certified coefficient squared = 81/128
+Squared forcing term 5, ratio to certified coefficient squared = 226311385631561279296875/542535532908683726946304
+Exact combined coefficient F = 221855942057931445528687241/1801439850948198400000000000000

@@ -528,7 +528,7 @@ theorem traceBound_lt_two_pow_thirteen_eps_of_site
       dsimp [h, R]
       field_simp [ht.ne']
 
-private theorem laplacian_comp_site_dilation {N : ℕ} {f : Ambient N → ℝ}
+theorem laplacian_comp_site_dilation {N : ℕ} {f : Ambient N → ℝ}
     (o y : Ambient N) {t : ℝ} (ht : t ≠ 0) :
     (Δ (fun x : Ambient N ↦ f (o + t • x))) y = t ^ 2 * (Δ f) (o + t • y) := by
   let e : Ambient N ≃L[ℝ] Ambient N := (LinearEquiv.smulOfNeZero ℝ (Ambient N) t ht).toContinuousLinearEquiv
@@ -551,7 +551,7 @@ private theorem laplacian_comp_site_dilation {N : ℕ} {f : Ambient N → ℝ}
     t ^ 2 * iteratedFDeriv ℝ 2 f (o + e y) ![b i, b i]
   simp [ContinuousMultilinearMap.map_smul_univ, pow_two]
 
-private theorem laplacian_normalizedPotential {D : Set (Ambient (n + 1))}
+theorem laplacian_normalizedPotential {D : Set (Ambient (n + 1))}
     (hD : IsOpen D) (hUpper : upperHalfSpace n ⊆ D) {H : ℝ}
     (hLower : ∀ y ∈ D, -H ≤ planarHeight y) (scale : ℝ) {y : Ambient (n + 1)} (hy : y ∈ D) :
     (Δ (normalizedPotential D scale)) y = 0 := by
@@ -596,7 +596,7 @@ theorem oldSiteProfile_eq_of_norm_le {D : Set (Ambient 3)} {o : Ambient 3} {t sc
     oldSiteProfile D o t scale y = normalizedPotential D scale (o + t • y) := by
   rw [oldSiteProfile, flatBallProjection_eq_self hy]
 
-private theorem oldSiteProfile_flat_data {D : Set (Ambient 3)} (hD : IsOpen D)
+theorem oldSiteProfile_flat_data {D : Set (Ambient 3)} (hD : IsOpen D)
     (hUpper : upperHalfSpace 2 ⊆ D) {H : ℝ} (hLower : ∀ y ∈ D, -H ≤ planarHeight y)
     (hCont : Continuous (planarFluxPotential D)) {o ν : Ambient 3} {t scale : ℝ}
     (ht : 0 < t) (hs : 0 < scale)
@@ -652,7 +652,7 @@ private theorem oldSiteProfile_flat_data {D : Set (Ambient 3)} (hD : IsOpen D)
     rw [laplacian_comp_site_dilation o y ht.ne',
       laplacian_normalizedPotential hD hUpper hLower scale (hMap hy), mul_zero]
 
-private theorem oldSiteProfile_normalizes_of_rightDerivative {D : Set (Ambient 3)}
+theorem oldSiteProfile_normalizes_of_rightDerivative {D : Set (Ambient 3)}
     {o ν : Ambient 3} (hν : ‖ν‖ = 1) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
     (hRight : HasDerivWithinAt (fun z : ℝ ↦ planarFluxPotential D (o + z • ν)) lam (Ici 0) 0)
     (hu : Continuous (oldSiteProfile D o t (t * lam)))

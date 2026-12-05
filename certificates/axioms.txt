@@ -352,3 +352,35 @@
 'ABG4.FixedR42ParentGraph.periodic_entropy_of_mixed_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ABG4.FixedR42ParentSlope.first_eight_actual_slopes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ABG4.FixedR42Midpoint256.actual_midpoint_row_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedLongRunTransfer.suffixRoot_compactSideConvergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedLongRunTransfer.actual_uniform_root_atoms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedLongRunTransfer.actual_word_chart_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedShiftedOutward.shiftedRoot_outwardPhaseModels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedShiftedPower.actual_shifted_localReturns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedShiftedPower.actual_paired_planar_returns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedShiftedPower.actual_word_transfer_from_homogeneous_rates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalMixedLayout.mixedBox_rational_endpoint_of_homogeneous_rates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.Periodic.r42_actual_comparison_forcing_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_cartesian_forcing_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.exists_r42_actual_comparison_extension_with_forcing_budget' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.Periodic.r42Residual_value_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.WidthAgeGeometry.mem_widthSites_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.WidthAgeFlux.groupDensity_padded_square_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.WidthAgeFlux.short_width_age_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.WidthAgeFlux.long_width_age_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalCarleson.survival_eighth_of_shellCone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalCarleson.physical_long_carleson_aperture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedHarnack.actual_mixed_comparable_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedHarnack.actual_mixed_long_carleson_aperture' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalMixedHarnack.actual_mixed_long_site_charge_of_corkscrew_aperture' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalLongLag.actual_mixed_site_aperture_lower' depends on axioms: [propext, Classical.choice, Quot.sound]

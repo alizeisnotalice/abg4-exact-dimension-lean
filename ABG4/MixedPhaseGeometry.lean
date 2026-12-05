@@ -936,9 +936,10 @@ private theorem corkscrew_margin :
 
 /-- The actual two phases have the interior and exterior balls centered
 at height `±r/4` along the coarse chart axis and of radius `r/8`. -/
-theorem BilateralGraphModel.corkscrews {D : Set (Ambient 3)} {z : Ambient 3} {r : ℝ}
+theorem BilateralGraphModel.corkscrews_with_dist {D : Set (Ambient 3)} {z : Ambient 3} {r : ℝ}
     (M : BilateralGraphModel D z r) (hD : IsOpen D) (hz : z ∈ frontier D) (hr : 0 < r) :
-    ∃ x y, Metric.ball x (r/8) ⊆ D ∩ Metric.ball z r ∧
+    ∃ x y, dist x z = r/4 ∧ dist y z = r/4 ∧
+      Metric.ball x (r/8) ⊆ D ∩ Metric.ball z r ∧
       Metric.ball y (r/8) ⊆ (closure D)ᶜ ∩ Metric.ball z r := by
   let k := 1+(Certificate.slope:ℝ)
   have hk : 0 < k := by norm_num [k,Certificate.slope]
@@ -977,7 +978,7 @@ theorem BilateralGraphModel.corkscrews {D : Set (Ambient 3)} {z : Ambient 3} {r 
     change M.graph.physicalGap u-M.graph.physicalGap y ≤ k*dist u y at hab
     change -k*M.error < M.graph.physicalGap u at horiginal
     linarith only [horiginal,hyGap,hd,hab,hcenter.2,hbudget]
-  refine ⟨x,y,?_,subset_inter (by rw [← interior_compl]; exact Metric.isOpen_ball.subset_interior_iff.mpr hsolid) hyin⟩
+  refine ⟨x,y,hxd,hyd,?_,subset_inter (by rw [← interior_compl]; exact Metric.isOpen_ball.subset_interior_iff.mpr hsolid) hyin⟩
   intro u hu
   refine ⟨(M.local_gap hr (htest (hxin hu))).1 ?_,hxin hu⟩
   have hxGap : M.graph.physicalGap x = M.graph.physicalGap z+r/4 := M.graph.verticalShift_gap z (r/4)
@@ -985,6 +986,14 @@ theorem BilateralGraphModel.corkscrews {D : Set (Ambient 3)} {z : Ambient 3} {r 
   have hab := (abs_le.mp (M.graph.physicalGap_change u x)).1
   change -(k*dist u x) ≤ M.graph.physicalGap u-M.graph.physicalGap x at hab
   linarith only [hxGap,hd,hab,hcenter.1,hbudget]
+
+/-- The interior and exterior corkscrew balls in the actual phases. -/
+theorem BilateralGraphModel.corkscrews {D : Set (Ambient 3)} {z : Ambient 3} {r : ℝ}
+    (M : BilateralGraphModel D z r) (hD : IsOpen D) (hz : z ∈ frontier D) (hr : 0 < r) :
+    ∃ x y, Metric.ball x (r/8) ⊆ D ∩ Metric.ball z r ∧
+      Metric.ball y (r/8) ⊆ (closure D)ᶜ ∩ Metric.ball z r := by
+  obtain ⟨x,y,_,_,hx,hy⟩ := M.corkscrews_with_dist hD hz hr
+  exact ⟨x,y,hx,hy⟩
 
 theorem highLabel_one (n : ℕ) : highLabel 1 n := by
   have hquota (j : ℕ) : quota 1 j = j^2 := by

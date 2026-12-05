@@ -272,7 +272,9 @@ The normalized Brownian potential correction has size \(M<2^{13}\epsilon\) under
 \paragraph{Physical word laws and the endpoint.}
 \Lean{ABG4.FlatRate} identifies the all-flat aperture law with normalized planar area and proves \(h_0=2\chi_0\). \Lean{ABG4.PhysicalWordComparison} passes physical paired-window return estimates to the actual normalized conditional words. \Lean{ABG4.MixedWindowTrapping} verifies full cylinder coverage and the ball sandwich for the mixed root, using its actual planar flux.
 
-The literal rational endpoint in \Lean{ABG4.MixedPhysicalEndpoint} applies these estimates to the center-pole law and uses the actual second moments in \Lean{ABG4.MixedChildLaws}. The remaining inputs to this Lean statement are the generator bounds, strict homogeneous surplus and the all-prefix word transfer.
+\Lean{ABG4.MixedShiftedOutward} proves common two-phase models for every shifted root. It controls the depth of an altered point by the clearance of its first altered ancestor from the root wall. \Lean{ABG4.MixedShiftedPower} verifies the actual aperture comparisons and joins them to the fixed-word probability limits and exact chart identities. This gives the physical word transfer from the homogeneous rate limits. The endpoint in \Lean{ABG4.MixedPhysicalEndpoint} applies this transfer to the whole center-pole law at the displayed rational dimension, with the generator bounds, homogeneous rates and strict high-seed surplus as inputs.
+
+\Lean{ABG4.RellichR42ActiveForcing} constructs a smooth comparison extension and bounds its squared Laplacian integral on the active cap. \Lean{ABG4.RellichR42ResidualValue} gives the residual supremum bound. \Lean{ABG4.PhysicalMixedHarnack} proves a same-scale Harnack comparison with coefficient \(2^{108}\) and the required quantitative Carleson bound. \Lean{ABG4.PhysicalApertureLower} proves the corresponding lower flux bound on an actual interior aperture. The full renewal application still uses the remaining site energy and age estimates.
 \par
 \endgroup
 

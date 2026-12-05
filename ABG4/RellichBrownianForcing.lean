@@ -27,7 +27,7 @@ private theorem forcing_cartesianPoint_contDiff : ContDiff ℝ 2 rellichCartesia
     · exact contDiff_snd
   exact e.contDiff.comp h
 
-private theorem cartLaplacian_eq_laplacian_of_contDiffAt {v : Phase × ℝ → ℝ}
+theorem cartLaplacian_eq_laplacian_of_contDiffAt {v : Phase × ℝ → ℝ}
     (x : Space) (hv : ContDiffAt ℝ 2 v (cartCoordinates x)) :
     cartLaplacian v (cartCoordinates x) = Δ (v ∘ cartCoordinates) x := by
   let K : Set (Phase × ℝ) := {cartCoordinates x}
