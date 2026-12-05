@@ -10,11 +10,13 @@ The manuscript proves that the ordinary Brownian first-exit law at the center of
 
 ## Lean result
 
-The Lean development constructs a bounded connected open cube graft from six isometric copies of one horizontal root. The physical word theorem uses the actual normalized Brownian prefix laws and the exact mixing density to give the calibrated cylinder estimates under its stated assumptions. These include long-run word probabilities, incoming power and moment estimates, and Euclidean ball trapping. The six-face proof uses the polarity of the cube edges, finite exits in the isolated face domains, and dominated-measure differentiation. [Physical word laws](ABG4/PhysicalPrefixLaws.lean) · [Six-face endpoint](ABG4/FaceEndpoint.lean)
+The Lean development constructs a bounded connected open cube graft from six isometric copies of one horizontal root. The actual mixed-root measure has full cylinder coverage, uniform second moments, and almost-sure Euclidean ball trapping. The inner and outer trapping radii at depth \(n\) are \(w_ne^{-\sqrt n}/12\) and \(3w_n\), where \(w_n\) is the physical width. The rational endpoint theorem uses these facts and requires the stated homogeneous surplus and all-prefix word transfer. [Actual trapping](ABG4/MixedWindowTrapping.lean) · [Rational endpoint](ABG4/MixedPhysicalEndpoint.lean)
 
 The periodic generator and tapered graph use the actual triangular Fourier potential. The central mesh and the eight ring facets use exact upward nodal rounding. The oriented Whitney windows are disjoint and have the prescribed old fluid under the central slope and taper bounds. The finite and limiting mixed domains have actual two-sided graph comparisons, with interior and exterior balls of radius \(r/8\) at every boundary point and scale \(r\). Periodic divergence identifies the compensated entropy with physical signed surface entropy. Lean checks two adjacent R42 cells through the Hessian signs and 32 adjacent cells through the strict squared-slope bound. It also verifies the actual fourth phase derivatives and the tensor midpoint error. The directed verifier evaluates the complete \(256^2\) fourth-order entropy grid and the adaptive slope covering. [Oriented windows](ABG4/OrientedFacetWindows.lean) · [Phase geometry](ABG4/MixedPhaseGeometryIntegration.lean) · [Fourth-order and slope replay](checks/ABG4-fourth-and-slope.md)
 
-The planar entrance law equals the distributional Laplacian of height minus mean exit height. The finite-pole Green potential is the actual killed Brownian occupation density with the specified normalization. Local affine faces have a flux density given by the inward derivative. The rounded-cap Rellich bound follows from an \(o(\delta^3)\) squared-value bound in the true seam collar and the stated bulk budgets. The age estimates now include the actual fine-edge flux error and long-shell return theorem under their physical chart hypotheses. Applying all site budgets, full word coverage and trapping to the concrete generator remains necessary for the strict homogeneous surplus and final mixed-root endpoint. [Green density](Harmonic/GreenOccupation3.lean) · [Affine-face flux](Harmonic/AffineFaceFlux.lean) · [Rounded trace](ABG4/RellichBrownianValueTraceBound.lean) · [Fine ages](ABG4/PhysicalEdgeFlux.lean) · [Long return](ABG4/PhysicalLongLag.lean)
+The planar entrance law equals the distributional Laplacian of height minus mean exit height. The finite-pole Green potential is the actual killed Brownian occupation density with the specified normalization. On affine charts Lean proves the inward-derivative density and the exterior R42 Green bounds. The rounded-cap Rellich proof derives the seam-collar decay of the actual Brownian potential from its vertex and edge bounds. The long return comparison uses the physical cones supplied by the actual bilateral graph models. Applying the outstanding site budgets and the long homogeneous-run rate transfer remains necessary for the final endpoint. [Exterior flux](ABG4/PhysicalFarFlux.lean) · [Rounded trace](ABG4/RellichBrownianSeamTraceBound.lean) · [Long shell geometry](ABG4/PhysicalLongShellGeometry.lean)
+
+The mixed quadrature uses \(128^2\) parent cells for the fourth partials and \(256^2\) fine midpoint evaluations. Lean proves the exact two-grid implication at the original entropy threshold, checks the first parent and two fine midpoint guards, and places eight actual slope slabs on the selected parent graph. It separately replays the complete first row of 256 midpoint bounds. The full mixed mesh is verified by the directed evaluator. [Mixed grid](checks/R42MixedQuadrature.md)
 
 ## Reproduction
 
@@ -24,6 +26,7 @@ Use Lean v4.36.0 and the committed Lake manifest, which pins mathlib at fc4f59e5
 lake exe cache get
 lake build
 lake env lean Axioms.lean
+lake env lean checks/AuditR42MixedQuadrature.lean
 python3 -B certificates/replay.py
 ~~~
 
@@ -31,6 +34,8 @@ The numerical integration uses NumPy. Python 3.13.18 and NumPy 2.5.4 produced bo
 
 ~~~sh
 python3 -B certificates/replay.py --integrate
+python3 -B checks/probe_r42_mixed_quadrature.py
+python3 -B checks/probe_r42_mixed_slope.py
 latexmk -pdf -outdir=build/tex paper/paper-en.tex
 ~~~
 
@@ -38,7 +43,7 @@ The full replay writes newly generated receipts to a temporary directory and com
 
 The full replay completed with exit status 0 on 2026-12-05 using Python 3.13.18, NumPy 2.5.4, and a temporary directory on the data volume. Both 1024×1024 grids were recomputed with outward-enclosed IEEE binary64 interval arithmetic and explicit Taylor remainders. The replay checked that each enclosed midpoint root belongs to the monotone slab used for its Hessian bound. The regenerated receipts matched the archived SHA-256 digests.
 
-The default Lake build completed 8,504 jobs. All 279 axiom queries used only `propext`, `Classical.choice`, and `Quot.sound`. The fourth-order and slope checks additionally include two axiom-free finite statements. The exported Lean derivative expression matched the archived 1,624-node expression byte for byte. A separate directed replay with 7,680-cell blocks gave entropy upper bound \(-0.003550206030116804\). [Lake output](certificates/build.txt) · [Axiom output](certificates/axioms.txt) · [Fourth-order checks](checks/ABG4-fourth-and-slope.md)
+The default Lake build completed 8,714 jobs. The 308 main and 16 mixed-grid axiom queries used only `propext`, `Classical.choice`, and `Quot.sound`. The exported Lean derivative expression matched the archived 1,624-node expression byte for byte. A separate directed replay with 7,680-cell blocks gave entropy upper bound \(-0.003550206030116804\). [Lake output](certificates/build.txt) · [Axiom output](certificates/axioms.txt) · [Fourth-order checks](checks/ABG4-fourth-and-slope.md)
 
 | Row block | Receipt SHA-256 |
 | --- | --- |

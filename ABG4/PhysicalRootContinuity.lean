@@ -33,7 +33,7 @@ private theorem planeEmbed_mem_openFootprintWindow_imp {x : Ambient 2}
   rw [hcoord] at h
   exact h.le
 
-private theorem planeEmbed_outside_horizontalRoot {G : Set (Ambient 3)}
+theorem planeEmbed_outside_horizontalRoot {G : Set (Ambient 3)}
     (hG : G ⊆ horizontalPyramid) {x : Ambient 2} (hx : x ∉ rootFootprint) :
     planeEmbed x ∉ horizontalRoot G := by
   have hz : (planeEmbed x).ofLp 2 = 0 := by

@@ -63,12 +63,12 @@ theorem smoothstep_continuous : Continuous smoothstep := by
   exact ((continuous_const.sub (continuous_const.mul (ht.pow 3))).add
     (continuous_const.mul (ht.pow 4))).sub (continuous_const.mul (ht.pow 5))
 
-private noncomputable def positivePower (n : ℕ) (x : ℝ) : ℝ := (max x 0)^n
+noncomputable def positivePower (n : ℕ) (x : ℝ) : ℝ := (max x 0)^n
 
 private theorem positivePower_continuous (n : ℕ) : Continuous (positivePower n) :=
   (continuous_id.max continuous_const).pow n
 
-private theorem positivePower_hasDeriv (n : ℕ) (x : ℝ) :
+theorem positivePower_hasDeriv (n : ℕ) (x : ℝ) :
     HasDerivAt (positivePower (n+2)) ((↑(n+2) : ℝ)*positivePower (n+1) x) x := by
   rcases lt_trichotomy x 0 with hx | rfl | hx
   · have he : (↑(n+2) : ℝ)*positivePower (n+1) x = 0 := by
@@ -101,7 +101,7 @@ private theorem positivePower_contDiff_one (n : ℕ) : ContDiff ℝ 1 (positiveP
   exact ⟨fun x => (positivePower_hasDeriv n x).differentiableAt,
     continuous_const.mul (positivePower_continuous (n+1))⟩
 
-private theorem positivePower_contDiff_two (n : ℕ) : ContDiff ℝ 2 (positivePower (n+3)) := by
+theorem positivePower_contDiff_two (n : ℕ) : ContDiff ℝ 2 (positivePower (n+3)) := by
   have he : deriv (positivePower (n+3)) = fun x => (↑(n+3) : ℝ)*positivePower (n+2) x :=
     funext (fun x => (positivePower_hasDeriv (n+1) x).deriv)
   rw [show (2:ℕ∞ω) = 1+1 by rfl, contDiff_succ_iff_deriv, he]

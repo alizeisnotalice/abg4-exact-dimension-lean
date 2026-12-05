@@ -313,3 +313,42 @@
 'ABG4.IntegerRectSlabs.periodic_rect_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ABG4.R42FourthQuadrature.entropy_of_fourth_boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ABG4.ExprAxisDerivative.H_line_fourth_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Rellich.tendsto_planarFluxPotential_trueSeam_collar_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.Periodic.taperedProfile_brownianCorrection_R42_trace_bound_of_rises' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalFarFlux.brownianGreen3_affineFace_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalFarFlux.exterior_bulk_inequalities_of_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalFarFlux.far_correction_of_actual_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedLayout.mixed_root_generation_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedLayout.mixed_child_width_exponential_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedLayout.mixed_step_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedLayout.mixed_root_window_trapping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedLayout.mixedBox_rational_endpoint_of_word_transfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedMatchedReturn.suffix_valid_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedMatchedReturn.suffixRoot_inter_eq_of_finite_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedMatchedReturn.suffixRoot_eq_of_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedMatchedReturn.relativeSimilarity_prefixChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedMatchedReturn.actual_common_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedMatchedReturn.actualPatchLaw_isProbabilityMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedMatchedReturn.actual_power_on_common_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedMatchedReturn.actual_power_of_retained_finite_match' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedMatchedReturn.actual_high_power_on_retained_windows' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedMatchedReturn.exists_retained_suffix_frontier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedMatchedReturn.actual_high_root_child_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedMatchedReturn.actual_half_sibling_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalLongLag.actual_mixed_shellCone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalLongLag.actual_mixed_longShell_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalLongLag.upperFluxCutoff_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalLongLag.actual_mixed_long_site_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42ParentGraph.periodic_entropy_of_mixed_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42ParentSlope.first_eight_actual_slopes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42Midpoint256.actual_midpoint_row_sum' depends on axioms: [propext, Classical.choice, Quot.sound]

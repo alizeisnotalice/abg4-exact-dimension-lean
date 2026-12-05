@@ -358,7 +358,7 @@ private theorem dropLast_planeEmbed_eq {n : ℕ} (x : Ambient n) :
   change Fin.snoc (α := fun _ : Fin (n + 1) ↦ ℝ) x.ofLp 0 i.castSucc = x.ofLp i
   exact Fin.snoc_castSucc _ _ _
 
-private theorem planarEntranceMeasure_finiteOnCompacts {n : ℕ} {D : Set (Ambient (n + 1))}
+theorem planarEntranceMeasure_finiteOnCompacts {n : ℕ} {D : Set (Ambient (n + 1))}
     (hD : IsOpen D) {a : ℝ} (hLower : ∀ y ∈ D, a ≤ y.ofLp (Fin.last n))
     {Q : Set (Ambient n)} (hQ : IsCompact Q) (hOut : ∀ x ∉ Q, planeEmbed x ∉ D) :
     IsFiniteMeasureOnCompacts (planarEntranceMeasure hD) := by

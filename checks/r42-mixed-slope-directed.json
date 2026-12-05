@@ -1,0 +1,36 @@
+{
+  "inputs": {
+    "verify_periodic.py": "82e8fafc1ca8e6dca9539ac060559382cc2d1ea303f7bd590653f03c7edf427a",
+    "interval_cell.py": "548d67f5a8b3d1e44d92d49e27d47bfe8315f11034023374bde68585d6b832cb",
+    "lattice_modes.py": "850199b6d33a7b0a49df9594b994350062cfb7464238de352cd4882f2021e121",
+    "seed.json": "7b652baf57d18b9f2dd366a3e80fd216da15d0180d4029400dd6b1ef5fef3d13"
+  },
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "slope_squared_upper": 0.6240991100298069,
+  "exact_slope_squared_threshold": "6241/10000",
+  "stages": [
+    {
+      "grid": 256,
+      "checked": 65536,
+      "leaves": 59180,
+      "active": 6356,
+      "coarse_intersection_lower": 0.00019862416555316284
+    },
+    {
+      "grid": 512,
+      "checked": 25424,
+      "leaves": 15132,
+      "active": 10292,
+      "coarse_intersection_lower": 0.00981234311699397
+    },
+    {
+      "grid": 1024,
+      "checked": 41168,
+      "leaves": 41168,
+      "active": 0,
+      "coarse_intersection_lower": 0.004998042279687808
+    }
+  ],
+  "wall_seconds": 13.000652332993923
+}

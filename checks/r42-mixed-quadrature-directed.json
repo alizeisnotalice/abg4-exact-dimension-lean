@@ -1,0 +1,29 @@
+{
+  "inputs": {
+    "verify_periodic.py": "82e8fafc1ca8e6dca9539ac060559382cc2d1ea303f7bd590653f03c7edf427a",
+    "interval_cell.py": "548d67f5a8b3d1e44d92d49e27d47bfe8315f11034023374bde68585d6b832cb",
+    "lattice_modes.py": "850199b6d33a7b0a49df9594b994350062cfb7464238de352cd4882f2021e121",
+    "seed.json": "7b652baf57d18b9f2dd366a3e80fd216da15d0180d4029400dd6b1ef5fef3d13"
+  },
+  "python": "3.13.18",
+  "numpy": "2.5.4",
+  "fine": {
+    "vertical_lower": 0.2393151614944351,
+    "midpoint_upper": -0.0035503566873973176,
+    "cyclic_overlap_lower": 0.00016901388796752845
+  },
+  "coarse": {
+    "vertical_lower": 0.214281927187629,
+    "midpoint_upper": -0.0035503566873768427,
+    "cyclic_overlap_lower": 0.0006885498563353741,
+    "fourth_mean_upper_with_branch_vertical": 2235.873533279993,
+    "fourth_mean_upper_with_raw_vertical": 2235.873533278006
+  },
+  "parent_child_overlap_lower": 0.0002013481894067581,
+  "fine_point_parent_containment_lower": 0.0002883553157078111,
+  "exact_fourth_error_upper": "1830125/1657320505344",
+  "exact_entropy_upper": "-459543348837719/129478164480000000",
+  "exact_threshold": "-3549/1000000",
+  "exact_slack": "25343098199/129478164480000000",
+  "wall_seconds": 5.092867333005415
+}

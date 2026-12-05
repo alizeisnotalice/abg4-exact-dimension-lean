@@ -12,3 +12,6 @@ name = "ABG4"
 
 [[lean_lib]]
 name = "Harmonic"
+
+[[lean_lib]]
+name = "ABG5"
