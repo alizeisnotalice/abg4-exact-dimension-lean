@@ -66,6 +66,76 @@ private theorem dropLast_planeEmbed (x : Ambient 2) : dropLast (planeEmbed x) = 
   · exact planeEmbed_zero x
   · exact planeEmbed_one x
 
+private theorem planeEmbed_dropLast_of_zero {x : Ambient 3} (hx : x.ofLp 2 = 0) :
+    planeEmbed (dropLast x) = x := by
+  apply WithLp.ofLp_injective
+  funext i
+  fin_cases i
+  · rfl
+  · rfl
+  · change (planeEmbed (dropLast x)).ofLp 2 = x.ofLp 2
+    rw [planeEmbed_two,hx]
+
+/-- The physical old-plane hit set is the chart image of its planar test. -/
+theorem oldPlaneHit_eq_image (Q : OctadicPlacement) (S : Set (Ambient 2)) :
+    oldPlaneHit Q S = (fun x : Ambient 2 => Q.chart (planeEmbed x)) '' S := by
+  ext z
+  constructor
+  · intro hz
+    refine ⟨dropLast (Q.chart.symm z),hz.2,?_⟩
+    change Q.chart (planeEmbed (dropLast (Q.chart.symm z))) = z
+    rw [planeEmbed_dropLast_of_zero hz.1,Q.chart.apply_symm_apply]
+  · rintro ⟨x,hx,rfl⟩
+    change (Q.chart.symm (Q.chart (planeEmbed x))).ofLp 2 = 0 ∧
+      dropLast (Q.chart.symm (Q.chart (planeEmbed x))) ∈ S
+    rw [Q.chart.symm_apply_apply,planeEmbed_two,dropLast_planeEmbed]
+    exact ⟨rfl,hx⟩
+
+/-- Static starting points outside the root aperture contribute zero on
+an old-plane test contained in the open horizontal footprint. -/
+theorem oldPlaneLaw_eq_planarEntrance_of_subset_footprint {G : Set (Ambient 3)}
+    (hG : G ⊆ horizontalPyramid) (hD : IsOpen (horizontalRoot G)) (Q : OctadicPlacement)
+    {S : Set (Ambient 2)} (hS : MeasurableSet S)
+    (hWin : oldPlaneHit Q S ⊆ openFootprintWindow) :
+    oldPlaneLaw (horizontalRoot G) Q S = planarEntranceMeasure hD (oldPlaneHit Q S) := by
+  have hA := measurableSet_oldPlaneHit Q hS
+  rw [oldPlaneLaw_apply hD Q hS,rootObservation_marginal hD (horizontalRoot_bounded_below hG) hA,
+    planarEntranceMeasure_apply hD hA]
+  symm
+  refine root_entrance_localization volume planeEmbed rootFootprint measurableSet_rootFootprint
+    (horizontalRoot G) hD _ hA (fun x hx => ⟨planeEmbed_outside_horizontalRoot hG hx,?_⟩)
+  intro hHit
+  apply hx
+  intro i _
+  have hW := hWin hHit i
+  change |(Fin.snoc (α := fun _ : Fin 3 => ℝ) x.ofLp 0 i.castSucc)| < 1/2 at hW
+  rw [Fin.snoc_castSucc] at hW
+  exact abs_le.mp hW.le
+
+/-- A strict chart square lies inside the root experiment's exact aperture
+at every actual site, irrespective of the orientation of its old plane. -/
+theorem actual_oldPlaneHit_square_subset_footprint {tapered : Ambient 2 → ℝ}
+    (B : GeneratorBounds tapered) (p : ℝ) (n : ℕ) {r : ℝ} (hr : r < 1/2) :
+    let Q := ((tree tapered p).site n).placement
+    oldPlaneHit Q (square r) ⊆ openFootprintWindow := by
+  dsimp only
+  rw [oldPlaneHit_eq_image]
+  rintro z ⟨x,hx,rfl⟩
+  have hY : planeEmbed x ∈ horizontalPyramid := by
+    intro i
+    change |(planeEmbed x).ofLp 2| < (1/5)*(1/2-|(planeEmbed x).ofLp i.castSucc|)
+    rw [planeEmbed_two,abs_zero]
+    change 0 < (1/5)*(1/2-|Fin.snoc (α := fun _ : Fin 3 => ℝ) x.ofLp 0 i.castSucc|)
+    rw [Fin.snoc_castSucc]
+    exact mul_pos (by norm_num) (sub_pos.mpr ((hx i).trans_lt hr))
+  have hP : ((tree tapered p).site n).placement.chart (planeEmbed x) ∈ horizontalPyramid :=
+    (facetIncidence B p).inside_root n ⟨_,hY,rfl⟩
+  intro i
+  have hh := hP i
+  have hz := abs_nonneg ((((tree tapered p).site n).placement.chart (planeEmbed x)).ofLp 2)
+  change |(((tree tapered p).site n).placement.chart (planeEmbed x)).ofLp i.castSucc| < 1/2
+  linarith only [hh,hz]
+
 private noncomputable def scaledFace (Q : OctadicPlacement) (x : Ambient 2) : Ambient 3 :=
   Q.chart (planeEmbed x)
 

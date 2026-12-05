@@ -168,22 +168,15 @@ private theorem r42ThinLift_off_film {T : Phase → ℝ} (d : PeriodicGraphData 
 /-- Actual bulk lift with size at most `epsilon` and squared energy at most
 (2^{-97}). The boundary plateau ensures that the comparison plus this lift
 is invisible in the zero-boundary testing region. -/
-theorem r42ThinLift_budgets
-    {D : Set Space} {o : Space} {t lam H : ℝ}
-    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
-    (hLower : ∀ x ∈ D, -H ≤ planarHeight x)
-    (hCont : Continuous (planarFluxPotential D)) (ht : 0 < t) (hlam : 0 < lam)
-    (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
-      (x ∈ D ↔ 0 < plateHeight r42Normal (x - o)))
-    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
-      lam (Ici 0) 0)
+theorem r42ThinLift_budgets_of_comparator
     {T : Phase → ℝ} (d : PeriodicGraphData T) (hT : Continuous T)
     (hRootSlope : ∀ x, ‖fderiv ℝ (taperRoot d) x‖ ≤ (4/5:ℝ))
-    (hRootV : ∀ x, (1/8:ℝ) ≤ fieldVertical x (taperRoot d x))
     {D' : Set Space} (hD' : IsOpen D')
     (hGraph : ∀ y ∈ ball 0 (469/1000 : ℝ), y ∈ D' ↔ (profile d).height (r42Horizontal y) < y 2)
     {G : Space → ℝ} (hG : ContDiff ℝ 2 G)
-    (hGerm : ∀ y, ‖y‖ ≤ 47/100 → G =ᶠ[𝓝 y] r42ComparisonField D o t lam) :
+    (hGG : ∀ y, ‖y‖ ≤ 47/100 → -2*epsilon ≤ y 2 → ‖∇ G y‖ ≤ (2:ℝ)^23)
+    (hT₀ : ∀ x, ‖r42TracePoint x ((profile d).height x)‖ ≤ 47/100 →
+      |G (r42TracePoint x ((profile d).height x))| ≤ (Certificate.U₀ : ℝ)) :
     let Q := D' ∩ ball 0 (469/1000 : ℝ)
     let e := r42ThinLift d G
     (∀ y ∈ Q, |e y| ≤ epsilon) ∧
@@ -198,15 +191,6 @@ theorem r42ThinLift_budgets
   have hLip : LipschitzWith 1 (taperRoot d) :=
     lipschitzWith_of_nnNorm_fderiv_le ((taperRoot_contDiff d hT).differentiable (by norm_num))
       (fun x ↦ hSlope₁ x)
-  have hGG (y : Space) (hy : ‖y‖ ≤ 47/100) (hz : -2*epsilon ≤ y 2) :
-      ‖∇ G y‖ ≤ (2:ℝ)^23 := by
-    rw [r42Norm_gradient_eq_fderiv, (hGerm y hy).fderiv_eq, ← r42Norm_gradient_eq_fderiv]
-    exact r42ComparisonField_lift_gradient_bound hD hUpper hLower hCont ht hlam hOldGeometry hRight hy hz
-  have hT₀ (x : Ambient 2) (hx : ‖r42TracePoint x ((profile d).height x)‖ ≤ 47/100) :
-      |G (r42TracePoint x ((profile d).height x))| ≤ (Certificate.U₀ : ℝ) := by
-    rw [(hGerm _ hx).eq_of_nhds]
-    exact r42_actual_comparison_value_trace_budget hD hUpper hLower hCont ht hlam hOldGeometry hRight
-      d hT hRootSlope hRootV hx
   have hPbounds (y : Space) (h : y ∈ P) : |e y| ≤ epsilon ∧ ‖∇ e y‖ ≤ (2:ℝ)^28 :=
     r42ThinLift_bounds_on_film d hT hSlope₁ hLip hG hGG hT₀
       (show ‖y‖ ≤ 469/1000 from (by simpa [mem_ball, dist_zero_right] using h.1.2 : ‖y‖ < 469/1000).le)
@@ -255,6 +239,38 @@ theorem r42ThinLift_budgets
       _ ≤ _ := (mul_le_mul_of_nonneg_right hPReal (by norm_num)).trans (by
         norm_num [r42MeshWidth, Certificate.tau, Certificate.eps, Certificate.delta])
   exact ⟨hValue, heLp, heBudget, r42ThinLift_support_test d hT hLip hGraph⟩
+
+theorem r42ThinLift_budgets
+    {D : Set Space} {o : Space} {t lam H : ℝ}
+    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
+    (hLower : ∀ x ∈ D, -H ≤ planarHeight x)
+    (hCont : Continuous (planarFluxPotential D)) (ht : 0 < t) (hlam : 0 < lam)
+    (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
+      (x ∈ D ↔ 0 < plateHeight r42Normal (x - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
+      lam (Ici 0) 0)
+    {T : Phase → ℝ} (d : PeriodicGraphData T) (hT : Continuous T)
+    (hRootSlope : ∀ x, ‖fderiv ℝ (taperRoot d) x‖ ≤ (4/5:ℝ))
+    (hRootV : ∀ x, (1/8:ℝ) ≤ fieldVertical x (taperRoot d x))
+    {D' : Set Space} (hD' : IsOpen D')
+    (hGraph : ∀ y ∈ ball 0 (469/1000 : ℝ), y ∈ D' ↔ (profile d).height (r42Horizontal y) < y 2)
+    {G : Space → ℝ} (hG : ContDiff ℝ 2 G)
+    (hGerm : ∀ y, ‖y‖ ≤ 47/100 → G =ᶠ[𝓝 y] r42ComparisonField D o t lam) :
+    let Q := D' ∩ ball 0 (469/1000 : ℝ)
+    let e := r42ThinLift d G
+    (∀ y ∈ Q, |e y| ≤ epsilon) ∧ MemLp (∇ e) 2 (volume.restrict Q) ∧
+      (∫ y in Q, ‖∇ e y‖^2) ≤ (1:ℝ)/2^97 ∧
+      tsupport (fun y ↦ (r42EnergyCutoff y)^2 * (G y + e y)) ⊆ Q := by
+  have hGG (y : Space) (hy : ‖y‖ ≤ 47/100) (hz : -2*epsilon ≤ y 2) :
+      ‖∇ G y‖ ≤ (2:ℝ)^23 := by
+    rw [r42Norm_gradient_eq_fderiv, (hGerm y hy).fderiv_eq, ← r42Norm_gradient_eq_fderiv]
+    exact r42ComparisonField_lift_gradient_bound hD hUpper hLower hCont ht hlam hOldGeometry hRight hy hz
+  have hT₀ (x : Ambient 2) (hx : ‖r42TracePoint x ((profile d).height x)‖ ≤ 47/100) :
+      |G (r42TracePoint x ((profile d).height x))| ≤ (Certificate.U₀ : ℝ) := by
+    rw [(hGerm _ hx).eq_of_nhds]
+    exact r42_actual_comparison_value_trace_budget hD hUpper hLower hCont ht hlam hOldGeometry hRight
+      d hT hRootSlope hRootV hx
+  exact r42ThinLift_budgets_of_comparator d hT hRootSlope hD' hGraph hG hGG hT₀
 
 #print axioms r42ThinLift_contDiff
 #print axioms r42ThinLift_budgets

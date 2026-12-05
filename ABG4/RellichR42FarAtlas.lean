@@ -133,25 +133,26 @@ private theorem r42_atlas_density
 /-- Global far fluxes from the actual site potentials and old Green law.
 Only affine face geometry is used to identify the densities and compare them.
 The exterior original plane supplies the old-density floor. -/
-theorem r42_actual_far_atlas_flux_with_domination
+theorem r42_actual_far_atlas_flux_with_domination_oriented
     {D E : Set Space} (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
     {H : ℝ} (hLower : ∀ y ∈ D, -H ≤ planarHeight y)
     (o : Space) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
     (hOld : SiteHarmonicData (r42PostSiteDomain D o t) (r42PostSitePotential D o t lam))
     (hNew : SiteHarmonicData (r42PostSiteDomain E o t) (r42PostSitePotential E o t lam))
-    (hpD : pole (1/8) ∈ r42PostSiteDomain D o t)
+    {p : Space} (hpD : p ∈ r42PostSiteDomain D o t)
     (P : R42FarAtlas (r42PostSiteDomain D o t) (r42PostSiteDomain E o t))
+    (hpAway : ∀ i, p ∉ ball (P.center i) (P.radius i))
     {M : ℝ} (hM : M ≤ 2^13*(Certificate.eps:ℝ))
     (hBulk : ∀ x ∈ r42PostSiteDomain D o t, (42/100:ℝ) < ‖x‖ →
       let U := r42PostSitePotential D o t lam
       let V := r42PostSitePotential E o t lam
-      let G := brownianGreen3 (r42PostSiteDomain D o t) (pole (1/8))
+      let G := brownianGreen3 (r42PostSiteDomain D o t) p
       U x ≤ V x ∧ V x-U x ≤ 2^16*M*G x ∧ G x ≤ 2^16*U x)
     {K : Set Space}
     (hOuter : ∀ i x, x ∈ P.patch i → x ∉ K →
       affineFaceNormal (P.frame i) = r42Normal ∧ planarHeight (o+t • x) = 0) :
     ∃ f : R42FarFlux P.area
-        ((harmonicMeasure (r42PostSiteDomain D o t) (pole (1/8))).restrict P.region),
+        ((harmonicMeasure (r42PostSiteDomain D o t) p).restrict P.region),
       (∀ᵐ x ∂P.area, x ∉ K → lam⁻¹ ≤ f.old x) ∧
       (∀ᵐ x ∂P.area, f.green x ≤ 2^16*f.old x) ∧
       ∀ i x, x ∈ P.patch i →
@@ -160,8 +161,8 @@ theorem r42_actual_far_atlas_flux_with_domination
         HasDerivWithinAt (fun s : ℝ ↦ r42PostSitePotential E o t lam
           (x+s • affineFaceNormal (P.frame i))) (f.new x) (Ici 0) 0 := by
   choose O N B hO hN hB hOeq hNeq hDensity hFlux using fun i ↦
-    r42_actual_shared_face_flux hD hLower o ht hOld hNew (P.frame i) (P.pos_radius i)
-      hpD (P.pole_away i) (P.chart_old i) (P.chart_new i) hM hBulk
+    r42_actual_shared_face_flux_oriented hD hLower o ht hOld hNew (P.frame i) (P.pos_radius i)
+      hpD (hpAway i) (P.chart_old i) (P.chart_new i) hM hBulk
   let qO := r42FarGlue P (fun i x ↦ fderiv ℝ (O i) x (affineFaceNormal (P.frame i)))
   let qN := r42FarGlue P (fun i x ↦ fderiv ℝ (N i) x (affineFaceNormal (P.frame i)))
   let b := r42FarGlue P (fun i x ↦ fderiv ℝ (B i) x (affineFaceNormal (P.frame i)))
@@ -210,6 +211,67 @@ theorem r42_actual_far_atlas_flux_with_domination
       hasDerivWithinAt_affineFace_inward_of_eqOn _ _ isOpen_ball hBall hPlate
       ((hN i).differentiable (by norm_num) _) (hNeq i)⟩
 
+theorem r42_actual_far_atlas_flux_oriented
+    {D E : Set Space} (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
+    {H : ℝ} (hLower : ∀ y ∈ D, -H ≤ planarHeight y)
+    (o : Space) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
+    (hOld : SiteHarmonicData (r42PostSiteDomain D o t) (r42PostSitePotential D o t lam))
+    (hNew : SiteHarmonicData (r42PostSiteDomain E o t) (r42PostSitePotential E o t lam))
+    {p : Space} (hpD : p ∈ r42PostSiteDomain D o t)
+    (P : R42FarAtlas (r42PostSiteDomain D o t) (r42PostSiteDomain E o t))
+    (hpAway : ∀ i, p ∉ ball (P.center i) (P.radius i))
+    {M : ℝ} (hM : M ≤ 2^13*(Certificate.eps:ℝ))
+    (hBulk : ∀ x ∈ r42PostSiteDomain D o t, (42/100:ℝ) < ‖x‖ →
+      let U := r42PostSitePotential D o t lam
+      let V := r42PostSitePotential E o t lam
+      let G := brownianGreen3 (r42PostSiteDomain D o t) p
+      U x ≤ V x ∧ V x-U x ≤ 2^16*M*G x ∧ G x ≤ 2^16*U x)
+    {K : Set Space}
+    (hOuter : ∀ i x, x ∈ P.patch i → x ∉ K →
+      affineFaceNormal (P.frame i) = r42Normal ∧ planarHeight (o+t • x) = 0) :
+    ∃ f : R42FarFlux P.area
+        ((harmonicMeasure (r42PostSiteDomain D o t) p).restrict P.region),
+      (∀ᵐ x ∂P.area, x ∉ K → lam⁻¹ ≤ f.old x) ∧
+      ∀ i x, x ∈ P.patch i →
+        HasDerivWithinAt (fun s : ℝ ↦ r42PostSitePotential D o t lam
+          (x+s • affineFaceNormal (P.frame i))) (f.old x) (Ici 0) 0 ∧
+        HasDerivWithinAt (fun s : ℝ ↦ r42PostSitePotential E o t lam
+          (x+s • affineFaceNormal (P.frame i))) (f.new x) (Ici 0) 0 := by
+  obtain ⟨f,hFloor,_,hTrace⟩ := r42_actual_far_atlas_flux_with_domination_oriented hD hUpper hLower o
+    ht hlam hOld hNew hpD P hpAway hM hBulk hOuter
+  exact ⟨f,hFloor,hTrace⟩
+
+/-- The axial specialization of the oriented estimate. -/
+theorem r42_actual_far_atlas_flux_with_domination
+    {D E : Set Space} (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
+    {H : ℝ} (hLower : ∀ y ∈ D, -H ≤ planarHeight y)
+    (o : Space) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
+    (hOld : SiteHarmonicData (r42PostSiteDomain D o t) (r42PostSitePotential D o t lam))
+    (hNew : SiteHarmonicData (r42PostSiteDomain E o t) (r42PostSitePotential E o t lam))
+    (hpD : pole (1/8) ∈ r42PostSiteDomain D o t)
+    (P : R42FarAtlas (r42PostSiteDomain D o t) (r42PostSiteDomain E o t))
+    {M : ℝ} (hM : M ≤ 2^13*(Certificate.eps:ℝ))
+    (hBulk : ∀ x ∈ r42PostSiteDomain D o t, (42/100:ℝ) < ‖x‖ →
+      let U := r42PostSitePotential D o t lam
+      let V := r42PostSitePotential E o t lam
+      let G := brownianGreen3 (r42PostSiteDomain D o t) (pole (1/8))
+      U x ≤ V x ∧ V x-U x ≤ 2^16*M*G x ∧ G x ≤ 2^16*U x)
+    {K : Set Space}
+    (hOuter : ∀ i x, x ∈ P.patch i → x ∉ K →
+      affineFaceNormal (P.frame i) = r42Normal ∧ planarHeight (o+t • x) = 0) :
+    ∃ f : R42FarFlux P.area
+        ((harmonicMeasure (r42PostSiteDomain D o t) (pole (1/8))).restrict P.region),
+      (∀ᵐ x ∂P.area, x ∉ K → lam⁻¹ ≤ f.old x) ∧
+      (∀ᵐ x ∂P.area, f.green x ≤ 2^16*f.old x) ∧
+      ∀ i x, x ∈ P.patch i →
+        HasDerivWithinAt (fun s : ℝ ↦ r42PostSitePotential D o t lam
+          (x+s • affineFaceNormal (P.frame i))) (f.old x) (Ici 0) 0 ∧
+        HasDerivWithinAt (fun s : ℝ ↦ r42PostSitePotential E o t lam
+          (x+s • affineFaceNormal (P.frame i))) (f.new x) (Ici 0) 0 := by
+  exact r42_actual_far_atlas_flux_with_domination_oriented hD hUpper hLower o ht hlam
+    hOld hNew hpD P P.pole_away hM hBulk hOuter
+
+/-- The axial specialization of the oriented estimate. -/
 theorem r42_actual_far_atlas_flux
     {D E : Set Space} (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
     {H : ℝ} (hLower : ∀ y ∈ D, -H ≤ planarHeight y)
@@ -235,12 +297,14 @@ theorem r42_actual_far_atlas_flux
           (x+s • affineFaceNormal (P.frame i))) (f.old x) (Ici 0) 0 ∧
         HasDerivWithinAt (fun s : ℝ ↦ r42PostSitePotential E o t lam
           (x+s • affineFaceNormal (P.frame i))) (f.new x) (Ici 0) 0 := by
-  obtain ⟨f,hFloor,_,hTrace⟩ := r42_actual_far_atlas_flux_with_domination hD hUpper hLower o
-    ht hlam hOld hNew hpD P hM hBulk hOuter
-  exact ⟨f,hFloor,hTrace⟩
+  exact r42_actual_far_atlas_flux_oriented hD hUpper hLower o ht hlam
+    hOld hNew hpD P P.pole_away hM hBulk hOuter
 
 #print axioms r42_actual_far_atlas_flux_with_domination
 #print axioms r42_actual_far_atlas_flux
+
+#print axioms r42_actual_far_atlas_flux_with_domination_oriented
+#print axioms r42_actual_far_atlas_flux_oriented
 
 end
 

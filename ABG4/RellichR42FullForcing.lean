@@ -15,12 +15,18 @@ open scoped ContDiff Laplacian Topology
 noncomputable section
 
 /-- The actual smooth comparison field in the pre-site flat-ball window. -/
+def r42ComparisonFieldOf (U : Space → ℝ) (y : Space) : ℝ :=
+  U y + r42TaperedAlpha U (r42Horizontal y) * r42B y
+
 def r42ComparisonField (D : Set Space) (o : Space) (t lam : ℝ) (y : Space) : ℝ :=
   let U := r42OddOld D o t lam
   U y + r42TaperedAlpha U (r42Horizontal y) * r42B y
 
 /-- Undifferentiated taper and Fourier perturbation times the bulk Laplacian
 of the actual old normal derivative. -/
+def r42BulkValueForcingOf (U : Space → ℝ) (y : Space) : ℝ :=
+  cutoff (r42Horizontal y) * (Δ (r42Alpha U ∘ r42Horizontal)) y * r42B y
+
 def r42BulkValueForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space) : ℝ :=
   cutoff (r42Horizontal y) * (Δ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal)) y * r42B y
 
@@ -51,14 +57,13 @@ private theorem r42VanishDerivativeTwo {f : Ambient 2 → ℝ} {y : Space}
   rw [fderiv_comp y hf r42Horizontal.differentiableAt, comp_apply, r42Horizontal.fderiv, hE, map_zero]
 
 /-- Exact decomposition into the five terms of the published (F) budget. -/
-theorem laplacian_r42ComparisonField {D : Set Space} {o y : Space} {t lam : ℝ}
-    (hU : HarmonicAt (r42OddOld D o t lam) y)
-    (hPlate : ContDiffAt ℝ 3 (r42OddOld D o t lam) (r42Plate (r42Horizontal y))) :
-    (Δ (r42ComparisonField D o t lam)) y =
-      r42BulkValueForcing D o t lam y + r42MixedValueForcing D o t lam y +
-      r42TaperValueForcing D o t lam y + r42BulkGradientForcing D o t lam y +
-      r42RimGradientForcing D o t lam y := by
-  let U := r42OddOld D o t lam
+theorem laplacian_r42ComparisonFieldOf {U : Space → ℝ} {y : Space}
+    (hU : HarmonicAt (U) y)
+    (hPlate : ContDiffAt ℝ 3 (U) (r42Plate (r42Horizontal y))) :
+    (Δ (r42ComparisonFieldOf U)) y =
+      r42BulkValueForcingOf U y + r42MixedValueForcingOf U y +
+      r42TaperValueForcingOf U y + r42BulkGradientForcingOf U y +
+      r42RimGradientForcingOf U y := by
   let A := r42Alpha U ∘ r42Horizontal
   let χ := cutoff ∘ r42Horizontal
   let B := r42B
@@ -66,7 +71,7 @@ theorem laplacian_r42ComparisonField {D : Set Space} {o y : Space} {t lam : ℝ}
   have hA : ContDiffAt ℝ 2 A y := r42Alpha_ambient_contDiffAt hPlate
   have hχ : ContDiffAt ℝ 2 χ y := (cutoff_contDiff.comp r42Horizontal.contDiff).contDiffAt
   have hB : ContDiffAt ℝ 2 B y := r42B_contDiff.contDiffAt
-  have heq : r42ComparisonField D o t lam = U + (fun x ↦ A x * χ x * B x) := by rfl
+  have heq : r42ComparisonFieldOf U = U + (fun x ↦ A x * χ x * B x) := by rfl
   have hU₀ : (Δ U) y = 0 := hU.2.self_of_nhds
   have hB₀ : (Δ B) y = 0 := r42B_harmonic y
   have hχ0 : fderiv ℝ χ y (e 2) = 0 :=
@@ -92,6 +97,15 @@ theorem laplacian_r42ComparisonField {D : Set Space} {o y : Space} {t lam : ℝ}
   simp only [Fin.sum_univ_three, Fin.sum_univ_two, hP, hχ0, hA0,
     show (0 : Fin 2).castSucc = (0 : Fin 3) by rfl, show (1 : Fin 2).castSucc = (1 : Fin 3) by rfl]
   ring
+
+theorem laplacian_r42ComparisonField {D : Set Space} {o y : Space} {t lam : ℝ}
+    (hU : HarmonicAt (r42OddOld D o t lam) y)
+    (hPlate : ContDiffAt ℝ 3 (r42OddOld D o t lam) (r42Plate (r42Horizontal y))) :
+    (Δ (r42ComparisonField D o t lam)) y =
+      r42BulkValueForcing D o t lam y + r42MixedValueForcing D o t lam y +
+      r42TaperValueForcing D o t lam y + r42BulkGradientForcing D o t lam y +
+      r42RimGradientForcing D o t lam y :=
+  laplacian_r42ComparisonFieldOf hU hPlate
 
 private theorem integral_sq_finite_le {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {n : ℕ} (f : Fin n → X → ℝ) (b : Fin n → ℝ) (hb : ∀ i, 0 < b i)
@@ -127,11 +141,11 @@ private theorem integral_sq_finite_le {X : Type*} [MeasurableSpace X] {μ : Meas
     rw [integral_undef hp]
     exact sq_nonneg _
 
-private def r42ForcingComponent (D : Set Space) (o : Space) (t lam : ℝ) :
+private def r42ForcingComponent (U : Space → ℝ) :
     Fin 5 → Space → ℝ :=
-  ![r42BulkValueForcing D o t lam, r42MixedValueForcing D o t lam,
-    r42TaperValueForcing D o t lam, r42BulkGradientForcing D o t lam,
-    r42RimGradientForcing D o t lam]
+  ![r42BulkValueForcingOf U, r42MixedValueForcingOf U,
+    r42TaperValueForcingOf U, r42BulkGradientForcingOf U,
+    r42RimGradientForcingOf U]
 
 private def r42ForcingCoefficient : Fin 5 → ℝ :=
   ![2^34 * epsilon, 2^38 * epsilon * (Certificate.invSqrtW : ℝ),
@@ -148,10 +162,9 @@ private theorem continuousAt_laplacian {F : Space → ℝ} {y : Space} (h : Cont
   simp only [Fin.sum_univ_three]
   exact ((hP 0).add (hP 1)).add (hP 2)
 
-private theorem r42ForcingComponent_continuousAt {D : Set Space} {o y : Space} {t lam : ℝ}
-    (hPlate : ContDiffAt ℝ 3 (r42OddOld D o t lam) (r42Plate (r42Horizontal y))) (i : Fin 5) :
-    ContinuousAt (r42ForcingComponent D o t lam i) y := by
-  let U := r42OddOld D o t lam
+private theorem r42ForcingComponent_continuousAt {U : Space → ℝ} {y : Space}
+    (hPlate : ContDiffAt ℝ 3 (U) (r42Plate (r42Horizontal y))) (i : Fin 5) :
+    ContinuousAt (r42ForcingComponent U i) y := by
   let A := r42Alpha U ∘ r42Horizontal
   let χ := cutoff ∘ r42Horizontal
   let e := EuclideanSpace.basisFun (Fin 3) ℝ
@@ -166,29 +179,29 @@ private theorem r42ForcingComponent_continuousAt {D : Set Space} {o y : Space} {
     (hB.continuousAt_fderiv (by norm_num)).clm_apply continuousAt_const
   fin_cases i
   · exact (hχ.continuousAt.mul (continuousAt_laplacian hA)).mul hB.continuousAt
-  · change ContinuousAt (r42MixedValueForcing D o t lam) y
-    unfold r42MixedValueForcing
+  · change ContinuousAt (r42MixedValueForcingOf U) y
+    unfold r42MixedValueForcingOf
     simp only [Fin.sum_univ_two]
     exact (continuousAt_const.mul hB.continuousAt).mul
       (((hdA 0).mul (hdχ 0)).add ((hdA 1).mul (hdχ 1)))
   · exact (hA.continuousAt.mul (continuousAt_laplacian hχ)).mul hB.continuousAt
-  · exact r42BulkGradientForcing_continuousAt hPlate
-  · change ContinuousAt (r42RimGradientForcing D o t lam) y
-    unfold r42RimGradientForcing
+  · exact r42BulkGradientForcingOf_continuousAt hPlate
+  · change ContinuousAt (r42RimGradientForcingOf U) y
+    unfold r42RimGradientForcingOf
     simp only [Fin.sum_univ_two]
     exact (continuousAt_const.mul hA.continuousAt).mul
       (((hdχ 0).mul (hdB 0)).add ((hdχ 1).mul (hdB 1)))
 
 private theorem r42BulkValueForcing_budget
-    {D : Set Space} {o : Space} {t lam : ℝ} {K : Set (Phase × ℝ)}
+    {U : Space → ℝ} {K : Set (Phase × ℝ)}
     (hKm : MeasurableSet K) (hKvol : volume K ≠ ⊤)
     (hK : ∀ w ∈ K, -2*epsilon ≤ w.2)
     (hVol : volume.real K ≤ 1)
-    (hA : ∀ w ∈ K, |(Δ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal))
+    (hA : ∀ w ∈ K, |(Δ (r42Alpha (U) ∘ r42Horizontal))
       (rellichCartesianPoint w)| ≤ (2 : ℝ)^31) :
-    (∫ w in K, (r42BulkValueForcing D o t lam (rellichCartesianPoint w))^2) ≤
+    (∫ w in K, (r42BulkValueForcingOf U (rellichCartesianPoint w))^2) ≤
       ((2 : ℝ)^34 * epsilon)^2 := by
-  let F := fun w : Phase × ℝ ↦ (r42BulkValueForcing D o t lam (rellichCartesianPoint w))^2
+  let F := fun w : Phase × ℝ ↦ (r42BulkValueForcingOf U (rellichCartesianPoint w))^2
   let C : ℝ := 2^34 * epsilon
   change (∫ w in K, F w) ≤ C^2
   by_cases hi : IntegrableOn F K
@@ -200,8 +213,8 @@ private theorem r42BulkValueForcing_budget
       have hb := scaledG_sub_height_bound (r42Horizontal y) (z := y 2)
         (hK w hw)
       have ha := hA w hw
-      have hAbs : |r42BulkValueForcing D o t lam y| ≤ C := by
-        unfold r42BulkValueForcing
+      have hAbs : |r42BulkValueForcingOf U y| ≤ C := by
+        unfold r42BulkValueForcingOf
         simp only [abs_mul, abs_of_nonneg hχ.1]
         calc
           _ ≤ (1 * 2^31) * (6 * epsilon) :=
@@ -217,15 +230,16 @@ private theorem r42BulkValueForcing_budget
 
 /-- The full published squared (L^2) forcing budget, for the actual
 normalized odd old potential and the actual tapered Fourier field. -/
-theorem r42_actual_comparison_forcing_budget_on_window
-    {D : Set Space} {o : Space} {t lam H : ℝ}
-    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
-    (hLower : ∀ x ∈ D, -H ≤ planarHeight x)
-    (hCont : Continuous (planarFluxPotential D)) (ht : 0 < t) (hlam : 0 < lam)
-    (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
-      (x ∈ D ↔ 0 < plateHeight r42Normal (x - o)))
-    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
-      lam (Ici 0) 0)
+theorem r42_comparison_forcing_budget_of_old {U : Space → ℝ}
+    (hOld : HarmonicOnNhd U (ball 0 (74/100)))
+    (hOldSmooth : ContDiffOn ℝ ∞ U (ball 0 (74/100)))
+    (hA₁ : ∀ y, ‖r42Plate (r42Horizontal y)‖ ≤ 47/100 → ∀ i : Fin 2,
+      |fderiv ℝ (r42Alpha U ∘ r42Horizontal) y
+        (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30)
+    (hA₀' : ∀ y, ‖r42Plate (r42Horizontal y)‖ ≤ 355/1000 →
+      |r42Alpha U (r42Horizontal y)| ≤ 128)
+    (hA₂ : ∀ y, ‖r42Plate (r42Horizontal y)‖ ≤ 47/100 →
+      |(Δ (r42Alpha U ∘ r42Horizontal)) y| ≤ (2:ℝ)^31)
     {M : ℝ} {K : Set (Phase × ℝ)}
     (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
     (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
@@ -233,16 +247,14 @@ theorem r42_actual_comparison_forcing_budget_on_window
     (hArea : volume.real S ≤ 1)
     (hRadius : ∀ w ∈ K, ‖r42Plate (r42Horizontal (rellichCartesianPoint w))‖ ≤ 47 / 100)
     (hBall : ∀ w ∈ K, rellichCartesianPoint w ∈ ball 0 (74 / 100)) :
-    (∫ w in K, ((Δ (r42ComparisonField D o t lam)) (rellichCartesianPoint w))^2) ≤
+    (∫ w in K, ((Δ (r42ComparisonFieldOf U)) (rellichCartesianPoint w))^2) ≤
       (Certificate.forcing : ℝ)^2 := by
-  let U := r42OddOld D o t lam
-  let F := fun (i : Fin 5) (w : Phase × ℝ) ↦ r42ForcingComponent D o t lam i (rellichCartesianPoint w)
+  let F := fun (i : Fin 5) (w : Phase × ℝ) ↦ r42ForcingComponent U i (rellichCartesianPoint w)
   let b := r42ForcingCoefficient
   have hb (i : Fin 5) : 0 < b i := by
     fin_cases i <;>
       norm_num [b, r42ForcingCoefficient, epsilon, width, Certificate.eps, Certificate.w,
         Certificate.invSqrtW, Certificate.sqrtEpsDivW]
-  obtain ⟨hOld, hOldSmooth⟩ := r42OddOld_harmonic hD hUpper hLower hCont ht hlam hOldGeometry
   let X := { w | ‖r42Plate (r42Horizontal (rellichCartesianPoint w))‖ ≤ (47 / 100 : ℝ) }
   let R := S ×ˢ Icc (-2*epsilon) M
   have hX : IsClosed X :=
@@ -276,24 +288,21 @@ theorem r42_actual_comparison_forcing_budget_on_window
   have hA (w : Phase × ℝ) (hw : w ∈ K) (i : Fin 2) :
       |fderiv ℝ (r42Alpha U ∘ r42Horizontal)
         (rellichCartesianPoint w) (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30 :=
-    r42Alpha_horizontal_derivative_bound hD hUpper hLower hCont ht hlam
-      hOldGeometry hRight (hRadius w hw) i
+    hA₁ _ (hRadius w hw) i
   have hA₀ (w : Phase × ℝ) (_ : w ∈ K) (hr : w.1 ∈ r42TaperRim) :
-      |r42Alpha U (r42Horizontal (rellichCartesianPoint w))| ≤ 128 := by
-    have hh := r42Alpha_bounds hD hUpper hLower hCont ht hlam
-      hOldGeometry hRight (r42Plate_norm_le_of_taperRim hr)
-    exact (abs_of_nonneg ((by norm_num : (0 : ℝ) ≤ 1/16).trans hh.1)).symm ▸ hh.2
+      |r42Alpha U (r42Horizontal (rellichCartesianPoint w))| ≤ 128 :=
+    hA₀' _ (r42Plate_norm_le_of_taperRim hr)
   have hB (i : Fin 5) : (∫ w in K, (F i w)^2) ≤ (b i)^2 := by
     fin_cases i
     · exact r42BulkValueForcing_budget hKm hKvol (fun w hw ↦ (hK w hw).1) hVol (fun w hw ↦
-        r42Alpha_laplacian_bound hD hUpper hLower hCont ht hlam hOldGeometry hRight (hRadius w hw))
-    · exact r42_mixed_value_forcing_budget_on_window hM hMmax hKm hK (fun w hw _ i ↦ hA w hw i)
-    · exact r42_taper_value_forcing_budget_on_window hM hMmax hKm hK hA₀
-    · exact r42_bulk_gradient_forcing_budget_on_window hM hKm hK hS hProj hArea hA
-    · exact r42_rim_gradient_forcing_budget_on_window hM hKm hK hA₀
+        hA₂ _ (hRadius w hw))
+    · exact r42_mixed_value_forcing_budget_of_old hM hMmax hKm hK (fun w hw _ i ↦ hA w hw i)
+    · exact r42_taper_value_forcing_budget_of_old hM hMmax hKm hK hA₀
+    · exact r42_bulk_gradient_forcing_budget_of_old hM hKm hK hS hProj hArea hA
+    · exact r42_rim_gradient_forcing_budget_of_old hM hKm hK hA₀
   have heq (w : Phase × ℝ) (hw : w ∈ K) :
-      (Δ (r42ComparisonField D o t lam)) (rellichCartesianPoint w) = ∑ i, F i w := by
-    rw [laplacian_r42ComparisonField (hOld _ (hBall w hw)) (hAt w (hRadius w hw))]
+      (Δ (r42ComparisonFieldOf U)) (rellichCartesianPoint w) = ∑ i, F i w := by
+    rw [laplacian_r42ComparisonFieldOf (hOld _ (hBall w hw)) (hAt w (hRadius w hw))]
     simp only [Fin.sum_univ_five, F, r42ForcingComponent]
     rfl
   have hs : (∑ i : Fin 5, b i) = (Certificate.forcing : ℝ) := by
@@ -304,6 +313,35 @@ theorem r42_actual_comparison_forcing_budget_on_window
     _ = ∫ w in K, (∑ i, F i w)^2 := integral_congr_ae
       (ae_restrict_of_forall_mem hKm fun w hw ↦ congrArg (fun x : ℝ ↦ x^2) (heq w hw))
     _ ≤ _ := integral_sq_finite_le F b hb hI hB
+
+theorem r42_actual_comparison_forcing_budget_on_window
+    {D : Set Space} {o : Space} {t lam H : ℝ}
+    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
+    (hLower : ∀ x ∈ D, -H ≤ planarHeight x)
+    (hCont : Continuous (planarFluxPotential D)) (ht : 0 < t) (hlam : 0 < lam)
+    (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
+      (x ∈ D ↔ 0 < plateHeight r42Normal (x - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
+      lam (Ici 0) 0)
+    {M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
+    {S : Set Phase} (hS : IsCompact S) (hProj : ∀ w ∈ K, w.1 ∈ S)
+    (hArea : volume.real S ≤ 1)
+    (hRadius : ∀ w ∈ K, ‖r42Plate (r42Horizontal (rellichCartesianPoint w))‖ ≤ 47 / 100)
+    (hBall : ∀ w ∈ K, rellichCartesianPoint w ∈ ball 0 (74 / 100)) :
+    (∫ w in K, ((Δ (r42ComparisonField D o t lam)) (rellichCartesianPoint w))^2) ≤
+      (Certificate.forcing : ℝ)^2 := by
+  obtain ⟨hH,hSmooth⟩ := r42OddOld_harmonic hD hUpper hLower hCont ht hlam hOldGeometry
+  refine r42_comparison_forcing_budget_of_old hH hSmooth
+    (fun _ hy i ↦ r42Alpha_horizontal_derivative_bound hD hUpper hLower hCont ht hlam
+      hOldGeometry hRight hy i)
+    ?_
+    (fun _ hy ↦ r42Alpha_laplacian_bound hD hUpper hLower hCont ht hlam hOldGeometry hRight hy)
+    hM hMmax hKm hK hS hProj hArea hRadius hBall
+  intro y hy
+  obtain ⟨hLo,hHi⟩ := r42Alpha_bounds hD hUpper hLower hCont ht hlam hOldGeometry hRight hy
+  rwa [abs_of_nonneg ((by norm_num : (0:ℝ) ≤ 1/16).trans hLo)]
 
 theorem r42_actual_comparison_forcing_budget
     {D : Set Space} {o : Space} {t lam H : ℝ}

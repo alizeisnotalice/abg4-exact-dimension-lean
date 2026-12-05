@@ -54,6 +54,13 @@ private theorem siteXZ_axis_bound (i : Fin 3) : ‖siteXZ (cartAxis i)‖ ≤ 1 
 
 /-- The model vector uses the actual smooth tapered field gradient at its
 smooth zero and the actual normalized old normal derivative. -/
+def r42ModelFluxVectorOf (U : Space → ℝ)
+    {T : Phase → ℝ} (d : PeriodicGraphData T) (p : Phase) : Space :=
+  let a := r42Alpha U (rellichHorizontalPoint p)
+  let F := fun w : Phase × ℝ ↦ field (rellichHorizontalPoint w.1) w.2
+  let z := taperRoot d (rellichHorizontalPoint p)
+  cartDerivativeVector (a • fderiv ℝ F (p,z))
+
 def r42ModelFluxVector (D : Set Space) (o : Space) (t lam : ℝ)
     {T : Phase → ℝ} (d : PeriodicGraphData T) (p : Phase) : Space :=
   let a := r42Alpha (r42OddOld D o t lam) (rellichHorizontalPoint p)
@@ -112,12 +119,12 @@ private theorem r42_core_tapered_fderiv {p : Phase} (hx : |(rellichHorizontalPoi
     (fderiv ℝ physicalG y) (siteToSpace v)
   rw [map_smul, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ epsilon_pos.ne', one_mul]
 
-private theorem r42_modelVector_core {D : Set Space} {o : Space} {t lam : ℝ}
+private theorem r42_modelVector_core_of_old {U : Space → ℝ}
     {T : Phase → ℝ} (d : PeriodicGraphData T) {p : Phase}
     (hx : |(rellichHorizontalPoint p) 0| < core)
     (hy : |(rellichHorizontalPoint p) 1| < core) :
-    r42ModelFluxVector D o t lam d p =
-      r42Alpha (r42OddOld D o t lam) (rellichHorizontalPoint p) •
+    r42ModelFluxVectorOf U d p =
+      r42Alpha U (rellichHorizontalPoint p) •
         ∇ physicalG (scaledPoint (rellichHorizontalPoint p) (lowerRoot T (rellichHorizontalPoint p))) := by
   let x := rellichHorizontalPoint p
   let y := scaledPoint x (lowerRoot T x)
@@ -125,37 +132,57 @@ private theorem r42_modelVector_core {D : Set Space} {o : Space} {t lam : ℝ}
     rw [show siteToSpace (cartAxis i) = rellichCartesianPoint (cartAxis i) from
       congrFun siteToSpace_cartesian _]
     fin_cases i <;> ext k <;> fin_cases k <;> rfl
-  unfold r42ModelFluxVector
+  unfold r42ModelFluxVectorOf
   dsimp only
   rw [taperRoot_core d hx.le hy.le, r42_core_tapered_fderiv hx hy]
   ext i
-  change r42Alpha (r42OddOld D o t lam) x * fderiv ℝ physicalG y (siteToSpace (cartAxis i)) =
-    r42Alpha (r42OddOld D o t lam) x * (∇ physicalG y) i
+  change r42Alpha U x * fderiv ℝ physicalG y (siteToSpace (cartAxis i)) =
+    r42Alpha U x * (∇ physicalG y) i
   rw [hAxis]
   congr 1
   symm
   simpa only [EuclideanSpace.inner_single_right, one_mul, RCLike.conj_to_real]
     using (inner_gradient_left (f := physicalG) (x := y) (y := EuclideanSpace.single i 1))
 
+
+private theorem r42_modelVector_core {D : Set Space} {o : Space} {t lam : ℝ}
+    {T : Phase → ℝ} (d : PeriodicGraphData T) {p : Phase}
+    (hx : |(rellichHorizontalPoint p) 0| < core)
+    (hy : |(rellichHorizontalPoint p) 1| < core) :
+    r42ModelFluxVector D o t lam d p =
+      r42Alpha (r42OddOld D o t lam) (rellichHorizontalPoint p) •
+        ∇ physicalG (scaledPoint (rellichHorizontalPoint p) (lowerRoot T (rellichHorizontalPoint p))) :=
+  r42_modelVector_core_of_old d hx hy
+
 /-- On the strict core the model norm is exactly the old normalized coefficient
 times the actual R42 Fourier norm, with reciprocal phase and root height. -/
+theorem r42_smooth_core_model_norm_eq_of_old {U : Space → ℝ}
+    {T : Phase → ℝ} (d : PeriodicGraphData T) {p : Phase}
+    (hx : |(rellichHorizontalPoint p) 0| < core)
+    (hy : |(rellichHorizontalPoint p) 1| < core) :
+    let x := rellichHorizontalPoint p
+    ‖r42ModelFluxVectorOf U d p‖ =
+      |r42Alpha U x| * Real.sqrt (Q (scaledPhase x) (T (scaledPhase x))) := by
+  let x := rellichHorizontalPoint p
+  let y := scaledPoint x (lowerRoot T x)
+  have hp : phase y = scaledPhase x := rfl
+  have hz : y 2 = T (scaledPhase x) := lowerRoot_unscale T x
+  change ‖r42ModelFluxVectorOf U d p‖ =
+    |r42Alpha U x| * Real.sqrt (Q (scaledPhase x) (T (scaledPhase x)))
+  rw [r42_modelVector_core_of_old d hx hy, norm_smul, Real.norm_eq_abs]
+  have hQ : Q (scaledPhase x) (T (scaledPhase x)) = ‖∇ physicalG y‖^2 := by
+    simpa only [hp, hz] using Q_eq_physical_gradient y
+  rw [hQ, Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)]
+
+
 theorem r42_smooth_core_model_norm_eq {D : Set Space} {o : Space} {t lam : ℝ}
     {T : Phase → ℝ} (d : PeriodicGraphData T) {p : Phase}
     (hx : |(rellichHorizontalPoint p) 0| < core)
     (hy : |(rellichHorizontalPoint p) 1| < core) :
     let x := rellichHorizontalPoint p
     ‖r42ModelFluxVector D o t lam d p‖ =
-      |r42Alpha (r42OddOld D o t lam) x| * Real.sqrt (Q (scaledPhase x) (T (scaledPhase x))) := by
-  let x := rellichHorizontalPoint p
-  let y := scaledPoint x (lowerRoot T x)
-  have hp : phase y = scaledPhase x := rfl
-  have hz : y 2 = T (scaledPhase x) := lowerRoot_unscale T x
-  change ‖r42ModelFluxVector D o t lam d p‖ =
-    |r42Alpha (r42OddOld D o t lam) x| * Real.sqrt (Q (scaledPhase x) (T (scaledPhase x)))
-  rw [r42_modelVector_core d hx hy, norm_smul, Real.norm_eq_abs]
-  have hQ : Q (scaledPhase x) (T (scaledPhase x)) = ‖∇ physicalG y‖^2 := by
-    simpa only [hp, hz] using Q_eq_physical_gradient y
-  rw [hQ, Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)]
+      |r42Alpha (r42OddOld D o t lam) x| * Real.sqrt (Q (scaledPhase x) (T (scaledPhase x))) :=
+  r42_smooth_core_model_norm_eq_of_old d hx hy
 
 /-- The actual tapered model norm on the strict periodic core lies in the
 fixed scalar entropy range. The quantitative vertical datum is the same
@@ -210,40 +237,36 @@ theorem r42_smooth_core_model_norm_bounds
       _ ≤ _ := by norm_num
 
 #print axioms r42_smooth_core_model_norm_eq
+#print axioms r42_smooth_core_model_norm_eq_of_old
 #print axioms r42_smooth_core_model_norm_bounds
 
 /-- Pointwise physical model-gradient error on the literal rounded bottom. -/
-theorem r42_comparison_gradient_model_error
-    {D : Set Space} {o : Space} {t lam H : ℝ}
-    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
-    (hLower : ∀ y ∈ D, -H ≤ planarHeight y) (hCont : Continuous (planarFluxPotential D))
-    (ht : 0 < t) (hlam : 0 < lam)
-    (hOldGeometry : ∀ y, ‖y - o‖ ≤ (74/100 : ℝ) * t →
-      (y ∈ D ↔ 0 < plateHeight r42Normal (y - o)))
-    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
-      lam (Ici 0) 0)
+theorem r42_comparison_gradient_model_error_of_old {U : Space → ℝ}
+    (hZ : ∀ x, U (r42Plate x) = 0)
+    (hReg : ∀ y, ‖y‖ ≤ 47/100 → ContDiffAt ℝ 3 U y ∧
+      ‖iteratedFDeriv ℝ 2 U y‖ ≤ (2:ℝ)^24 ∧ ‖iteratedFDeriv ℝ 3 U y‖ ≤ (2:ℝ)^28)
+    (hAlpha : ∀ x, ‖r42Plate x‖ ≤ 47/100 → |r42Alpha U x| ≤ 128)
     {T : Phase → ℝ} (d : PeriodicGraphData T) (hT : Continuous T)
     (hSlope : ∀ x, ‖fderiv ℝ (taperRoot d) x‖ ≤ (4/5 : ℝ))
     (hVertical : ∀ x, (1/8 : ℝ) ≤ fieldVertical x (taperRoot d x)) (p : Phase)
     (hR : ‖rellichCartesianPoint (p,(profile d).height (rellichHorizontalPoint p))‖ ≤ 47/100) :
     let w : Phase × ℝ := (p,(profile d).height (rellichHorizontalPoint p))
-    DifferentiableAt ℝ (r42ComparisonField D o t lam ∘ rellichCartesianPoint) w ∧
-    ‖cartDerivativeVector (fderiv ℝ (r42ComparisonField D o t lam ∘ rellichCartesianPoint) w) -
-      r42ModelFluxVector D o t lam d p‖ ≤
+    DifferentiableAt ℝ (r42ComparisonFieldOf U ∘ rellichCartesianPoint) w ∧
+    ‖cartDerivativeVector (fderiv ℝ (r42ComparisonFieldOf U ∘ rellichCartesianPoint) w) -
+      r42ModelFluxVectorOf U d p‖ ≤
       (2 : ℝ)^33 * epsilon + (2 : ℝ)^29 * (Certificate.delta : ℝ)^2 := by
   let x := rellichHorizontalPoint p
   let z := (profile d).height x
   let r := taperRoot d x
   let w : Phase × ℝ := (p,z)
   let y := r42TracePoint x z
-  let U := r42OddOld D o t lam
   let α := r42Alpha U
   let A := α ∘ (rellichHorizontalPoint.comp (ContinuousLinearMap.fst ℝ Phase ℝ))
   let Z := ContinuousLinearMap.snd ℝ Phase ℝ
   let old := U ∘ siteToSpace
   let F₀ := fun s : Ambient 2 × ℝ ↦ field s.1 s.2
   let F := F₀ ∘ siteXZ
-  let C := r42ComparisonField D o t lam ∘ rellichCartesianPoint
+  let C := r42ComparisonFieldOf U ∘ rellichCartesianPoint
   have hDepth := profile_height_depth d x
   have hR' : ‖y‖ ≤ 47/100 := by
     change ‖r42TracePoint (rellichHorizontalPoint p) z‖ ≤ _
@@ -251,10 +274,9 @@ theorem r42_comparison_gradient_model_error
   have hP : ‖r42Plate x‖ ≤ 47/100 := by
     simpa only [r42TracePoint_zero] using
       (r42TracePoint_norm_le_of_abs_le (x := x) (s := 0) (z := z) (by simp)).trans hR'
-  have hReg := (r42_old_trace_regular hD hUpper hLower hCont ht hlam hOldGeometry hRight).2
   have hAD := (r42Alpha_fderiv_norm_le (hReg _ hP).1).trans (hReg _ hP).2.1
-  have hA := r42Alpha_abs_le_at_47_100 hD hUpper hLower hCont ht hlam hOldGeometry hRight hP
-  obtain ⟨_, hX, hN⟩ := r42_old_trace_taylor hD hUpper hLower hCont ht hlam hOldGeometry hRight hR'
+  have hA := hAlpha x hP
+  obtain ⟨_, hX, hN⟩ := r42_trace_taylor_of_derivative_bounds hZ hReg hR'
   have hdU : DifferentiableAt ℝ U y := (hReg y hR').1.differentiableAt (by norm_num)
   have hα : DifferentiableAt ℝ α x := by
     have hd := (hReg _ hP).1.fderiv_right (m := 1) (by norm_num)
@@ -268,11 +290,11 @@ theorem r42_comparison_gradient_model_error
   have hSplit : C = old + A*(F - Z) := by
     funext s
     have he := siteToSpace_apply s
-    change r42ComparisonField D o t lam (rellichCartesianPoint s) =
+    change r42ComparisonFieldOf U (rellichCartesianPoint s) =
       U (siteToSpace s) + α (rellichHorizontalPoint s.1) *
         (field (rellichHorizontalPoint s.1) s.2 - s.2)
     rw [← siteToSpace_cartesian, he]
-    simp only [r42ComparisonField,r42TaperedAlpha,r42B,r42TracePoint_horizontal,r42TracePoint_normal,field]
+    simp only [r42ComparisonFieldOf,r42TaperedAlpha,r42B,r42TracePoint_horizontal,r42TracePoint_normal,field]
     ring
   have hDiff : fderiv ℝ C w =
       fderiv ℝ old w + (α x • (fderiv ℝ F w - Z) + (field x z-z) • fderiv ℝ A w) := by
@@ -388,6 +410,30 @@ theorem r42_comparison_gradient_model_error
       show (L (cartAxis 1))^2 ≤ _ by simpa only [sq_abs] using hSq 1,
       show (L (cartAxis 2))^2 ≤ _ by simpa only [sq_abs] using hSq 2, sq_nonneg ((2 : ℝ)^31 * epsilon)]
   exact hS.trans (by norm_num [epsilon, Certificate.eps, Certificate.delta])
+
+
+theorem r42_comparison_gradient_model_error
+    {D : Set Space} {o : Space} {t lam H : ℝ}
+    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
+    (hLower : ∀ y ∈ D, -H ≤ planarHeight y) (hCont : Continuous (planarFluxPotential D))
+    (ht : 0 < t) (hlam : 0 < lam)
+    (hOldGeometry : ∀ y, ‖y - o‖ ≤ (74/100 : ℝ) * t →
+      (y ∈ D ↔ 0 < plateHeight r42Normal (y - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
+      lam (Ici 0) 0)
+    {T : Phase → ℝ} (d : PeriodicGraphData T) (hT : Continuous T)
+    (hSlope : ∀ x, ‖fderiv ℝ (taperRoot d) x‖ ≤ (4/5 : ℝ))
+    (hVertical : ∀ x, (1/8 : ℝ) ≤ fieldVertical x (taperRoot d x)) (p : Phase)
+    (hR : ‖rellichCartesianPoint (p,(profile d).height (rellichHorizontalPoint p))‖ ≤ 47/100) :
+    let w : Phase × ℝ := (p,(profile d).height (rellichHorizontalPoint p))
+    DifferentiableAt ℝ (r42ComparisonField D o t lam ∘ rellichCartesianPoint) w ∧
+    ‖cartDerivativeVector (fderiv ℝ (r42ComparisonField D o t lam ∘ rellichCartesianPoint) w) -
+      r42ModelFluxVector D o t lam d p‖ ≤
+      (2 : ℝ)^33 * epsilon + (2 : ℝ)^29 * (Certificate.delta : ℝ)^2 := by
+  obtain ⟨hZ,hReg⟩ := r42_old_trace_regular hD hUpper hLower hCont ht hlam hOldGeometry hRight
+  exact r42_comparison_gradient_model_error_of_old hZ hReg
+    (fun _ hx ↦ r42Alpha_abs_le_at_47_100 hD hUpper hLower hCont ht hlam hOldGeometry hRight hx)
+    d hT hSlope hVertical p hR
 
 /-- Pointwise flux-defect estimate off the true seams for the actual
 normalized post-site Brownian potential. The derivative is one-sided in the

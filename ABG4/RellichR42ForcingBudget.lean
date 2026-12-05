@@ -79,6 +79,13 @@ theorem r42_taperedCap_decay_budget
 /-- The third-dimensional forcing contribution in which the derivative hits
 the old normal coefficient and the Fourier perturbation, with the taper
 undifferentiated. This is the fourth term of the published forcing budget. -/
+def r42BulkGradientForcingOf (U : Space → ℝ) (y : Space) : ℝ :=
+  let A := r42Alpha U ∘ r42Horizontal
+  2 * cutoff (r42Horizontal y) *
+    ∑ i : Fin 2,
+      fderiv ℝ A y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
+      fderiv ℝ r42B y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)
+
 def r42BulkGradientForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space) : ℝ :=
   let A := r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal
   2 * cutoff (r42Horizontal y) *
@@ -86,18 +93,18 @@ def r42BulkGradientForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space)
       fderiv ℝ A y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
       fderiv ℝ r42B y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)
 
-theorem r42_bulk_gradient_forcing_budget_on_window
-    {D : Set Space} {o : Space} {t lam : ℝ}
+theorem r42_bulk_gradient_forcing_budget_of_old
+    {U : Space → ℝ}
     {M : ℝ} {K : Set (Phase × ℝ)}
     (hM : 0 ≤ M) (hKm : MeasurableSet K)
     (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
     {S : Set Phase} (hS : IsCompact S) (hProj : ∀ w ∈ K, w.1 ∈ S) (hArea : volume.real S ≤ 1)
     (hA : ∀ w ∈ K, ∀ i : Fin 2,
-      |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal)
+      |fderiv ℝ (r42Alpha U ∘ r42Horizontal)
         (rellichCartesianPoint w) (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30) :
-    (∫ w in K, (r42BulkGradientForcing D o t lam (rellichCartesianPoint w))^2) ≤
+    (∫ w in K, (r42BulkGradientForcingOf U (rellichCartesianPoint w))^2) ≤
       ((2 : ℝ)^35 / 2^51)^2 := by
-  let F := fun w : Phase × ℝ ↦ (r42BulkGradientForcing D o t lam (rellichCartesianPoint w))^2
+  let F := fun w : Phase × ℝ ↦ (r42BulkGradientForcingOf U (rellichCartesianPoint w))^2
   let q := fun w : Phase × ℝ ↦ Real.exp (-2 * (w.2 / epsilon + 2))
   let C : ℝ := (36 * 2^30)^2
   have hInt : IntegrableOn q K := by
@@ -116,14 +123,14 @@ theorem r42_bulk_gradient_forcing_budget_on_window
         (hK w hw).1
       exact r42B_horizontal_derivative_bound y hz i
     have hp (i : Fin 2) :
-        |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal) y
+        |fderiv ℝ (r42Alpha U ∘ r42Horizontal) y
             (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
           fderiv ℝ r42B y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ B := by
       rw [abs_mul]
       exact mul_le_mul (hA w hw i) (hb i) (abs_nonneg _) (by norm_num)
     have hχ := cutoff_bounds (r42Horizontal y)
-    have hAbs : |r42BulkGradientForcing D o t lam y| ≤ (36 * 2^30) * e := by
-      unfold r42BulkGradientForcing
+    have hAbs : |r42BulkGradientForcingOf U y| ≤ (36 * 2^30) * e := by
+      unfold r42BulkGradientForcingOf
       simp only [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_of_nonneg hχ.1]
       calc
         _ ≤ 2 * (B + B) := by
@@ -155,6 +162,19 @@ theorem r42_bulk_gradient_forcing_budget_on_window
     _ ≤ C * (1 * (epsilon/2)) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hArea (div_nonneg epsilon_pos.le (by norm_num))) (sq_nonneg _)
     _ ≤ _ := by norm_num [C, epsilon, Certificate.eps])
+
+theorem r42_bulk_gradient_forcing_budget_on_window
+    {D : Set Space} {o : Space} {t lam : ℝ}
+    {M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hKm : MeasurableSet K)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
+    {S : Set Phase} (hS : IsCompact S) (hProj : ∀ w ∈ K, w.1 ∈ S) (hArea : volume.real S ≤ 1)
+    (hA : ∀ w ∈ K, ∀ i : Fin 2,
+      |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal)
+        (rellichCartesianPoint w) (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30) :
+    (∫ w in K, (r42BulkGradientForcing D o t lam (rellichCartesianPoint w))^2) ≤
+      ((2 : ℝ)^35 / 2^51)^2 :=
+  r42_bulk_gradient_forcing_budget_of_old (U := r42OddOld D o t lam) hM hKm hK hS hProj hArea hA
 
 theorem r42_bulk_gradient_forcing_budget
     {D : Set Space} {o : Space} {t lam : ℝ}

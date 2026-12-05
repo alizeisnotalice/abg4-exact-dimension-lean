@@ -77,7 +77,7 @@ theorem measurable_rellichGraphJacobian (P : Phase → ℝ) :
   exact Real.continuous_sqrt.measurable.comp
     (measurable_const.add ((hE (1,0)).pow_const 2 |>.add ((hE (0,1)).pow_const 2)))
 
-private theorem capProfile_ae_differentiableAt (P : CapProfile) :
+theorem capProfile_ae_differentiableAt (P : CapProfile) :
     ∀ᵐ x : EuclideanSpace ℝ (Fin 2), DifferentiableAt ℝ P.height x := by
   filter_upwards [ae_eventuallyEq_affine_capProfile P] with x hx
   obtain ⟨i, hi⟩ := hx

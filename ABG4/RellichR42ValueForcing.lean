@@ -66,6 +66,13 @@ private theorem integral_sq_le_const_sq_mul_rim_volume_on_window
     exact mul_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) width_pos.le)
 
 /-- The mixed term of the Laplacian of the actual tapered old coefficient. -/
+def r42MixedValueForcingOf (U : Space → ℝ) (y : Space) : ℝ :=
+  let A := r42Alpha U ∘ r42Horizontal
+  let χ := cutoff ∘ r42Horizontal
+  2 * r42B y * ∑ i : Fin 2,
+    fderiv ℝ A y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
+      fderiv ℝ χ y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)
+
 def r42MixedValueForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space) : ℝ :=
   let A := r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal
   let χ := cutoff ∘ r42Horizontal
@@ -75,39 +82,43 @@ def r42MixedValueForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space) :
 
 /-- The pure taper Laplacian times the actual old normal coefficient and
 the bounded periodic perturbation. -/
+def r42TaperValueForcingOf (U : Space → ℝ) (y : Space) : ℝ :=
+  r42Alpha U (r42Horizontal y) *
+    (Δ (cutoff ∘ r42Horizontal)) y * r42B y
+
 def r42TaperValueForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space) : ℝ :=
   r42Alpha (r42OddOld D o t lam) (r42Horizontal y) *
     (Δ (cutoff ∘ r42Horizontal)) y * r42B y
 
-theorem r42_mixed_value_forcing_budget_on_window
-    {D : Set Space} {o : Space} {t lam : ℝ}
+theorem r42_mixed_value_forcing_budget_of_old
+    {U : Space → ℝ}
     {M : ℝ} {K : Set (Phase × ℝ)}
     (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
     (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
     (hA : ∀ w ∈ K, w.1 ∈ r42TaperRim → ∀ i : Fin 2,
-      |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal)
+      |fderiv ℝ (r42Alpha U ∘ r42Horizontal)
         (rellichCartesianPoint w) (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30) :
-    (∫ w in K, (r42MixedValueForcing D o t lam (rellichCartesianPoint w))^2) ≤
+    (∫ w in K, (r42MixedValueForcingOf U (rellichCartesianPoint w))^2) ≤
       ((2 : ℝ)^38 * epsilon * (Certificate.invSqrtW : ℝ))^2 := by
   let C : ℝ := 90 * 2^30 * epsilon / width
   have hC : 0 ≤ C := div_nonneg (mul_nonneg (by norm_num) epsilon_pos.le) width_pos.le
   have hh := integral_sq_le_const_sq_mul_rim_volume_on_window hM hMmax hKm hK
-    (F := fun w ↦ r42MixedValueForcing D o t lam (rellichCartesianPoint w)) hC
+    (F := fun w ↦ r42MixedValueForcingOf U (rellichCartesianPoint w)) hC
     (fun w _ hw ↦ by
       have hOff : (cartCoordinates (rellichCartesianPoint w)).1 ∉ r42TaperRim := by
         rw [cartCoordinates_rellichCartesianPoint]
         exact hw
-      simp [r42MixedValueForcing, r42Taper_fderiv_zero_off_rim hOff])
+      simp [r42MixedValueForcingOf, r42Taper_fderiv_zero_off_rim hOff])
     (fun w hw hr ↦ by
       let y := rellichCartesianPoint w
       let B : ℝ := 2^30 * ((15/4)/width)
       have hb (i : Fin 2) :
-          |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal)
+          |fderiv ℝ (r42Alpha U ∘ r42Horizontal)
               y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
             fderiv ℝ (cutoff ∘ r42Horizontal) y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ B := by
         rw [abs_mul]
         exact mul_le_mul (hA w hw hr i) (r42Taper_horizontal_derivative_bound y i) (abs_nonneg _) (by norm_num)
-      unfold r42MixedValueForcing
+      unfold r42MixedValueForcingOf
       simp only [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), Fin.sum_univ_two]
       calc
         _ ≤ (2 * (6 * epsilon)) * (B + B) := by
@@ -117,6 +128,18 @@ theorem r42_mixed_value_forcing_budget_on_window
           · exact mul_nonneg (by norm_num) (mul_nonneg (by norm_num) epsilon_pos.le)
         _ = _ := by dsimp [C, B]; ring)
   exact hh.trans (by norm_num [C, width, epsilon, Certificate.w, Certificate.eps, Certificate.invSqrtW])
+theorem r42_mixed_value_forcing_budget_on_window
+    {D : Set Space} {o : Space} {t lam : ℝ}
+    {M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
+    (hA : ∀ w ∈ K, w.1 ∈ r42TaperRim → ∀ i : Fin 2,
+      |fderiv ℝ (r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal)
+        (rellichCartesianPoint w) (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)| ≤ (2:ℝ)^30) :
+    (∫ w in K, (r42MixedValueForcing D o t lam (rellichCartesianPoint w))^2) ≤
+      ((2 : ℝ)^38 * epsilon * (Certificate.invSqrtW : ℝ))^2 :=
+  r42_mixed_value_forcing_budget_of_old (U := r42OddOld D o t lam) hM hMmax hKm hK hA
+
 theorem r42_mixed_value_forcing_budget
     {D : Set Space} {o : Space} {t lam : ℝ}
     {T : Phase → ℝ} (d : PeriodicGraphData T) {L M : ℝ} {K : Set (Phase × ℝ)}
@@ -131,26 +154,26 @@ theorem r42_mixed_value_forcing_budget
     (fun w hw ↦ ⟨(profile_height_depth d _).1.trans (hK hw).2.1, (hK hw).2.2⟩) hA
 
 
-theorem r42_taper_value_forcing_budget_on_window
-    {D : Set Space} {o : Space} {t lam : ℝ}
+theorem r42_taper_value_forcing_budget_of_old
+    {U : Space → ℝ}
     {M : ℝ} {K : Set (Phase × ℝ)}
     (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
     (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
     (hA : ∀ w ∈ K, w.1 ∈ r42TaperRim →
-      |r42Alpha (r42OddOld D o t lam) (r42Horizontal (rellichCartesianPoint w))| ≤ 128) :
-    (∫ w in K, (r42TaperValueForcing D o t lam (rellichCartesianPoint w))^2) ≤
+      |r42Alpha U (r42Horizontal (rellichCartesianPoint w))| ≤ 128) :
+    (∫ w in K, (r42TaperValueForcingOf U (rellichCartesianPoint w))^2) ≤
       ((2 : ℝ)^19 * epsilon * (Certificate.invSqrtW : ℝ) / width)^2 := by
   let C : ℝ := 23040 * epsilon / width^2
   have hC : 0 ≤ C := div_nonneg (mul_nonneg (by norm_num) epsilon_pos.le) (sq_nonneg _)
   have hh := integral_sq_le_const_sq_mul_rim_volume_on_window hM hMmax hKm hK
-    (F := fun w ↦ r42TaperValueForcing D o t lam (rellichCartesianPoint w)) hC
+    (F := fun w ↦ r42TaperValueForcingOf U (rellichCartesianPoint w)) hC
     (fun w _ hw ↦ by
       have hOff : (cartCoordinates (rellichCartesianPoint w)).1 ∉ r42TaperRim := by
         rw [cartCoordinates_rellichCartesianPoint]
         exact hw
-      simp [r42TaperValueForcing, r42Taper_laplacian_zero_off_rim hOff])
+      simp [r42TaperValueForcingOf, r42Taper_laplacian_zero_off_rim hOff])
     (fun w hw hr ↦ by
-      unfold r42TaperValueForcing
+      unfold r42TaperValueForcingOf
       simp only [abs_mul]
       calc
         _ ≤ (128 * (30/width^2)) * (6 * epsilon) := by
@@ -160,6 +183,17 @@ theorem r42_taper_value_forcing_budget_on_window
             (mul_nonneg (by norm_num) (div_nonneg (by norm_num) (sq_nonneg _)))
         _ = _ := by dsimp [C]; ring)
   exact hh.trans (by norm_num [C, width, epsilon, Certificate.w, Certificate.eps, Certificate.invSqrtW])
+
+theorem r42_taper_value_forcing_budget_on_window
+    {D : Set Space} {o : Space} {t lam : ℝ}
+    {M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hMmax : M + 2*epsilon ≤ 1) (hKm : MeasurableSet K)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
+    (hA : ∀ w ∈ K, w.1 ∈ r42TaperRim →
+      |r42Alpha (r42OddOld D o t lam) (r42Horizontal (rellichCartesianPoint w))| ≤ 128) :
+    (∫ w in K, (r42TaperValueForcing D o t lam (rellichCartesianPoint w))^2) ≤
+      ((2 : ℝ)^19 * epsilon * (Certificate.invSqrtW : ℝ) / width)^2 :=
+  r42_taper_value_forcing_budget_of_old (U := r42OddOld D o t lam) hM hMmax hKm hK hA
 
 theorem r42_taper_value_forcing_budget
     {D : Set Space} {o : Space} {t lam : ℝ}

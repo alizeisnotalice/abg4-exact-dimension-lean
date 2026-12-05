@@ -71,14 +71,14 @@ theorem r42_shell_product_of_old_square_caps {σ : Measure Space} {S : Set Space
 
 /-- The signed far entropy from the old conormal square estimate
 on each covering cap, using the same physical certificate. -/
-theorem r42_actual_far_signed_entropy_of_old_squares
+theorem r42_actual_far_signed_entropy_of_old_squares_oriented
     {D E : Set Space} (hD : IsOpen D) {H : ℝ} (hLower : ∀ y ∈ D, -H ≤ planarHeight y)
     (o : Space) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
     (hCone : ∀ R > 0, ShellCone D o R)
-    (hpD : pole (1/8) ∈ r42PostSiteDomain D o t)
+    {p : Space} (hp : p ∈ r42PostSiteDomain D o t ∩ ball 0 (1/2))
     (P : R42FarAtlas (r42PostSiteDomain D o t) (r42PostSiteDomain E o t))
     (f : R42FarFlux P.area
-      ((harmonicMeasure (r42PostSiteDomain D o t) (pole (1/8))).restrict P.region))
+      ((harmonicMeasure (r42PostSiteDomain D o t) p).restrict P.region))
     (hDomination : ∀ᵐ x ∂P.area, f.green x ≤ 2^16*f.old x)
     {exceptional : Set Space} (hExceptional : MeasurableSet exceptional)
     (hArea : P.area exceptional < ⊤)
@@ -90,15 +90,11 @@ theorem r42_actual_far_signed_entropy_of_old_squares
     Integrable (fun x ↦ fluxEntropy (f.new x)-fluxEntropy (f.old x)) P.area ∧
       (∫ x, fluxEntropy (f.new x)-fluxEntropy (f.old x) ∂P.area) ≤ (farCost:ℝ) := by
   let A := r42PostSiteDomain D o t
-  let ν := harmonicMeasure A (pole (1/8))
+  let ν := harmonicMeasure A p
   let S (j : ℕ) := P.region ∩ radialShell 0 j
   have hA := r42PostSiteDomain_isOpen hD o t
   have hFin := r42_oldSite_ae_finiteExit o ht hLower
   let : IsProbabilityMeasure ν := firstExitLaw_isProbabilityMeasure hA _ (hFin _)
-  have hp : pole (1/8) ∈ A ∩ ball 0 (1/2) := by
-    refine ⟨hpD, ?_⟩
-    rw [mem_ball, dist_zero_right, pole, PiLp.norm_single, Real.norm_eq_abs]
-    norm_num
   have hGreen : P.area.withDensity (fun x ↦ ENNReal.ofReal (f.green x)) ≤ ν := by
     rw [f.green_density]
     exact Measure.restrict_le_self
@@ -143,7 +139,35 @@ theorem r42_actual_far_signed_entropy_of_old_squares
     hbOne hLog hLogBound.le hExceptional hArea (inv_pos.mpr hlam) hFloor
 
 #print axioms r42_shell_product_of_old_square_caps
+/-- The axial specialization of the oriented estimate. -/
+theorem r42_actual_far_signed_entropy_of_old_squares
+    {D E : Set Space} (hD : IsOpen D) {H : ℝ} (hLower : ∀ y ∈ D, -H ≤ planarHeight y)
+    (o : Space) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
+    (hCone : ∀ R > 0, ShellCone D o R)
+    (hpD : pole (1/8) ∈ r42PostSiteDomain D o t)
+    (P : R42FarAtlas (r42PostSiteDomain D o t) (r42PostSiteDomain E o t))
+    (f : R42FarFlux P.area
+      ((harmonicMeasure (r42PostSiteDomain D o t) (pole (1/8))).restrict P.region))
+    (hDomination : ∀ᵐ x ∂P.area, f.green x ≤ 2^16*f.old x)
+    {exceptional : Set Space} (hExceptional : MeasurableSet exceptional)
+    (hArea : P.area exceptional < ⊤)
+    (hFloor : ∀ᵐ x ∂P.area, x ∉ exceptional → lam⁻¹ ≤ f.old x)
+    (hLocal : ∀ j z, z ∈ P.region ∩ radialShell 0 j →
+      let C := ball z ((1:ℝ)/2^12)
+      IntegrableOn (fun x ↦ (f.old x)^2) C P.area ∧
+      (∫ x in C, (f.old x)^2 ∂P.area) ≤ (2:ℝ)^20*((2:ℝ)^(7553+1024*j))^2) :
+    Integrable (fun x ↦ fluxEntropy (f.new x)-fluxEntropy (f.old x)) P.area ∧
+      (∫ x, fluxEntropy (f.new x)-fluxEntropy (f.old x) ∂P.area) ≤ (farCost:ℝ) := by
+  have hp : pole (1/8) ∈ r42PostSiteDomain D o t ∩ ball 0 (1/2) := by
+    refine ⟨hpD, ?_⟩
+    rw [mem_ball, dist_zero_right, pole, PiLp.norm_single, Real.norm_eq_abs]
+    norm_num
+  exact r42_actual_far_signed_entropy_of_old_squares_oriented hD hLower o ht hlam hCone
+    hp P f hDomination hExceptional hArea hFloor hLocal
+
 #print axioms r42_actual_far_signed_entropy_of_old_squares
+
+#print axioms r42_actual_far_signed_entropy_of_old_squares_oriented
 
 end
 

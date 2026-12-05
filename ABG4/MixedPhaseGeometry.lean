@@ -597,24 +597,27 @@ structure LocalGraphChart (D : Set (Ambient 3)) (z : Ambient 3) (r : ℝ) where
   slope : ∀ x y, |height x-height y| ≤ (Certificate.slope:ℝ)*dist x y
   fluid : ∀ x ∈ Metric.ball z r, x ∈ D ↔ height (dropLast (chart.chart.symm x)) < (chart.chart.symm x).ofLp 2
 
-theorem finite_stage_graph_chart {t : Ambient 2 → ℝ} (B : GeneratorBounds t) (p : ℝ)
+theorem finite_stage_marked_graph_chart {t : Ambient 2 → ℝ} (B : GeneratorBounds t) (p : ℝ)
     (hLip : ∀ n x y, |(profileAt p (positiveProfile B) n).height x -
       (profileAt p (positiveProfile B) n).height y| ≤ (Certificate.slope:ℝ)*dist x y)
     {r : ℝ} (hr : 0 < r) (m : ℕ)
     (hwidth : ∀ j < m, 160*r ≤ octadicScale (exponent t p j))
-    {z : Ambient 3} (hz : z ∈ frontier (stage B p m)) : Nonempty (LocalGraphChart (stage B p m) z r) := by
+    {z : Ambient 3} (hz : z ∈ frontier (stage B p m)) :
+    ∃ C : LocalGraphChart (stage B p m) z r, ∃ P : CapProfile,
+      C.height = P.height ∧ (P = CapProfile.flat ∨ ∃ j, P = profileAt p (positiveProfile B) j) := by
   induction m generalizing z with
   | zero =>
-    refine ⟨⟨OctadicPlacement.unit,fun _ => 0,?_,?_⟩⟩
+    refine ⟨⟨OctadicPlacement.unit,CapProfile.flat.height,?_,?_⟩,
+      CapProfile.flat,rfl,Or.inl rfl⟩
     · intro x y
-      norm_num [Certificate.slope]
+      simp [CapProfile.flat_height, Certificate.slope, dist_nonneg]
     · intro x _
       change x ∈ fluidStage p (positiveProfile B) (tree t p).site 0 ↔ _
       rw [fluidStage_zero]
       have hh : OctadicPlacement.unit.chart.symm x = x := by
         apply OctadicPlacement.unit.chart.injective
         rw [Homeomorph.apply_symm_apply,OctadicPlacement.unit_chart_apply]
-      rw [hh]
+      rw [hh, CapProfile.flat_height]
       rfl
   | succ m ih =>
     let D := stage B p m
@@ -632,7 +635,8 @@ theorem finite_stage_graph_chart {t : Ambient 2 → ℝ} (B : GeneratorBounds t)
         rw [dist_comm x z] at h1
         have hw := hwidth m (Nat.lt_succ_self _)
         linarith only [dist_triangle y z x,h1,h2,hw,hr]
-      refine ⟨⟨s.placement,(profileAt p (positiveProfile B) s.generation).height,hLip _,?_⟩⟩
+      refine ⟨⟨s.placement,(profileAt p (positiveProfile B) s.generation).height,hLip _,?_⟩,
+        profileAt p (positiveProfile B) s.generation,rfl,Or.inr ⟨s.generation,rfl⟩⟩
       intro y hy
       let u := s.placement.chart.symm y
       have hu : s.placement.chart u = y := s.placement.chart.apply_symm_apply y
@@ -663,13 +667,22 @@ theorem finite_stage_graph_chart {t : Ambient 2 → ℝ} (B : GeneratorBounds t)
         rw [frontier_inter_open_inter Metric.isOpen_ball]
         exact ⟨hz,hzb⟩
       rw [he,frontier_inter_open_inter Metric.isOpen_ball] at hzE
-      obtain ⟨C⟩ := ih (fun j hj => hwidth j (hj.trans (Nat.lt_succ_self _))) hzE.1
-      refine ⟨⟨C.chart,C.height,C.slope,?_⟩⟩
+      obtain ⟨C, P, hCP, hForm⟩ := ih (fun j hj => hwidth j (hj.trans (Nat.lt_succ_self _))) hzE.1
+      refine ⟨⟨C.chart,C.height,C.slope,?_⟩,P,hCP,hForm⟩
       intro y hy
       have hyiff : y ∈ E ↔ y ∈ D :=
         ⟨fun h => (show y ∈ D ∩ Metric.ball z r from he ▸ ⟨h,hy⟩).1,
           fun h => (show y ∈ E ∩ Metric.ball z r from he.symm ▸ ⟨h,hy⟩).1⟩
       exact hyiff.trans (C.fluid y hy)
+
+theorem finite_stage_graph_chart {t : Ambient 2 → ℝ} (B : GeneratorBounds t) (p : ℝ)
+    (hLip : ∀ n x y, |(profileAt p (positiveProfile B) n).height x -
+      (profileAt p (positiveProfile B) n).height y| ≤ (Certificate.slope:ℝ)*dist x y)
+    {r : ℝ} (hr : 0 < r) (m : ℕ)
+    (hwidth : ∀ j < m, 160*r ≤ octadicScale (exponent t p j))
+    {z : Ambient 3} (hz : z ∈ frontier (stage B p m)) : Nonempty (LocalGraphChart (stage B p m) z r) := by
+  obtain ⟨C, _, _, _⟩ := finite_stage_marked_graph_chart B p hLip hr m hwidth hz
+  exact ⟨C⟩
 
 abbrev ProfileSlope {t : Ambient 2 → ℝ} (B : GeneratorBounds t) (p : ℝ) : Prop :=
   ∀ n x y, |(profileAt p (positiveProfile B) n).height x -

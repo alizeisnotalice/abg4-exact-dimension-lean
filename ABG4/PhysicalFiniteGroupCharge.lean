@@ -26,7 +26,7 @@ private theorem square_mono {a b : ℝ} (h : a ≤ b) : square a ⊆ square b :=
 
 private theorem squarePad_nonneg : 0 ≤ (1/2+(Certificate.eta:ℝ)) := by norm_num [Certificate.eta]
 
-private theorem groupFlux_apply (ν : Measure (Ambient 3)) [IsProbabilityMeasure ν]
+theorem paddedGroupFlux_apply (ν : Measure (Ambient 3)) [IsProbabilityMeasure ν]
     (hv : ∀ᵐ v ∂ν, ‖v‖ ≤ 1) {s : ℝ} (hs : 0 ≤ s)
     {A : Set (Ambient 2)} (hA : MeasurableSet A) (hSub : A ⊆ groupPadding) :
     paddedGroupFlux ν s A = ENNReal.ofReal (s*(∫ x in A, groupDensity ν x)) := by
@@ -102,12 +102,12 @@ theorem finite_preGroup_projected_charge (ν : Measure (Ambient 3)) [IsProbabili
   have hI : μ I ≤ ENNReal.ofReal (s*((19/10)*(16*r))) := by
     have hsI := ringInnerBand_subset_padding r
     exact (hDom (measurableSet_ringInnerBand _) hsI).trans
-      ((groupFlux_apply ν hv hs (measurableSet_ringInnerBand _) hsI).le.trans
+      ((paddedGroupFlux_apply ν hv hs (measurableSet_ringInnerBand _) hsI).le.trans
         (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (groupDensity_ring_bands_charge ν hv hr).1 hs)))
   have hO : μ O ≤ ENNReal.ofReal (s*(6*(32*η+96*η^2))) := by
     have hO := (measurableSet_ringOuterBand η).inter (measurableSet_square (1/2+η))
     exact (hDom hO inter_subset_right).trans
-      ((groupFlux_apply ν hv hs hO inter_subset_right).le.trans (ENNReal.ofReal_le_ofReal
+      ((paddedGroupFlux_apply ν hv hs hO inter_subset_right).le.trans (ENNReal.ofReal_le_ofReal
         (mul_le_mul_of_nonneg_left (integral_ringOuterBand_inter_padding ν hv) hs)))
   have hRing : μ I+μ O ≤ ENNReal.ofReal (s*ringAgeCost j) := by
     refine (add_le_add hI hO).trans_eq ?_
@@ -122,7 +122,7 @@ theorem finite_preGroup_projected_charge (ν : Measure (Ambient 3)) [IsProbabili
     have hSub : C \ square b ⊆ groupPadding := sdiff_subset.trans hC
     have hI := collar_group_mass ν hv hb hle
       (show (Certificate.c : ℝ)+η ≤ 1/2+η by norm_num [Certificate.c,Certificate.a,Certificate.w])
-    exact (hDom hmA hSub).trans ((groupFlux_apply ν hv hs hmA hSub).le.trans
+    exact (hDom hmA hSub).trans ((paddedGroupFlux_apply ν hv hs hmA hSub).le.trans
       (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hI hs)))
   have openCost : 0 ≤ ringAgeCost j := by
     unfold ringAgeCost

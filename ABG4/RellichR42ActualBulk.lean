@@ -42,6 +42,110 @@ private theorem r42_numeric_energy :
 The comparison in the centered localization window uses its (C^2) germ;
 the other inputs are geometry, the old physical right derivative, and the
 (L^2) forcing estimate. -/
+theorem r42_bulk_energy_of_local_comparator {D' : Set Space} {u G : Space → ℝ}
+    (hD' : IsOpen D') (hu : HarmonicOnNhd u D') (huc : Continuous u)
+    (huPos : ∀ y ∈ D', 0 < u y) (huZero : ∀ y ∉ D', u y = 0)
+    {T : Phase → ℝ} (d : PeriodicGraphData T) (hT : Continuous T)
+    (hG : ContDiff ℝ 2 G)
+    (hThin :
+      let R := D' ∩ ball 0 (469/1000:ℝ)
+      let e := r42ThinLift d G
+      (∀ y ∈ R, |e y| ≤ epsilon) ∧ MemLp (∇ e) 2 (volume.restrict R) ∧
+      (∫ y in R, ‖∇ e y‖^2) ≤ (1:ℝ)/2^97 ∧
+      tsupport (fun y ↦ (r42EnergyCutoff y)^2 * (G y + e y)) ⊆ R)
+    (hSmall : ∀ y ∈ D' ∩ ball 0 (469/1000:ℝ), |u y - G y| ≤ (2:ℝ)^15 * epsilon)
+    (hFb : (∫ y in D' ∩ ball 0 (469/1000:ℝ), ((Δ G) y)^2) ≤ (Certificate.forcing : ℝ)^2) :
+    let Q := D' ∩ closedBall 0 (46/100:ℝ)
+    IntegrableOn (fun y ↦ ‖∇ (u - G) y‖^2) Q ∧
+      (∫ y in Q, ‖∇ (u - G) y‖^2) ≤ (Certificate.W : ℝ) := by
+  let Ω := ball (0:Space) (469/1000)
+  let R := D' ∩ Ω
+  let Q := D' ∩ closedBall (0:Space) (46/100)
+  let v := u - G
+  let e := r42ThinLift d G
+  let ζ := r42EnergyCutoff
+  have hRm : MeasurableSet R := (hD'.inter isOpen_ball).measurableSet
+  have hGg : Continuous (∇ G) := by
+    change Continuous (fun y ↦ (toDual ℝ Space).symm (fderiv ℝ G y))
+    exact (toDual ℝ Space).symm.continuous.comp (hG.continuous_fderiv (by norm_num))
+  have hGgI : IntegrableOn (fun y ↦ ‖∇ G y‖^2) R :=
+    ((hGg.norm.pow 2).continuousOn.integrableOn_compact
+      (isCompact_closedBall 0 (469/1000:ℝ))).mono_set (inter_subset_right.trans ball_subset_closedBall)
+  have hGgLp : MemLp (∇ G) 2 (volume.restrict R) :=
+    (memLp_two_iff_integrable_sq_norm hGg.aestronglyMeasurable).mpr hGgI
+  have huGrad := r42_normalized_gradient_memLp hD' hu huc huPos huZero
+  have hvg : MemLp (∇ v) 2 (volume.restrict R) := (huGrad.sub hGgLp).ae_eq (by
+    filter_upwards [ae_restrict_mem hRm] with y hy
+    change ∇ u y - ∇ G y = ∇ v y
+    apply (toDual ℝ Space).injective
+    rw [map_sub, toDual_gradient, toDual_gradient, toDual_gradient]
+    exact (fderiv_sub ((hu y hy.1).1.differentiableAt (by norm_num))
+      (hG.differentiable (by norm_num) y)).symm)
+  have hvLap (y : Space) (hy : y ∈ R) : (Δ v) y = -(Δ G) y := by
+    rw [(hu y hy.1).1.laplacian_sub hG.contDiffAt, (hu y hy.1).2.eq_of_nhds]
+    change (0:ℝ) - (Δ G) y = _
+    exact zero_sub _
+  have hGΔc : Continuous (Δ G) := by
+    rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
+    exact continuous_finsetSum _ (fun i _ ↦
+      (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ Space) ℝ
+        ![stdOrthonormalBasis ℝ Space i,stdOrthonormalBasis ℝ Space i]).continuous.comp
+        (hG.continuous_iteratedFDeriv (by norm_num)))
+  have hGΔi : IntegrableOn (fun y ↦ ((Δ G) y)^2) R :=
+    ((hGΔc.pow 2).continuousOn.integrableOn_compact
+      (isCompact_closedBall 0 (469/1000 : ℝ))).mono_set (inter_subset_right.trans ball_subset_closedBall)
+  have hGΔlp : MemLp (Δ G) 2 (volume.restrict R) :=
+    (memLp_two_iff_integrable_sq hGΔc.aestronglyMeasurable).mpr hGΔi
+  have hvΔlp : MemLp (Δ v) 2 (volume.restrict R) := hGΔlp.neg.ae_eq (by
+    filter_upwards [ae_restrict_mem hRm] with y hy
+    exact (hvLap y hy).symm)
+  have hvΔb : (∫ y in R, ((Δ v) y)^2) ≤ (Certificate.forcing : ℝ)^2 := by
+    refine Eq.trans_le ?_ hFb
+    apply setIntegral_congr_fun hRm
+    intro x hx
+    change ((Δ v) x)^2 = ((Δ G) x)^2
+    rw [hvLap x hx, neg_sq]
+  obtain ⟨heValue, heLp, heBound, heTest⟩ := hThin
+  have heC := r42ThinLift_contDiff d hT hG
+  have hζC := r42EnergyCutoff_contDiff
+  have hζΩ : tsupport ζ ⊆ Ω :=
+    r42EnergyCutoff_tsupport.trans (closedBall_subset_ball (by norm_num))
+  have hζg : Continuous (∇ ζ) := by
+    change Continuous (fun y ↦ (toDual ℝ Space).symm (fderiv ℝ ζ y))
+    exact (toDual ℝ Space).symm.continuous.comp (hζC.continuous_fderiv (by norm_num))
+  have hqSmall : ∀ y ∈ R, |v y - e y| ≤ (2:ℝ)^16*epsilon := by
+    intro y hy
+    exact (abs_sub _ _).trans ((add_le_add (hSmall y hy) (heValue y hy)).trans
+      (by linarith only [epsilon_pos.le]))
+  have hTest := r42_lifted_weak_identity hD' isOpen_ball hu huc huPos huZero hG
+    (heC.of_le (by norm_num)) (hζC.of_le (by norm_num)) r42EnergyCutoff_compact hζΩ heTest hvg hvΔlp
+  have hVol := volume_r42_window_le_one (show R ⊆ Ω from inter_subset_right)
+  have hVfin : volume R ≠ ⊤ := ne_top_of_le_ne_top (by norm_num : (1:ℝ≥0∞) ≠ ⊤) hVol
+  have hVolR : volume.real R ≤ 1 := by
+    rw [measureReal_def, ← ENNReal.toReal_one]
+    exact ENNReal.toReal_mono (by norm_num) hVol
+  obtain ⟨hI, hBudget⟩ := r42_energy_le_of_lifted_identity hRm hVfin hVolR
+    (show 0 ≤ (Certificate.forcing : ℝ) from by norm_num [Certificate.forcing, Certificate.eps, Certificate.w,
+      Certificate.invSqrtW, Certificate.sqrtEpsDivW])
+    (mul_nonneg (by norm_num) epsilon_pos.le) (by norm_num)
+    hvg hvΔlp heLp
+    (fun y _ ↦ r42EnergyCutoff_bounds y) (fun y _ ↦ r42EnergyCutoff_gradient_bound y)
+    hqSmall hζC.continuous (huc.sub hG.continuous) heC.continuous hζg hvΔb heBound hTest
+  have hQR : Q ⊆ R := inter_subset_inter_right D' (closedBall_subset_ball (by norm_num))
+  have hQm : MeasurableSet Q := hD'.measurableSet.inter measurableSet_closedBall
+  have hEq : EqOn (fun y ↦ (ζ y)^2 * ‖∇ v y‖^2) (fun y ↦ ‖∇ v y‖^2) Q := by
+    intro y hy
+    have hyN : ‖y‖ ≤ (46/100:ℝ) := by simpa only [mem_closedBall, dist_zero_right] using hy.2
+    change (r42EnergyCutoff y)^2 * ‖∇ v y‖^2 = _
+    rw [r42EnergyCutoff_eq_one hyN, one_pow, one_mul]
+  refine ⟨(integrableOn_congr_fun hEq hQm).mp (hI.mono_set hQR), ?_⟩
+  calc
+    _ = ∫ y in Q, (ζ y)^2 * ‖∇ v y‖^2 := (setIntegral_congr_fun hQm hEq).symm
+    _ ≤ ∫ y in R, (ζ y)^2 * ‖∇ v y‖^2 :=
+      setIntegral_mono_set hI (Eventually.of_forall fun _ ↦ mul_nonneg (sq_nonneg _) (sq_nonneg _))
+        (Eventually.of_forall fun _ hy ↦ hQR hy)
+    _ ≤ _ := hBudget.trans r42_numeric_energy
+
 theorem r42_actual_bulk_energy_of_window_forcing
     {D E : Set Space} (hD : IsOpen D) (hE : IsOpen E) (hDE : D ⊆ E)
     (hConnected : IsConnected E) (hUpper : upperHalfSpace 2 ⊆ D)

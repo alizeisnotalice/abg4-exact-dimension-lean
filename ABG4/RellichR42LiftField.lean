@@ -230,6 +230,110 @@ theorem r42ComparisonField_lift_gradient_bound
     simpa only [sq_abs] using (sq_le_sq₀ (abs_nonneg _) (by norm_num)).mpr (hEach i)
   linarith only [hSq 0, hSq 1, hSq 2]
 
+theorem r42_flat_comparator_lift_gradient_bound {U : Space → ℝ} {y : Space}
+    (hOld : HarmonicOnNhd U (ball 0 (74/100)) ∧ ContDiffOn ℝ ∞ U (ball 0 (74/100)))
+    (hUw : ‖fderiv ℝ U y‖ ≤ (2:ℝ)^20)
+    (hAlpha : ‖r42Plate (r42Horizontal y)‖ ≤ 47/100 → |r42Alpha U (r42Horizontal y)| ≤ 128)
+    (hAlphaD : ‖r42Plate (r42Horizontal y)‖ ≤ 47/100 →
+      ‖fderiv ℝ (r42Alpha U) (r42Horizontal y)‖ ≤ (2:ℝ)^30)
+    (hy : ‖y‖ ≤ 47/100) (hyz : -2*epsilon ≤ y 2) :
+    ‖∇ (fun x ↦ U x + r42TaperedAlpha U (r42Horizontal x) * r42B x) y‖ ≤ (2:ℝ)^23 := by
+  let A := r42Alpha U ∘ r42Horizontal
+  let χ := cutoff ∘ r42Horizontal
+  let e := EuclideanSpace.basisFun (Fin 3) ℝ
+  have hpR : ‖r42Plate (r42Horizontal y)‖ ≤ 47/100 := by
+    rw [r42Plate_norm_for_lift]
+    exact (r42Horizontal_norm_le y).trans hy
+  have hp : r42Plate (r42Horizontal y) ∈ ball 0 (74/100 : ℝ) := by
+    rw [mem_ball, dist_zero_right]
+    exact hpR.trans_lt (by norm_num)
+  have hyBall : y ∈ ball 0 (74/100 : ℝ) := by
+    rw [mem_ball, dist_zero_right]
+    exact hy.trans_lt (by norm_num)
+  have hPlate : ContDiffAt ℝ 3 U (r42Plate (r42Horizontal y)) :=
+    ((hOld.2 _ hp).contDiffAt (isOpen_ball.mem_nhds hp)).of_le (by simp)
+  have hU : ContDiffAt ℝ 2 U y := (hOld.1 y hyBall).1
+  have hA : ContDiffAt ℝ 2 A y := r42Alpha_for_lift_contDiffAt hPlate
+  have hA2 : ContDiffAt ℝ 2 (r42Alpha U) (r42Horizontal y) :=
+    (((hPlate.fderiv_right (m := 2) (by norm_num)).comp _ r42Plate.contDiff.contDiffAt).clm_apply
+      contDiffAt_const)
+  have hχ : ContDiffAt ℝ 2 χ y := (cutoff_contDiff.comp r42Horizontal.contDiff).contDiffAt
+  have hB : ContDiffAt ℝ 2 r42B y := r42B_contDiff.contDiffAt
+  have hα : |A y| ≤ 128 := hAlpha hpR
+  have hαχ : |A y * χ y| ≤ 128 := by
+    have hχ0 := cutoff_bounds (r42Horizontal y)
+    rw [abs_mul, abs_of_nonneg (show 0 ≤ χ y from hχ0.1)]
+    exact (mul_le_of_le_one_right (abs_nonneg _) hχ0.2).trans hα
+  have hb : |r42B y| ≤ 6 * epsilon := scaledG_sub_height_bound _ hyz
+  have hdχ (i : Fin 3) : |(fderiv ℝ χ y) (e i)| ≤ (15/4)/width := by
+    unfold χ
+    rw [fderiv_comp y (cutoff_contDiff.differentiable (by norm_num) _) r42Horizontal.differentiableAt,
+      ContinuousLinearMap.comp_apply, r42Horizontal.fderiv, ← Real.norm_eq_abs]
+    apply ((fderiv ℝ cutoff (r42Horizontal y)).le_opNorm _).trans
+    exact (mul_le_mul_of_nonneg_left ((r42Horizontal_norm_le (e i)).trans_eq (e.norm_eq_one i))
+      (norm_nonneg _)).trans (by simpa only [mul_one] using cutoff_fderiv_bound (r42Horizontal y))
+  have hdα (i : Fin 3) : |(fderiv ℝ A y) (e i)| ≤ (2:ℝ)^30 := by
+    rw [fderiv_comp y (hA2.differentiableAt (by norm_num)) r42Horizontal.differentiableAt,
+      ContinuousLinearMap.comp_apply, r42Horizontal.fderiv, ← Real.norm_eq_abs]
+    have hLimit := (r42Horizontal_norm_le (e i)).trans_eq (e.norm_eq_one i)
+    exact ((fderiv ℝ (r42Alpha U) (r42Horizontal y)).le_opNorm _).trans
+      ((mul_le_of_le_one_right (norm_nonneg _) hLimit).trans (hAlphaD hpR))
+  have hExp : Real.exp (-(y 2 / epsilon + 2)) ≤ 1 := by
+    have hv : (-2:ℝ) ≤ y 2 / epsilon := (le_div_iff₀ epsilon_pos).2 hyz
+    exact Real.exp_le_one_iff.2 (by linarith only [hv])
+  have hB' (i : Fin 3) : |(fderiv ℝ r42B y) (e i)| ≤ 25 := by
+    have hhor (j : Fin 2) :
+        |(fderiv ℝ r42B y) (e j.castSucc)| ≤ 25 :=
+      (r42B_horizontal_derivative_bound y hyz j).trans
+        ((mul_le_of_le_one_right (by norm_num : (0:ℝ) ≤ 9) hExp).trans (by norm_num))
+    fin_cases i
+    · exact hhor 0
+    · exact hhor 1
+    · exact r42B_vertical_bound_for_lift y hyz
+  have hχ0 := cutoff_bounds (r42Horizontal y)
+  have hsplit (i : Fin 3) :
+      (fderiv ℝ ((fun x ↦ U x + r42TaperedAlpha U (r42Horizontal x) * r42B x)) y) (e i) =
+      (fderiv ℝ U y) (e i) +
+      ((fderiv ℝ A y) (e i) * χ y + A y * (fderiv ℝ χ y) (e i)) * r42B y +
+      (A y * χ y) * (fderiv ℝ r42B y) (e i) := by
+    change (fderiv ℝ (fun x ↦ U x + (A x * χ x) * r42B x) y) (e i) = _
+    rw [fderiv_fun_add (hU.differentiableAt (by norm_num))
+      ((hA.mul hχ).mul hB |>.differentiableAt (by norm_num)),
+      fderiv_fun_mul ((hA.mul hχ).differentiableAt (by norm_num)) (hB.differentiableAt (by norm_num)),
+      fderiv_fun_mul (hA.differentiableAt (by norm_num)) (hχ.differentiableAt (by norm_num))]
+    simp only [add_apply,smul_apply,smul_eq_mul]
+    ring
+  have hEach (i : Fin 3) : |(fderiv ℝ ((fun x ↦ U x + r42TaperedAlpha U (r42Horizontal x) * r42B x)) y) (e i)| ≤ (2:ℝ)^21 := by
+    rw [hsplit i]
+    have h₁ : |(fderiv ℝ U y) (e i)| ≤ (2:ℝ)^20 := by
+      rw [← Real.norm_eq_abs]
+      exact ((fderiv ℝ U y).le_opNorm _).trans (by rwa [e.norm_eq_one, mul_one])
+    have h₂ : |(fderiv ℝ A y) (e i) * χ y + A y * (fderiv ℝ χ y) (e i)| ≤
+        (2:ℝ)^30 + 128 * ((15/4)/width) := by
+      refine (abs_add_le _ _).trans ?_
+      rw [abs_mul, abs_mul, abs_of_nonneg (show 0 ≤ χ y from hχ0.1)]
+      exact add_le_add ((mul_le_of_le_one_right (abs_nonneg _) hχ0.2).trans (hdα i))
+        (mul_le_mul hα (hdχ i) (abs_nonneg _) (by norm_num))
+    have h₃ : |((fderiv ℝ A y) (e i) * χ y + A y * (fderiv ℝ χ y) (e i)) * r42B y| ≤
+        ((2:ℝ)^30 + 128 * ((15/4)/width)) * (6 * epsilon) := by
+      rw [abs_mul]
+      exact mul_le_mul h₂ hb (abs_nonneg _) (by norm_num [width, Certificate.w])
+    have h₄ : |(A y * χ y) * (fderiv ℝ r42B y) (e i)| ≤ 128 * 25 := by
+      rw [abs_mul]
+      exact mul_le_mul hαχ (hB' i) (abs_nonneg _) (by norm_num)
+    refine (abs_add_le _ _).trans ((add_le_add ((abs_add_le _ _).trans (add_le_add h₁ h₃)) h₄).trans ?_)
+    norm_num [width, epsilon, Certificate.w, Certificate.eps]
+  apply (sq_le_sq₀ (norm_nonneg _) (by norm_num)).mp
+  rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
+  have hProj (i : Fin 3) : (∇ ((fun x ↦ U x + r42TaperedAlpha U (r42Horizontal x) * r42B x)) y) i =
+      (fderiv ℝ ((fun x ↦ U x + r42TaperedAlpha U (r42Horizontal x) * r42B x)) y) (e i) := by
+    rw [← inner_gradient_left, EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_right]
+    simp
+  simp only [hProj]
+  have hSq (i : Fin 3) : ((fderiv ℝ ((fun x ↦ U x + r42TaperedAlpha U (r42Horizontal x) * r42B x)) y) (e i))^2 ≤ ((2:ℝ)^21)^2 := by
+    simpa only [sq_abs] using (sq_le_sq₀ (abs_nonneg _) (by norm_num)).mpr (hEach i)
+  linarith only [hSq 0, hSq 1, hSq 2]
+
 #print axioms r42ComparisonField_lift_gradient_bound
 
 end

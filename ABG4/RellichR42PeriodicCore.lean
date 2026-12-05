@@ -64,29 +64,29 @@ theorem r42_core_model_jacobian {T : Phase → ℝ} (d : PeriodicGraphData T)
   ring
 
 private theorem r42_core_model_density_identity
-    {D : Set Space} {o : Space} {t lam : ℝ} {T : Phase → ℝ}
+    {U : Space → ℝ} {T : Phase → ℝ}
     (d : PeriodicGraphData T) (hT : ContDiff ℝ 1 T)
     (hV : ∀ q, (1/8:ℝ) ≤ vertical q (T q)) {p : Phase}
     (hx : |p.1| < core) (hy : |p.2| < core)
-    (hA : 0 < r42OldPhaseAlpha D o t lam p) :
-    let a := r42OldPhaseAlpha D o t lam p
+    (hA : 0 < r42PhaseAlphaOf U p) :
+    let a := r42PhaseAlphaOf U p
     let q := r42ScaledHorizontalPhase p
     let j := rellichGraphJacobian (taperRoot d ∘ rellichHorizontalPoint) p
-    let m := ‖r42ModelFluxVector D o t lam d p‖
+    let m := ‖r42ModelFluxVectorOf U d p‖
     j*m = a*r42PhaseMass T q ∧
       j*fluxEntropy m = a*phaseEntropyDensity T q+(a*Real.log a)*r42PhaseMass T q := by
-  let a := r42OldPhaseAlpha D o t lam p
+  let a := r42PhaseAlphaOf U p
   let q := r42ScaledHorizontalPhase p
   let j := rellichGraphJacobian (taperRoot d ∘ rellichHorizontalPoint) p
-  let m := ‖r42ModelFluxVector D o t lam d p‖
+  let m := ‖r42ModelFluxVectorOf U d p‖
   let u := √(Q q (T q))
   let v := vertical q (T q)
   let x := epsilon⁻¹ • p
   have hv : 0 < v := (by norm_num : (0:ℝ) < 1/8).trans_le (hV q)
   have hq : horizontalPhase x = q := (r42_scaledHorizontalPhase_eq p).symm
   have hm : m = a*u := by
-    change ‖r42ModelFluxVector D o t lam d p‖ = _
-    rw [r42_smooth_core_model_norm_eq d
+    change ‖r42ModelFluxVectorOf U d p‖ = _
+    rw [r42_smooth_core_model_norm_eq_of_old d
       (show |(rellichHorizontalPoint p) 0| < core from hx)
       (show |(rellichHorizontalPoint p) 1| < core from hy)]
     change |a| * √(Q (scaledPhase (rellichHorizontalPoint p))
@@ -127,37 +127,30 @@ private theorem r42_physical_core_strict {p : Phase} (hp : p ∈ r42PeriodCoreSq
   have hd : (Certificate.d:ℝ) < core := by norm_num [core,Certificate.d,Certificate.a,Certificate.w]
   exact ⟨(abs_le.mpr hp.1).trans_lt hd,(abs_le.mpr hp.2).trans_lt hd⟩
 
-/-- The exact R42 periodic mass and signed entropy comparison on the
-literal centered projected core. The old term is the actual normalized
-Brownian plate flux, and the model uses the actual tapered root. -/
-theorem r42_actual_weighted_core_period_budget
-    {D : Set Space} {o : Space} {t lam H : ℝ}
-    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
-    (hLower : ∀ y ∈ D, -H ≤ planarHeight y) (hCont : Continuous (planarFluxPotential D))
-    (ht : 0 < t) (hlam : 0 < lam)
-    (hOldGeometry : ∀ y, ‖y - o‖ ≤ (74/100 : ℝ) * t →
-      (y ∈ D ↔ 0 < plateHeight r42Normal (y - o)))
-    (hRight : HasDerivWithinAt (fun r : ℝ ↦ planarFluxPotential D (o + r • r42Normal))
-      lam (Ici 0) 0)
+/-- Weighted period estimates, with integrability for the literal old
+weights and the model on the original projected core. -/
+theorem r42_weighted_core_period_budget_of_weights {U : Space → ℝ}
+    (hPhaseWeights : R42PhaseWeights U)
     {T : Phase → ℝ} (d : PeriodicGraphData T) (hT : ContDiff ℝ 1 T)
     (hTper : PeriodicPropagation.PhasePeriodic T)
     (hV : ∀ p, (1/8:ℝ) ≤ vertical p (T p))
     (hMean : periodMean T ≤ -(Certificate.periodGain:ℝ)) :
-    let a := r42OldPhaseAlpha D o t lam
+    let a := r42PhaseAlphaOf U
     let j := rellichGraphJacobian (taperRoot d ∘ rellichHorizontalPoint)
-    let m := fun p ↦ ‖r42ModelFluxVector D o t lam d p‖
+    let m := fun p ↦ ‖r42ModelFluxVectorOf U d p‖
     let S := r42PeriodCoreSquare
-    |(∫ p in S, j p*m p) - (∫ p in S, a p)| ≤ (Certificate.P:ℝ) ∧
+    IntegrableOn a S ∧ IntegrableOn (fluxEntropy ∘ a) S ∧
+      IntegrableOn (fun p ↦ j p*m p) S ∧ IntegrableOn (fun p ↦ j p*fluxEntropy (m p)) S ∧
+        |(∫ p in S, j p*m p) - (∫ p in S, a p)| ≤ (Certificate.P:ℝ) ∧
       (∫ p in S, j p*fluxEntropy (m p)) - (∫ p in S, fluxEntropy (a p)) ≤
         -(Certificate.periodGain:ℝ)*(∫ p in S, a p)+(Certificate.P:ℝ) := by
-  let a := r42OldPhaseAlpha D o t lam
+  let a := r42PhaseAlphaOf U
   let j := rellichGraphJacobian (taperRoot d ∘ rellichHorizontalPoint)
-  let m := fun p ↦ ‖r42ModelFluxVector D o t lam d p‖
+  let m := fun p ↦ ‖r42ModelFluxVectorOf U d p‖
   let S := r42PeriodCoreSquare
   let F := r42PhaseMass T ∘ r42ScaledHorizontalPhase
   let E := phaseEntropyDensity T ∘ r42ScaledHorizontalPhase
-  obtain ⟨A,B,hAc,hBc,hWeights⟩ :=
-    r42_old_phase_weights_on_core hD hUpper hLower hCont ht hlam hOldGeometry hRight
+  obtain ⟨A,B,hAc,hBc,hWeights⟩ := hPhaseWeights
   have hAamp (p : Phase) (hp : p ∈ S) : |A p| ≤ (2:ℝ)^12 := by
     have h := (hWeights p hp).2.2.1
     rw [abs_of_nonneg ((by norm_num : (0:ℝ) ≤ 1/16).trans h.1)]
@@ -171,7 +164,7 @@ theorem r42_actual_weighted_core_period_budget
     obtain ⟨hx,hy⟩ := r42_physical_core_strict hp
     obtain ⟨ha,hb,haI,_,_,_⟩ := hWeights p hp
     have hpos : 0 < a p := by
-      change 0 < r42OldPhaseAlpha D o t lam p
+      change 0 < r42PhaseAlphaOf U p
       rw [← ha]
       exact (by norm_num : (0:ℝ) < 1/16).trans_le haI.1
     have h := r42_core_model_density_identity d hT hV hx hy hpos
@@ -223,7 +216,14 @@ theorem r42_actual_weighted_core_period_budget
       ring
     rw [he]
     exact hEF
-  constructor
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact (integrableOn_congr_fun (fun p hp ↦ (hWeights p hp).1.symm) hS).mpr hAc'
+  · refine (integrableOn_congr_fun ?_ hS).mpr hBc'
+    intro p hp
+    change a p * Real.log (a p) = B p
+    rw [(hWeights p hp).2.1,(hWeights p hp).1]
+  · exact (integrableOn_congr_fun (fun p hp ↦ (hIds p hp).1) hS).mpr hAF
+  · exact (integrableOn_congr_fun (fun p hp ↦ (hIds p hp).2) hS).mpr (hAE.add hBF')
   · change |(∫ p in S,j p*m p)-(∫ p in S,a p)| ≤ _
     rw [hM',hA']
     exact hMF'.trans (by norm_num [Certificate.P,Certificate.eps])
@@ -231,7 +231,35 @@ theorem r42_actual_weighted_core_period_budget
     rw [hE',hB',hA']
     linarith only [hEF',hBF₁,hMean']
 
+/-- The exact R42 periodic mass and signed entropy comparison on the
+literal centered projected core. The old term is the actual normalized
+Brownian plate flux, and the model uses the actual tapered root. -/
+theorem r42_actual_weighted_core_period_budget
+    {D : Set Space} {o : Space} {t lam H : ℝ}
+    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
+    (hLower : ∀ y ∈ D, -H ≤ planarHeight y) (hCont : Continuous (planarFluxPotential D))
+    (ht : 0 < t) (hlam : 0 < lam)
+    (hOldGeometry : ∀ y, ‖y - o‖ ≤ (74/100 : ℝ) * t →
+      (y ∈ D ↔ 0 < plateHeight r42Normal (y - o)))
+    (hRight : HasDerivWithinAt (fun r : ℝ ↦ planarFluxPotential D (o + r • r42Normal))
+      lam (Ici 0) 0)
+    {T : Phase → ℝ} (d : PeriodicGraphData T) (hT : ContDiff ℝ 1 T)
+    (hTper : PeriodicPropagation.PhasePeriodic T)
+    (hV : ∀ p, (1/8:ℝ) ≤ vertical p (T p))
+    (hMean : periodMean T ≤ -(Certificate.periodGain:ℝ)) :
+    let a := r42OldPhaseAlpha D o t lam
+    let j := rellichGraphJacobian (taperRoot d ∘ rellichHorizontalPoint)
+    let m := fun p ↦ ‖r42ModelFluxVector D o t lam d p‖
+    let S := r42PeriodCoreSquare
+    |(∫ p in S, j p*m p) - (∫ p in S, a p)| ≤ (Certificate.P:ℝ) ∧
+      (∫ p in S, j p*fluxEntropy (m p)) - (∫ p in S, fluxEntropy (a p)) ≤
+        -(Certificate.periodGain:ℝ)*(∫ p in S, a p)+(Certificate.P:ℝ) := by
+  exact (r42_weighted_core_period_budget_of_weights (U := r42OddOld D o t lam)
+    (r42_old_phase_weights_on_core hD hUpper hLower hCont ht hlam hOldGeometry hRight)
+    d hT hTper hV hMean).2.2.2.2
+
 #print axioms r42_actual_weighted_core_period_budget
+#print axioms r42_weighted_core_period_budget_of_weights
 
 /-- The marked cap translates onto the literal centered projected core.
 This is an exact set identity, including the four sides. -/
@@ -245,6 +273,75 @@ theorem r42MarkedCore_translation :
       (r42MarkedShift + ·) ⁻¹' (rellichHorizontalPoint ⁻¹' ABG4.PhysicalEdgeStrip.projectedCore) :=
     rfl
   rw [hx, Set.image_preimage_eq _ (add_left_surjective r42MarkedShift)]
+
+/-- Transport the weights and model from the centered square to the
+actual marked projected core. -/
+theorem r42_markedCore_weighted_period_budget_of_weights {U : Space → ℝ}
+    (hPhaseWeights : R42PhaseWeights U)
+    {T : Phase → ℝ} (d : PeriodicGraphData T) (hT : ContDiff ℝ 1 T)
+    (hTper : PeriodicPropagation.PhasePeriodic T)
+    (hV : ∀ p, (1/8:ℝ) ≤ vertical p (T p))
+    (hMean : periodMean T ≤ -(Certificate.periodGain:ℝ)) :
+    let s := r42MarkedShift
+    let a := fun p ↦ r42PhaseAlphaOf U (s+p)
+    let j := rellichGraphJacobian (fun p ↦ taperRoot d (rellichHorizontalPoint (s+p)))
+    let m := fun p ↦ ‖r42ModelFluxVectorOf U d (s+p)‖
+    let S := r42MarkedCore
+    IntegrableOn a S ∧ IntegrableOn (fluxEntropy ∘ a) S ∧
+      IntegrableOn (fun p ↦ j p*m p) S ∧ IntegrableOn (fun p ↦ j p*fluxEntropy (m p)) S ∧
+        |(∫ p in S, j p*m p)-(∫ p in S,a p)| ≤ (Certificate.P:ℝ) ∧
+      (∫ p in S,j p*fluxEntropy (m p))-(∫ p in S,fluxEntropy (a p)) ≤
+        -(Certificate.periodGain:ℝ)*(∫ p in S,a p)+(Certificate.P:ℝ) := by
+  let s := r42MarkedShift
+  let R := taperRoot d ∘ rellichHorizontalPoint
+  let J := rellichGraphJacobian R
+  let M := fun p ↦ ‖r42ModelFluxVectorOf U d p‖
+  let A := r42PhaseAlphaOf U
+  have hJ (p : Phase) :
+      rellichGraphJacobian (fun p ↦ taperRoot d (rellichHorizontalPoint (s+p))) p = J (s+p) := by
+    change rellichGraphJacobian (fun p ↦ R (s+p)) p = rellichGraphJacobian R (s+p)
+    simp only [rellichGraphJacobian,rellichSlopeSq,fderiv_comp_add_left]
+  have hPres (f : Phase → ℝ) :
+      (∫ p in r42PeriodCoreSquare,f p) = ∫ p in r42MarkedCore,f (s+p) := by
+    rw [← r42MarkedCore_translation]
+    exact (measurePreserving_r42_phaseShift s).setIntegral_image_emb
+      (measurableEmbedding_addLeft s) f r42MarkedCore
+  have hMap := (measurePreserving_r42_phaseShift s).restrict_image_emb
+    (measurableEmbedding_addLeft s) r42MarkedCore
+  have hIntegrable (f : Phase → ℝ) (hf : IntegrableOn f r42PeriodCoreSquare) :
+      IntegrableOn (fun p ↦ f (s+p)) r42MarkedCore := by
+    have hf' : IntegrableOn f ((s + ·) '' r42MarkedCore) := by
+      rw [r42MarkedCore_translation]
+      exact hf
+    exact (hMap.integrable_comp_emb (measurableEmbedding_addLeft s)).mpr hf'
+  obtain ⟨hA, hAE, hM, hE, hBud⟩ := r42_weighted_core_period_budget_of_weights
+    hPhaseWeights d hT hTper hV hMean
+  refine ⟨hIntegrable _ hA, hIntegrable _ hAE, ?_, ?_, ?_⟩
+  · change IntegrableOn (fun p ↦
+      rellichGraphJacobian (fun q ↦ taperRoot d (rellichHorizontalPoint (s+q))) p *
+        M (s+p)) r42MarkedCore
+    simp_rw [hJ]
+    exact hIntegrable _ hM
+  · change IntegrableOn (fun p ↦
+      rellichGraphJacobian (fun q ↦ taperRoot d (rellichHorizontalPoint (s+q))) p *
+        fluxEntropy (M (s+p))) r42MarkedCore
+    simp_rw [hJ]
+    exact hIntegrable _ hE
+  · change |(∫ p in r42PeriodCoreSquare,J p*M p)-(∫ p in r42PeriodCoreSquare,A p)| ≤
+      (Certificate.P:ℝ) ∧
+      (∫ p in r42PeriodCoreSquare,J p*fluxEntropy (M p))-(∫ p in r42PeriodCoreSquare,fluxEntropy (A p)) ≤
+        -(Certificate.periodGain:ℝ)*(∫ p in r42PeriodCoreSquare,A p)+(Certificate.P:ℝ) at hBud
+    rw [hPres (fun p ↦ J p*M p),hPres A,hPres (fun p ↦ J p*fluxEntropy (M p)),
+      hPres (fun p ↦ fluxEntropy (A p))] at hBud
+    change |(∫ p in r42MarkedCore,
+      rellichGraphJacobian (fun p ↦ taperRoot d (rellichHorizontalPoint (s+p))) p*M (s+p))-
+        (∫ p in r42MarkedCore,A (s+p))| ≤ (Certificate.P:ℝ) ∧
+      (∫ p in r42MarkedCore,
+        rellichGraphJacobian (fun p ↦ taperRoot d (rellichHorizontalPoint (s+p))) p*
+          fluxEntropy (M (s+p)))-(∫ p in r42MarkedCore,fluxEntropy (A (s+p))) ≤
+        -(Certificate.periodGain:ℝ)*(∫ p in r42MarkedCore,A (s+p))+(Certificate.P:ℝ)
+    simp_rw [hJ]
+    exact hBud
 
 /-- Translate periodic model and old plate integrals without changing their
 normalization, so the comparison feeds the actual marked Rellich core. -/
@@ -269,39 +366,12 @@ theorem r42_markedCore_weighted_period_budget
     |(∫ p in S, j p*m p)-(∫ p in S,a p)| ≤ (Certificate.P:ℝ) ∧
       (∫ p in S,j p*fluxEntropy (m p))-(∫ p in S,fluxEntropy (a p)) ≤
         -(Certificate.periodGain:ℝ)*(∫ p in S,a p)+(Certificate.P:ℝ) := by
-  let s := r42MarkedShift
-  let R := taperRoot d ∘ rellichHorizontalPoint
-  let J := rellichGraphJacobian R
-  let M := fun p ↦ ‖r42ModelFluxVector D o t lam d p‖
-  let A := r42OldPhaseAlpha D o t lam
-  have hJ (p : Phase) :
-      rellichGraphJacobian (fun p ↦ taperRoot d (rellichHorizontalPoint (s+p))) p = J (s+p) := by
-    change rellichGraphJacobian (fun p ↦ R (s+p)) p = rellichGraphJacobian R (s+p)
-    simp only [rellichGraphJacobian,rellichSlopeSq,fderiv_comp_add_left]
-  have hPres (f : Phase → ℝ) :
-      (∫ p in r42PeriodCoreSquare,f p) = ∫ p in r42MarkedCore,f (s+p) := by
-    rw [← r42MarkedCore_translation]
-    exact (measurePreserving_r42_phaseShift s).setIntegral_image_emb
-      (measurableEmbedding_addLeft s) f r42MarkedCore
-  have hBud := r42_actual_weighted_core_period_budget hD hUpper hLower hCont ht hlam hOldGeometry
-    hRight d hT hTper hV hMean
-  change |(∫ p in r42PeriodCoreSquare,J p*M p)-(∫ p in r42PeriodCoreSquare,A p)| ≤
-    (Certificate.P:ℝ) ∧
-    (∫ p in r42PeriodCoreSquare,J p*fluxEntropy (M p))-(∫ p in r42PeriodCoreSquare,fluxEntropy (A p)) ≤
-      -(Certificate.periodGain:ℝ)*(∫ p in r42PeriodCoreSquare,A p)+(Certificate.P:ℝ) at hBud
-  rw [hPres (fun p ↦ J p*M p),hPres A,hPres (fun p ↦ J p*fluxEntropy (M p)),
-    hPres (fun p ↦ fluxEntropy (A p))] at hBud
-  change |(∫ p in r42MarkedCore,
-    rellichGraphJacobian (fun p ↦ taperRoot d (rellichHorizontalPoint (s+p))) p*M (s+p))-
-      (∫ p in r42MarkedCore,A (s+p))| ≤ (Certificate.P:ℝ) ∧
-    (∫ p in r42MarkedCore,
-      rellichGraphJacobian (fun p ↦ taperRoot d (rellichHorizontalPoint (s+p))) p*
-        fluxEntropy (M (s+p)))-(∫ p in r42MarkedCore,fluxEntropy (A (s+p))) ≤
-      -(Certificate.periodGain:ℝ)*(∫ p in r42MarkedCore,A (s+p))+(Certificate.P:ℝ)
-  simp_rw [hJ]
-  exact hBud
+  exact (r42_markedCore_weighted_period_budget_of_weights (U := r42OddOld D o t lam)
+    (r42_old_phase_weights_on_core hD hUpper hLower hCont ht hlam hOldGeometry hRight)
+    d hT hTper hV hMean).2.2.2.2
 
 #print axioms r42_markedCore_weighted_period_budget
+#print axioms r42_markedCore_weighted_period_budget_of_weights
 
 #print axioms r42_core_model_jacobian
 

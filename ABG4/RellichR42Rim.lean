@@ -89,6 +89,13 @@ theorem r42Taper_horizontal_derivative_bound (y : Space) (i : Fin 2) :
 
 /-- The fifth forcing contribution, where the first derivative hits the
 taper and the second one hits the actual scaled Fourier perturbation. -/
+def r42RimGradientForcingOf (U : Space → ℝ) (y : Space) : ℝ :=
+  let χ := cutoff ∘ r42Horizontal
+  2 * r42Alpha U (r42Horizontal y) *
+    ∑ i : Fin 2,
+      fderiv ℝ χ y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
+        fderiv ℝ r42B y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)
+
 def r42RimGradientForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space) : ℝ :=
   let χ := cutoff ∘ r42Horizontal
   2 * r42Alpha (r42OddOld D o t lam) (r42Horizontal y) *
@@ -96,16 +103,16 @@ def r42RimGradientForcing (D : Set Space) (o : Space) (t lam : ℝ) (y : Space) 
       fderiv ℝ χ y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
         fderiv ℝ r42B y (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)
 
-theorem r42_rim_gradient_forcing_budget_on_window
-    {D : Set Space} {o : Space} {t lam : ℝ}
+theorem r42_rim_gradient_forcing_budget_of_old
+    {U : Space → ℝ}
     {M : ℝ} {K : Set (Phase × ℝ)}
     (hM : 0 ≤ M) (hKm : MeasurableSet K)
     (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
     (hAlpha : ∀ w ∈ K, w.1 ∈ r42TaperRim →
-      |r42Alpha (r42OddOld D o t lam) (r42Horizontal (rellichCartesianPoint w))| ≤ 128) :
-    (∫ w in K, (r42RimGradientForcing D o t lam (rellichCartesianPoint w))^2) ≤
+      |r42Alpha U (r42Horizontal (rellichCartesianPoint w))| ≤ 128) :
+    (∫ w in K, (r42RimGradientForcingOf U (rellichCartesianPoint w))^2) ≤
       ((2 : ℝ)^15 * (Certificate.sqrtEpsDivW : ℝ))^2 := by
-  let F := fun w : Phase × ℝ ↦ (r42RimGradientForcing D o t lam (rellichCartesianPoint w))^2
+  let F := fun w : Phase × ℝ ↦ (r42RimGradientForcingOf U (rellichCartesianPoint w))^2
   let P := K ∩ Prod.fst ⁻¹' r42TaperRim
   let q := fun w : Phase × ℝ ↦ Real.exp (-2 * (w.2 / epsilon + 2))
   let C : ℝ := (17280 / width)^2
@@ -119,7 +126,7 @@ theorem r42_rim_gradient_forcing_budget_on_window
     have hOff : (cartCoordinates (rellichCartesianPoint w)).1 ∉ r42TaperRim := by
       rw [cartCoordinates_rellichCartesianPoint]
       exact fun hr ↦ hw.2 ⟨hw.1, hr⟩
-    simp [F, r42RimGradientForcing, r42Taper_fderiv_zero_off_rim hOff]
+    simp [F, r42RimGradientForcingOf, r42Taper_fderiv_zero_off_rim hOff]
   have hInt : IntegrableOn q P := by
     have hqc : Continuous q := by dsimp [q]; fun_prop (disch := exact epsilon_pos.ne')
     exact (hqc.continuousOn.integrableOn_compact (isCompact_r42TaperRim.prod
@@ -141,8 +148,8 @@ theorem r42_rim_gradient_forcing_budget_on_window
       exact mul_le_mul (r42Taper_horizontal_derivative_bound y i)
         (r42B_horizontal_derivative_bound y hz i) (abs_nonneg _)
         (div_nonneg (by norm_num) width_pos.le)
-    have hAbs : |r42RimGradientForcing D o t lam y| ≤ (17280 / width) * e := by
-      unfold r42RimGradientForcing
+    have hAbs : |r42RimGradientForcingOf U y| ≤ (17280 / width) * e := by
+      unfold r42RimGradientForcingOf
       simp only [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), Fin.sum_univ_two]
       calc
         _ ≤ (2 * 128) * (B + B) := by
@@ -177,6 +184,17 @@ theorem r42_rim_gradient_forcing_budget_on_window
       (mul_le_mul_of_nonneg_right volumeReal_r42TaperRim_le
         (div_nonneg epsilon_pos.le (by norm_num))) (sq_nonneg _)
     _ ≤ _ := by norm_num [C, width, epsilon, Certificate.w, Certificate.eps, Certificate.sqrtEpsDivW])
+
+theorem r42_rim_gradient_forcing_budget_on_window
+    {D : Set Space} {o : Space} {t lam : ℝ}
+    {M : ℝ} {K : Set (Phase × ℝ)}
+    (hM : 0 ≤ M) (hKm : MeasurableSet K)
+    (hK : ∀ w ∈ K, -2*epsilon ≤ w.2 ∧ w.2 ≤ M)
+    (hAlpha : ∀ w ∈ K, w.1 ∈ r42TaperRim →
+      |r42Alpha (r42OddOld D o t lam) (r42Horizontal (rellichCartesianPoint w))| ≤ 128) :
+    (∫ w in K, (r42RimGradientForcing D o t lam (rellichCartesianPoint w))^2) ≤
+      ((2 : ℝ)^15 * (Certificate.sqrtEpsDivW : ℝ))^2 :=
+  r42_rim_gradient_forcing_budget_of_old (U := r42OddOld D o t lam) hM hKm hK hAlpha
 
 theorem r42_rim_gradient_forcing_budget
     {D : Set Space} {o : Space} {t lam : ℝ}

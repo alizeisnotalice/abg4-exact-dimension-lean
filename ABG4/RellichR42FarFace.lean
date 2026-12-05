@@ -37,28 +37,28 @@ theorem r42_far_site_harmonic_data
 
 /-- The actual normalized sites agree with the smooth one-sided
 continuations used to compute all three far-boundary fluxes. -/
-theorem r42_actual_shared_face_flux
+theorem r42_actual_shared_face_flux_oriented
     {D E : Set Space} (hD : IsOpen D) {K : ℝ}
     (hLower : ∀ y ∈ D, -K ≤ planarHeight y)
     (o : Space) {t lam : ℝ} (ht : 0 < t)
     (hOld : SiteHarmonicData (r42PostSiteDomain D o t) (r42PostSitePotential D o t lam))
     (hNew : SiteHarmonicData (r42PostSiteDomain E o t) (r42PostSitePotential E o t lam))
-    {c : Space} (L : Space ≃ₗᵢ[ℝ] Space) {R : ℝ} (hR : 0 < R)
-    (hpD : pole (1/8) ∈ r42PostSiteDomain D o t) (hpFar : pole (1/8) ∉ ball c R)
+    {p c : Space} (L : Space ≃ₗᵢ[ℝ] Space) {R : ℝ} (hR : 0 < R)
+    (hpD : p ∈ r42PostSiteDomain D o t) (hpFar : p ∉ ball c R)
     (hChartOld : ∀ x ∈ ball c R, x ∈ r42PostSiteDomain D o t ↔ 0 < ⟪x-c,affineFaceNormal L⟫_ℝ)
     (hChartNew : ∀ x ∈ ball c R, x ∈ r42PostSiteDomain E o t ↔ 0 < ⟪x-c,affineFaceNormal L⟫_ℝ)
     {M : ℝ} (hM : M ≤ 2^13*(Certificate.eps:ℝ))
     (hBulk : ∀ x ∈ r42PostSiteDomain D o t, (42/100:ℝ) < ‖x‖ →
       let U := r42PostSitePotential D o t lam
       let V := r42PostSitePotential E o t lam
-      let G := brownianGreen3 (r42PostSiteDomain D o t) (pole (1/8))
+      let G := brownianGreen3 (r42PostSiteDomain D o t) p
       U x ≤ V x ∧ V x-U x ≤ 2^16*M*G x ∧ G x ≤ 2^16*U x) :
     ∃ O N B : Space → ℝ, ContDiff ℝ 2 O ∧ ContDiff ℝ 2 N ∧ ContDiff ℝ 2 B ∧
       EqOn O (r42PostSitePotential D o t lam)
         (ball c (R/4) ∩ {x | 0 ≤ ⟪x-c,affineFaceNormal L⟫_ℝ}) ∧
       EqOn N (r42PostSitePotential E o t lam)
         (ball c (R/4) ∩ {x | 0 ≤ ⟪x-c,affineFaceNormal L⟫_ℝ}) ∧
-      (harmonicMeasure (r42PostSiteDomain D o t) (pole (1/8))).restrict (ball c (R/4)) =
+      (harmonicMeasure (r42PostSiteDomain D o t) p).restrict (ball c (R/4)) =
         (affineFaceDerivativeMeasure c L B).restrict (ball c (R/4)) ∧
       ∀ x ∈ ball c (R/4), (42/100:ℝ) < ‖x‖ → ⟪x-c,affineFaceNormal L⟫_ℝ = 0 →
         let qO := fderiv ℝ O x (affineFaceNormal L)
@@ -91,7 +91,7 @@ theorem r42_actual_shared_face_flux
   have hO2 : ContDiff ℝ 2 O := hO.of_le (by simp)
   have hN2 : ContDiff ℝ 2 N := hN.of_le (by simp)
   have hEqual : R/2/2 = R/4 := by ring
-  obtain ⟨B, hB, hDensity, hFlux⟩ := far_flux_of_site_on_affine_face hOld.isOpen L
+  obtain ⟨B, hB, hDensity, hFlux⟩ := far_flux_of_site_on_affine_face_oriented hOld.isOpen L
     (r := R/2) (by positivity) (by linarith) hpD hpFar
     (r42_oldSite_ae_finiteExit o ht hLower _) hChartOld hM hO2 hN2
     (fun x hx hz ↦ by
@@ -176,7 +176,42 @@ theorem r42_oldGreen_lt_one_on_far_cap (D : Set Space) {z y : Space}
   apply (sub_le_self _ ENNReal.toReal_nonneg).trans_lt
   exact (div_lt_iff₀ (zero_lt_one.trans hMul)).mpr (by simpa using hMul)
 
+/-- The axial specialization of the oriented estimate. -/
+theorem r42_actual_shared_face_flux
+    {D E : Set Space} (hD : IsOpen D) {K : ℝ}
+    (hLower : ∀ y ∈ D, -K ≤ planarHeight y)
+    (o : Space) {t lam : ℝ} (ht : 0 < t)
+    (hOld : SiteHarmonicData (r42PostSiteDomain D o t) (r42PostSitePotential D o t lam))
+    (hNew : SiteHarmonicData (r42PostSiteDomain E o t) (r42PostSitePotential E o t lam))
+    {c : Space} (L : Space ≃ₗᵢ[ℝ] Space) {R : ℝ} (hR : 0 < R)
+    (hpD : pole (1/8) ∈ r42PostSiteDomain D o t) (hpFar : pole (1/8) ∉ ball c R)
+    (hChartOld : ∀ x ∈ ball c R, x ∈ r42PostSiteDomain D o t ↔ 0 < ⟪x-c,affineFaceNormal L⟫_ℝ)
+    (hChartNew : ∀ x ∈ ball c R, x ∈ r42PostSiteDomain E o t ↔ 0 < ⟪x-c,affineFaceNormal L⟫_ℝ)
+    {M : ℝ} (hM : M ≤ 2^13*(Certificate.eps:ℝ))
+    (hBulk : ∀ x ∈ r42PostSiteDomain D o t, (42/100:ℝ) < ‖x‖ →
+      let U := r42PostSitePotential D o t lam
+      let V := r42PostSitePotential E o t lam
+      let G := brownianGreen3 (r42PostSiteDomain D o t) (pole (1/8))
+      U x ≤ V x ∧ V x-U x ≤ 2^16*M*G x ∧ G x ≤ 2^16*U x) :
+    ∃ O N B : Space → ℝ, ContDiff ℝ 2 O ∧ ContDiff ℝ 2 N ∧ ContDiff ℝ 2 B ∧
+      EqOn O (r42PostSitePotential D o t lam)
+        (ball c (R/4) ∩ {x | 0 ≤ ⟪x-c,affineFaceNormal L⟫_ℝ}) ∧
+      EqOn N (r42PostSitePotential E o t lam)
+        (ball c (R/4) ∩ {x | 0 ≤ ⟪x-c,affineFaceNormal L⟫_ℝ}) ∧
+      (harmonicMeasure (r42PostSiteDomain D o t) (pole (1/8))).restrict (ball c (R/4)) =
+        (affineFaceDerivativeMeasure c L B).restrict (ball c (R/4)) ∧
+      ∀ x ∈ ball c (R/4), (42/100:ℝ) < ‖x‖ → ⟪x-c,affineFaceNormal L⟫_ℝ = 0 →
+        let qO := fderiv ℝ O x (affineFaceNormal L)
+        let qN := fderiv ℝ N x (affineFaceNormal L)
+        let b := fderiv ℝ B x (affineFaceNormal L)
+        0 ≤ qO ∧ qO ≤ qN ∧ 0 ≤ b ∧ qN-qO ≤ 2^16*M*b ∧ b ≤ 2^16*qO ∧
+          qN ≤ 2*qO ∧ qN-qO ≤ farIncrementCap*b := by
+  exact r42_actual_shared_face_flux_oriented hD hLower o ht hOld hNew L hR hpD hpFar
+    hChartOld hChartNew hM hBulk
+
 #print axioms r42_actual_shared_face_flux
+
+#print axioms r42_actual_shared_face_flux_oriented
 #print axioms r42_oldSite_flux_floor_on_physical_plane
 #print axioms r42_oldGreen_lt_one_on_far_cap
 

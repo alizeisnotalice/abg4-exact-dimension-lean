@@ -74,6 +74,21 @@ private theorem laplacian_horizontal_lift {f : Ambient 2 → ℝ} {y : Space}
 
 /-- The bulk Laplacian of the physical old coefficient in the R42
 forcing expansion. -/
+theorem r42Alpha_laplacian_bound_of_old {U : Space → ℝ} {y : Space}
+    (hAt : ContDiffAt ℝ 3 U (r42Plate (r42Horizontal y)))
+    (h3 : ‖iteratedFDeriv ℝ 3 U (r42Plate (r42Horizontal y))‖ ≤ (2:ℝ)^28) :
+    |(Δ (r42Alpha U ∘ r42Horizontal)) y| ≤ (2:ℝ)^31 := by
+  let x := r42Horizontal y
+  let p := r42Plate x
+  have hn : ‖r42Normal‖ = 1 := (EuclideanSpace.basisFun (Fin 3) ℝ).norm_eq_one 2
+  have hAt' : ContDiffAt ℝ 2 (fderiv ℝ U) p := hAt.fderiv_right (by norm_num)
+  have hA : ContDiffAt ℝ 2 (r42Alpha U) x :=
+    (hAt'.comp x r42Plate.contDiff.contDiffAt).clm_apply contDiffAt_const
+  rw [laplacian_horizontal_lift hA]
+  have hCap :=
+    abs_laplacian_plate_normal_derivative_le plateIsometry hn x hAt h3
+  exact hCap.trans (by norm_num)
+
 theorem r42Alpha_laplacian_bound {D : Set Space} {o y : Space} {t lam H : ℝ}
     (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
     (hLower : ∀ x ∈ D, -H ≤ planarHeight x) (hCont : Continuous (planarFluxPotential D))
@@ -98,13 +113,7 @@ theorem r42Alpha_laplacian_bound {D : Set Space} {o y : Space} {t lam H : ℝ}
     exact hy.trans_lt (by norm_num)
   have hAt : ContDiffAt ℝ 3 U p :=
     ((hS p hp).contDiffAt (isOpen_ball.mem_nhds hp)).of_le (by simp)
-  have hAt' : ContDiffAt ℝ 2 (fderiv ℝ U) p := hAt.fderiv_right (by norm_num)
-  have hA : ContDiffAt ℝ 2 (r42Alpha U) x :=
-    (hAt'.comp x r42Plate.contDiff.contDiffAt).clm_apply contDiffAt_const
-  rw [laplacian_horizontal_lift hA]
-  have hCap :=
-    abs_laplacian_plate_normal_derivative_le plateIsometry hn x hAt h3
-  exact hCap.trans (by norm_num)
+  exact r42Alpha_laplacian_bound_of_old hAt (h3.trans (by norm_num))
 
 #print axioms r42Alpha_laplacian_bound
 

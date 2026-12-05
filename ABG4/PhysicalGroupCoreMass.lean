@@ -109,7 +109,7 @@ private theorem square_product_moment {r : ℝ} (hr : 0 ≤ r) (m n : ℕ) :
       ← intervalIntegral.integral_of_le (by linarith only [hr]),integral_pow]
   rw [hOne,hOne]
 
-private theorem square_norm_moment {r : ℝ} (hr : 0 ≤ r) :
+theorem square_norm_moment {r : ℝ} (hr : 0 ≤ r) :
     (∫ x in square r, ‖x‖^2) = (8/3)*r^4 := by
   have hv : volume (square r) ≠ ⊤ := by rw [volume_square hr]; exact ENNReal.ofReal_ne_top
   have hI (i : Fin 2) : IntegrableOn (fun x : Ambient 2 => x.ofLp i^2) (square r) := by

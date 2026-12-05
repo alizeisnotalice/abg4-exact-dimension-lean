@@ -23,7 +23,7 @@ def r42PeriodCoreSquare : Set Phase :=
 def r42OldPhaseAlpha (D : Set Space) (o : Space) (t lam : ℝ) (p : Phase) : ℝ :=
   r42Alpha (r42OddOld D o t lam) (rellichHorizontalPoint p)
 
-private theorem r42PeriodCore_near {p : Phase} (hp : p ∈ r42PeriodCoreSquare) :
+theorem r42_period_core_plate_radius {p : Phase} (hp : p ∈ r42PeriodCoreSquare) :
     ‖r42Plate (rellichHorizontalPoint p)‖ ≤ 355/1000 := by
   have hd : (Certificate.d:ℝ) ≤ 1/4 := by norm_num [Certificate.d, Certificate.a, Certificate.w]
   have hx : |p.1| ≤ 1/4 := (abs_le.mpr hp.1).trans hd
@@ -53,35 +53,34 @@ private theorem r42HorizontalPoint_opNorm_le : ‖rellichHorizontalPoint‖ ≤ 
   rw [sq_abs] at hX hY
   nlinarith only [hX,hY,sq_nonneg ‖p‖]
 
-/-- The normalized old coefficient and its logarithmic weight admit global
-smooth continuations retaining the exact values and the proved first
-derivative estimates on the physical core. -/
-theorem r42_old_phase_weights_on_core
-    {D : Set Space} {o : Space} {t lam H : ℝ}
-    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
-    (hLower : ∀ y ∈ D, -H ≤ planarHeight y) (hCont : Continuous (planarFluxPotential D))
-    (ht : 0 < t) (hlam : 0 < lam)
-    (hOldGeometry : ∀ y, ‖y - o‖ ≤ (74/100 : ℝ) * t →
-      (y ∈ D ↔ 0 < plateHeight r42Normal (y - o)))
-    (hRight : HasDerivWithinAt (fun r : ℝ ↦ planarFluxPotential D (o + r • r42Normal))
-      lam (Ici 0) 0) :
+/-- The phase coefficient obtained from an odd normalized old profile. -/
+def r42PhaseAlphaOf (U : Space → ℝ) (p : Phase) : ℝ :=
+  r42Alpha U (rellichHorizontalPoint p)
+
+/-- Continuations of the two old phase weights with their admitted values
+and derivatives on the literal projected core. -/
+def R42PhaseWeights (U : Space → ℝ) : Prop :=
     ∃ A B : Phase → ℝ, ContDiff ℝ 1 A ∧ ContDiff ℝ 1 B ∧
       ∀ p ∈ r42PeriodCoreSquare,
-        A p = r42OldPhaseAlpha D o t lam p ∧ B p = A p * Real.log (A p) ∧
+        A p = r42PhaseAlphaOf U p ∧ B p = A p * Real.log (A p) ∧
         A p ∈ Icc (1/16) 128 ∧ |B p| ≤ (2:ℝ)^12 ∧
-        ‖fderiv ℝ A p‖ ≤ (2:ℝ)^30 ∧ ‖fderiv ℝ B p‖ ≤ (2:ℝ)^30 := by
-  let U := r42OddOld D o t lam
-  let a := r42OldPhaseAlpha D o t lam
+        ‖fderiv ℝ A p‖ ≤ (2:ℝ)^30 ∧ ‖fderiv ℝ B p‖ ≤ (2:ℝ)^30
+
+/-- Get the actual old phase weights from the old plate derivative and
+its local derivative bounds. -/
+theorem r42_phase_weights_of_reflected_old {U : Space → ℝ}
+    (hA : ∀ p ∈ r42PeriodCoreSquare, r42PhaseAlphaOf U p ∈ Icc (1/16) 128)
+    (hOld : ∀ p ∈ r42PeriodCoreSquare,
+      ContDiffAt ℝ 3 U (r42Plate (rellichHorizontalPoint p)) ∧
+        ‖iteratedFDeriv ℝ 2 U (r42Plate (rellichHorizontalPoint p))‖ ≤ (2:ℝ)^24) :
+    R42PhaseWeights U := by
+  let a := r42PhaseAlphaOf U
   let b := fun p : Phase ↦ a p * Real.log (a p)
   have hK : IsCompact r42PeriodCoreSquare := isCompact_Icc.prod isCompact_Icc
-  obtain ⟨_,hOld⟩ := r42_old_trace_regular hD hUpper hLower hCont ht hlam hOldGeometry hRight
-  have hA (p : Phase) (hp : p ∈ r42PeriodCoreSquare) : a p ∈ Icc (1/16) 128 :=
-    r42Alpha_bounds hD hUpper hLower hCont ht hlam hOldGeometry hRight (r42PeriodCore_near hp)
   have hReg (p : Phase) (hp : p ∈ r42PeriodCoreSquare) :
       ContDiffAt ℝ 2 a p ∧ ‖fderiv ℝ a p‖ ≤ (2:ℝ)^25 := by
     let x := rellichHorizontalPoint p
-    have hRad : ‖r42Plate x‖ ≤ (47/100:ℝ) := (r42PeriodCore_near hp).trans (by norm_num)
-    obtain ⟨hU,hH,_⟩ := hOld (r42Plate x) hRad
+    obtain ⟨hU,hH⟩ := hOld p hp
     have hAlpha : ContDiffAt ℝ 2 (r42Alpha U) x :=
       (((hU.fderiv_right (m := 2) (by norm_num)).comp x r42Plate.contDiff.contDiffAt).clm_apply
         contDiffAt_const)
@@ -131,7 +130,7 @@ theorem r42_old_phase_weights_on_core
   have hv : ∀ᶠ v in 𝓝 p, v ∈ V := hV.mem_nhds (hKV hp)
   have hAeq : A =ᶠ[𝓝 p] a := ho.mono (fun v hv ↦ hAe ⟨mem_univ _,hv⟩)
   have hBeq : B =ᶠ[𝓝 p] b := hv.mono (fun v hv ↦ hBe ⟨mem_univ _,hv⟩)
-  have hα := hA p hp
+  have hα : a p ∈ Icc (1/16) 128 := hA p hp
   have habs := (hB p hp).2.1
   have hda := (hReg p hp).2
   have hdb := (hB p hp).2.2
@@ -142,7 +141,34 @@ theorem r42_old_phase_weights_on_core
   exact ⟨hAeq.eq_of_nhds, hBeq.eq_of_nhds.trans (by dsimp [b]; rw [hAeq.eq_of_nhds]),
     hα, habs, hda.trans (by norm_num), hdb⟩
 
+
+/-- The normalized old coefficient and its logarithmic weight admit global
+smooth continuations retaining the exact values and first derivative bounds
+on the physical core. -/
+theorem r42_old_phase_weights_on_core
+    {D : Set Space} {o : Space} {t lam H : ℝ}
+    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
+    (hLower : ∀ y ∈ D, -H ≤ planarHeight y) (hCont : Continuous (planarFluxPotential D))
+    (ht : 0 < t) (hlam : 0 < lam)
+    (hOldGeometry : ∀ y, ‖y - o‖ ≤ (74/100 : ℝ) * t →
+      (y ∈ D ↔ 0 < plateHeight r42Normal (y - o)))
+    (hRight : HasDerivWithinAt (fun r : ℝ ↦ planarFluxPotential D (o + r • r42Normal))
+      lam (Ici 0) 0) :
+    ∃ A B : Phase → ℝ, ContDiff ℝ 1 A ∧ ContDiff ℝ 1 B ∧
+      ∀ p ∈ r42PeriodCoreSquare,
+        A p = r42OldPhaseAlpha D o t lam p ∧ B p = A p * Real.log (A p) ∧
+        A p ∈ Icc (1/16) 128 ∧ |B p| ≤ (2:ℝ)^12 ∧
+        ‖fderiv ℝ A p‖ ≤ (2:ℝ)^30 ∧ ‖fderiv ℝ B p‖ ≤ (2:ℝ)^30 := by
+  obtain ⟨_,hOld⟩ := r42_old_trace_regular hD hUpper hLower hCont ht hlam hOldGeometry hRight
+  refine r42_phase_weights_of_reflected_old (U := r42OddOld D o t lam)
+    (fun _ hp ↦ r42Alpha_bounds hD hUpper hLower hCont ht hlam hOldGeometry hRight
+      (r42_period_core_plate_radius hp)) ?_
+  intro p hp
+  have h := hOld _ ((r42_period_core_plate_radius hp).trans (by norm_num))
+  exact ⟨h.1,h.2.1⟩
+
 #print axioms r42_old_phase_weights_on_core
+#print axioms r42_phase_weights_of_reflected_old
 
 end
 end ABG4.Periodic

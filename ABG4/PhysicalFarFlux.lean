@@ -1283,6 +1283,67 @@ theorem brownianGreen3_affineFace_density_le
 /-- A shared affine patch in the physical exterior has all three
 flux comparisons in the R42 normalization. The Green continuation
 also realizes the restriction of the actual Brownian pole law. -/
+theorem far_flux_of_site_on_affine_face_oriented
+    {D : Set (Ambient 3)} (hD : IsOpen D)
+    {p c : Ambient 3} (L : Ambient 3 ≃ₗᵢ[ℝ] Ambient 3)
+    {r R : ℝ} (hr : 0 < r) (hrR : r < R)
+    (hpD : p ∈ D) (hpFar : p ∉ ball c R)
+    (hFin : ∀ᵐ w ∂euclideanWiener 3 p, exitTime D w ≠ ⊤)
+    (hFlat : ∀ y ∈ ball c R, y ∈ D ↔ 0 < ⟪y-c,affineFaceNormal L⟫_ℝ)
+    {U V O N : Ambient 3 → ℝ} {M : ℝ} (hM : M ≤ 2^13*(Certificate.eps:ℝ))
+    (hO : ContDiff ℝ 2 O) (hN : ContDiff ℝ 2 N)
+    (hO0 : ∀ x ∈ ball c (r/2), ⟪x-c,affineFaceNormal L⟫_ℝ = 0 → O x = 0)
+    (hN0 : ∀ x ∈ ball c (r/2), ⟪x-c,affineFaceNormal L⟫_ℝ = 0 → N x = 0)
+    (hOEq : EqOn O U (ball c (r/2) ∩ {x | 0 < ⟪x-c,affineFaceNormal L⟫_ℝ}))
+    (hNEq : EqOn N V (ball c (r/2) ∩ {x | 0 < ⟪x-c,affineFaceNormal L⟫_ℝ}))
+    (hU0 : ∀ x ∈ D, 0 ≤ U x)
+    (hBulk : ∀ x ∈ D, (42/100:ℝ) < ‖x‖ → U x ≤ V x ∧
+      V x-U x ≤ 2^16*M*brownianGreen3 D p x ∧
+      brownianGreen3 D p x ≤ 2^16*U x) :
+    ∃ B : Ambient 3 → ℝ, ContDiff ℝ 2 B ∧
+      (harmonicMeasure D p).restrict (ball c (r/2)) =
+        (affineFaceDerivativeMeasure c L B).restrict (ball c (r/2)) ∧
+      ∀ x ∈ ball c (r/2), (42/100:ℝ) < ‖x‖ → ⟪x-c,affineFaceNormal L⟫_ℝ = 0 →
+        let qO := fderiv ℝ O x (affineFaceNormal L)
+        let qN := fderiv ℝ N x (affineFaceNormal L)
+        let b := fderiv ℝ B x (affineFaceNormal L)
+        0 ≤ qO ∧ qO ≤ qN ∧ 0 ≤ b ∧ qN-qO ≤ 2^16*M*b ∧ b ≤ 2^16*qO ∧
+          qN ≤ 2*qO ∧ qN-qO ≤ PhysicalEntropyFar.farIncrementCap*b := by
+  obtain ⟨B, hB, hB0, hBEq, hDensity⟩ :=
+    brownianGreen3_affineFace_flux c L hD hpD hFin hr hrR hpFar hFlat
+  refine ⟨B, hB, hDensity, fun x hx hxFar hxPlate => ?_⟩
+  let A := ball c (r/2) ∩ {y | (42/100:ℝ) < ‖y‖}
+  have hA : IsOpen A := isOpen_ball.inter (isOpen_lt continuous_const continuous_norm)
+  apply far_flux_inequalities_of_bulk (norm_affineFaceNormal L) hA
+    (show x ∈ A from ⟨hx, hxFar⟩) hxPlate
+    (hO.differentiable (by norm_num) x) (hN.differentiable (by norm_num) x)
+    (hB.differentiable (by norm_num) x) (hO0 x hx hxPlate) (hN0 x hx hxPlate)
+    (hB0 x hx hxPlate) hM
+  intro y hy hz
+  have hyD := (hFlat y ((ball_subset_ball (by linarith)) hy.1)).mpr hz
+  have h0 := hU0 y hyD
+  obtain ⟨hV, hW, hG⟩ := hBulk y hyD hy.2
+  have hG0 : 0 ≤ brownianGreen3 D p y := by
+    have hAvoid : D \ {p} ⊆ {p}ᶜ := sdiff_subset_compl _ _
+    have hAway : D \ {p} ⊆ (frontier D)ᶜ := fun z hz' hzF =>
+      hzF.2 (hD.interior_eq.symm ▸ hz'.1)
+    have hCont : ContinuousOn (brownianGreen3 D p) (D \ {p}) :=
+      ((continuousOn_newtonKernel3 _).mono hAvoid).sub
+        ((continuousOn_exitNewtonKernel3_toReal hD hpD hFin).mono hAway)
+    have hOpen : IsOpen (D \ {p}) :=
+      hD.sdiff isClosed_singleton
+    have hyP : y ≠ p := fun he => hpFar (he ▸ (ball_subset_ball (by linarith)) hy.1)
+    have hLoc : ∀ᵐ z ∂((volume : Measure (Ambient 3)).restrict (D \ {p})),
+        max (brownianGreen3 D p z) 0 =
+          brownianGreen3 D p z :=
+      (ae_restrict_of_ae (ae_brownianGreen3_nonneg hD _ hFin)).mono fun _ hz => max_eq_left hz
+    exact (le_max_right _ _).trans_eq
+      (Measure.eqOn_open_of_ae_eq hLoc hOpen (hCont.sup continuousOn_const) hCont
+        (show y ∈ D \ {p} from ⟨hyD, hyP⟩))
+  rw [hOEq ⟨hy.1, hz⟩, hNEq ⟨hy.1, hz⟩, hBEq y hy.1 hz]
+  exact ⟨h0, hV, hG0, hW, hG⟩
+
+/-- The fixed axial-pole specialization of the affine-face flux comparison. -/
 theorem far_flux_of_site_on_affine_face
     {D : Set (Ambient 3)} (hD : IsOpen D)
     {c : Ambient 3} (L : Ambient 3 ≃ₗᵢ[ℝ] Ambient 3)
@@ -1309,39 +1370,10 @@ theorem far_flux_of_site_on_affine_face
         let b := fderiv ℝ B x (affineFaceNormal L)
         0 ≤ qO ∧ qO ≤ qN ∧ 0 ≤ b ∧ qN-qO ≤ 2^16*M*b ∧ b ≤ 2^16*qO ∧
           qN ≤ 2*qO ∧ qN-qO ≤ PhysicalEntropyFar.farIncrementCap*b := by
-  obtain ⟨B, hB, hB0, hBEq, hDensity⟩ :=
-    brownianGreen3_affineFace_flux c L hD hpD hFin hr hrR hpFar hFlat
-  refine ⟨B, hB, hDensity, fun x hx hxFar hxPlate => ?_⟩
-  let A := ball c (r/2) ∩ {y | (42/100:ℝ) < ‖y‖}
-  have hA : IsOpen A := isOpen_ball.inter (isOpen_lt continuous_const continuous_norm)
-  apply far_flux_inequalities_of_bulk (norm_affineFaceNormal L) hA
-    (show x ∈ A from ⟨hx, hxFar⟩) hxPlate
-    (hO.differentiable (by norm_num) x) (hN.differentiable (by norm_num) x)
-    (hB.differentiable (by norm_num) x) (hO0 x hx hxPlate) (hN0 x hx hxPlate)
-    (hB0 x hx hxPlate) hM
-  intro y hy hz
-  have hyD := (hFlat y ((ball_subset_ball (by linarith)) hy.1)).mpr hz
-  have h0 := hU0 y hyD
-  obtain ⟨hV, hW, hG⟩ := hBulk y hyD hy.2
-  have hG0 : 0 ≤ brownianGreen3 D (pole (1/8)) y := by
-    have hAvoid : D \ {pole (1/8)} ⊆ {pole (1/8)}ᶜ := sdiff_subset_compl _ _
-    have hAway : D \ {pole (1/8)} ⊆ (frontier D)ᶜ := fun z hz' hzF =>
-      hzF.2 (hD.interior_eq.symm ▸ hz'.1)
-    have hCont : ContinuousOn (brownianGreen3 D (pole (1/8))) (D \ {pole (1/8)}) :=
-      ((continuousOn_newtonKernel3 _).mono hAvoid).sub
-        ((continuousOn_exitNewtonKernel3_toReal hD hpD hFin).mono hAway)
-    have hOpen : IsOpen (D \ {pole (1/8)}) :=
-      hD.sdiff isClosed_singleton
-    have hyP : y ≠ pole (1/8) := fun he => hpFar (he ▸ (ball_subset_ball (by linarith)) hy.1)
-    have hLoc : ∀ᵐ z ∂((volume : Measure (Ambient 3)).restrict (D \ {pole (1/8)})),
-        max (brownianGreen3 D (pole (1/8)) z) 0 =
-          brownianGreen3 D (pole (1/8)) z :=
-      (ae_restrict_of_ae (ae_brownianGreen3_nonneg hD _ hFin)).mono fun _ hz => max_eq_left hz
-    exact (le_max_right _ _).trans_eq
-      (Measure.eqOn_open_of_ae_eq hLoc hOpen (hCont.sup continuousOn_const) hCont
-        (show y ∈ D \ {pole (1/8)} from ⟨hyD, hyP⟩))
-  rw [hOEq ⟨hy.1, hz⟩, hNEq ⟨hy.1, hz⟩, hBEq y hy.1 hz]
-  exact ⟨h0, hV, hG0, hW, hG⟩
+  exact far_flux_of_site_on_affine_face_oriented hD L hr hrR hpD hpFar hFin hFlat
+    hM hO hN hO0 hN0 hOEq hNEq hU0 hBulk
+
+#print axioms far_flux_of_site_on_affine_face
 
 /-- An actual finite-pole exit-law bound and the R42 comparisons give
 the signed far-entropy bound once the shell caps and flux floor are supplied. -/

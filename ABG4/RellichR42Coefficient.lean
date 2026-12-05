@@ -74,24 +74,30 @@ private theorem r42Alpha_lift_contDiffAt {U : Space → ℝ} {y : Space}
 
 /-- The actual bulk-gradient forcing has ordinary local continuity on the
 comparison window, including points on the bottom of the rounded cap. -/
-theorem r42BulkGradientForcing_continuousAt
-    {D : Set Space} {o y : Space} {t lam : ℝ}
-    (hU : ContDiffAt ℝ 3 (r42OddOld D o t lam) (r42Plate (r42Horizontal y))) :
-    ContinuousAt (r42BulkGradientForcing D o t lam) y := by
-  let A := r42Alpha (r42OddOld D o t lam) ∘ r42Horizontal
+theorem r42BulkGradientForcingOf_continuousAt
+    {U : Space → ℝ} {y : Space}
+    (hU : ContDiffAt ℝ 3 U (r42Plate (r42Horizontal y))) :
+    ContinuousAt (r42BulkGradientForcingOf U) y := by
+  let A := r42Alpha U ∘ r42Horizontal
   have hA : ContinuousAt (fderiv ℝ A) y :=
     (r42Alpha_lift_contDiffAt hU).continuousAt_fderiv (by norm_num)
   have hB : ContinuousAt (fderiv ℝ r42B) y :=
     r42B_contDiff.contDiffAt.continuousAt_fderiv (by norm_num)
   have hχ : ContinuousAt (TaperedGenerator.cutoff ∘ r42Horizontal) y :=
     (TaperedGenerator.cutoff_continuous.comp r42Horizontal.continuous).continuousAt
-  unfold r42BulkGradientForcing
+  unfold r42BulkGradientForcingOf
   have h (i : Fin 2) :
       ContinuousAt (fun z ↦ fderiv ℝ A z (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc) *
         fderiv ℝ r42B z (EuclideanSpace.basisFun (Fin 3) ℝ i.castSucc)) y :=
     (hA.clm_apply continuousAt_const).mul (hB.clm_apply continuousAt_const)
   simp only [Fin.sum_univ_two]
   exact (continuousAt_const.mul hχ).mul ((h 0).add (h 1))
+
+theorem r42BulkGradientForcing_continuousAt
+    {D : Set Space} {o y : Space} {t lam : ℝ}
+    (hU : ContDiffAt ℝ 3 (r42OddOld D o t lam) (r42Plate (r42Horizontal y))) :
+    ContinuousAt (r42BulkGradientForcing D o t lam) y :=
+  r42BulkGradientForcingOf_continuousAt hU
 
 /-- The actual fourth forcing term is square-integrable on the portion of
 the rounded cap in the old plate comparison window. -/

@@ -17,13 +17,14 @@ private theorem r42Value_normal_norm : ‖r42Normal‖ = 1 :=
 
 /-- The center-scale comparison uses the actual normalized old
 profile and its right derivative in the pre-site domain. -/
-theorem r42_normalized_old_small_value
+theorem r42_normalized_old_small_value_oriented
     {D : Set Space} (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D) {H : ℝ}
     (hLower : ∀ x ∈ D, -H ≤ planarHeight x) (hCont : Continuous (planarFluxPotential D))
     (o : Space) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
+    {ν : Space} (hν : ‖ν‖ = 1)
     (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
-      (x ∈ D ↔ 0 < plateHeight r42Normal (x - o)))
-    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
+      (x ∈ D ↔ 0 < plateHeight ν (x - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • ν))
       lam (Ici 0) 0)
     {y : Space} (hy : ‖y - o‖ ≤ t/8) :
     normalizedPotential D (t*lam) y ≤ 2 := by
@@ -41,7 +42,7 @@ theorem r42_normalized_old_small_value
     dsimp [u]
     rw [oldSiteProfile_eq_of_norm_le (hNorm.trans (by norm_num)), hz]
   by_cases hyD : y ∈ D
-  · have hzPos : 0 < plateHeight r42Normal z := by
+  · have hzPos : 0 < plateHeight ν z := by
       have h': ‖y - o‖ ≤ (74/100:ℝ)*t := hy.trans (by linarith)
       have h := (hOldGeometry y h').1 hyD
       dsimp [z]
@@ -49,16 +50,16 @@ theorem r42_normalized_old_small_value
       exact mul_pos (inv_pos.mpr ht) h
     obtain ⟨hu, hu₀, hZero, hC, hLap⟩ :=
       oldSiteProfile_flat_data hD hUpper hLower hCont ht (mul_pos ht hlam) hOldGeometry
-    have hDerivative := oldSiteProfile_normalizes_of_rightDerivative r42Value_normal_norm
+    have hDerivative := oldSiteProfile_normalizes_of_rightDerivative hν
       ht hlam hRight hu hu₀ hZero hC hLap
     have hRatio : ‖z‖/(74/100:ℝ) ≤ 1/4 := by
       apply (div_le_iff₀ (by norm_num)).2
       linarith only [hNorm]
-    have hVal := (halfBallProfile_div_height_bounds (by norm_num) r42Value_normal_norm
+    have hVal := (halfBallProfile_div_height_bounds (by norm_num) hν
       hu hu₀ hZero hC hLap hDerivative hRatio (by norm_num) hzPos).2
-    have hHeight : plateHeight r42Normal z ≤ 1/8 := by
+    have hHeight : plateHeight ν z ≤ 1/8 := by
       rw [plateHeight_apply]
-      exact (real_inner_le_norm _ _).trans (by rw [r42Value_normal_norm, mul_one]; exact hNorm)
+      exact (real_inner_le_norm _ _).trans (by rw [hν, mul_one]; exact hNorm)
     rw [hU]
     exact ((div_le_iff₀ hzPos).1 hVal).trans
       ((mul_le_mul_of_nonneg_left hHeight (by norm_num)).trans (by norm_num))
@@ -91,16 +92,17 @@ private theorem r42_far_pow_down (t : ℝ) (j : ℕ) :
 /-- The actual normalized old potential is bounded on the enlarged
 far-shell cap. Two dyadic corkscrew chains use (8j+29) comparisons
 in total, with the remaining constants absorbed by the published cap. -/
-theorem r42_oldSitePotential_far_cap_bound_sharp
+theorem r42_oldSitePotential_far_cap_bound_sharp_oriented
     {D : Set Space} (hD : IsOpen D) (hConn : IsConnected D) (hUpper : upperHalfSpace 2 ⊆ D)
     {H : ℝ} (hLower : ∀ x ∈ D, -H ≤ planarHeight x) (hCont : Continuous (planarFluxPotential D))
     (hCone : ∀ x ∈ frontier D, ∀ r : ℝ, 0 < r → ShellCone D x r)
     (hScale : ComparableScaleBound D) (choose : Space → ℝ → Space)
     (hChoose : ∀ z ∈ frontier D, ∀ s : ℝ, 0 < s → InteriorPointAtScale D z s (choose z s))
     (o : Space) (ho : o ∈ frontier D) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
+    {ν : Space} (hν : ‖ν‖ = 1)
     (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
-      (x ∈ D ↔ 0 < plateHeight r42Normal (x - o)))
-    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
+      (x ∈ D ↔ 0 < plateHeight ν (x - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • ν))
       lam (Ici 0) 0)
     (j : ℕ) {z y : Space} (hz : z ∈ frontier (r42PostSiteDomain D o t))
     (hShell : z ∈ radialShell 0 j) (hy : y ∈ closedBall z (1/512)) :
@@ -143,7 +145,7 @@ theorem r42_oldSitePotential_far_cap_bound_sharp
       (hChoose Z hZ R hR).2.2 (hChoose o ho R hR).2.2
   have hAnchor : u (choose o b) ≤ 2*(t*lam) := by
     apply (div_le_iff₀ (mul_pos ht hlam)).1
-    exact r42_normalized_old_small_value hD hUpper hLower hCont o ht hlam hOldGeometry hRight
+    exact r42_normalized_old_small_value_oriented hD hUpper hLower hCont o ht hlam hν hOldGeometry hRight
       (by rw [← dist_eq_norm]; exact (hChoose o ho b hb).2.1.trans (by dsimp [b]; linarith))
   have hCombined : u (o+t • y) ≤ (2:ℝ)^3840*K^(8*j+29)*(2*(t*lam)) := calc
     _ ≤ (2:ℝ)^3840*u (choose Z s) := hCarleson
@@ -169,6 +171,58 @@ theorem r42_oldSitePotential_far_cap_bound_sharp
   rw [← hPow]
   exact le_of_eq (by ring)
 
+theorem r42_oldSitePotential_far_cap_bound_oriented
+    {D : Set Space} (hD : IsOpen D) (hConn : IsConnected D) (hUpper : upperHalfSpace 2 ⊆ D)
+    {H : ℝ} (hLower : ∀ x ∈ D, -H ≤ planarHeight x) (hCont : Continuous (planarFluxPotential D))
+    (hCone : ∀ x ∈ frontier D, ∀ r : ℝ, 0 < r → ShellCone D x r)
+    (hScale : ComparableScaleBound D) (choose : Space → ℝ → Space)
+    (hChoose : ∀ z ∈ frontier D, ∀ s : ℝ, 0 < s → InteriorPointAtScale D z s (choose z s))
+    (o : Space) (ho : o ∈ frontier D) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
+    {ν : Space} (hν : ‖ν‖ = 1)
+    (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
+      (x ∈ D ↔ 0 < plateHeight ν (x - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • ν))
+      lam (Ici 0) 0)
+    (j : ℕ) {z y : Space} (hz : z ∈ frontier (r42PostSiteDomain D o t))
+    (hShell : z ∈ radialShell 0 j) (hy : y ∈ closedBall z (1/512)) :
+    r42PostSitePotential D o t lam y ≤ oldValueCap j := by
+  apply (r42_oldSitePotential_far_cap_bound_sharp_oriented hD hConn hUpper hLower hCont hCone
+    hScale choose hChoose o ho ht hlam hν hOldGeometry hRight j hz hShell hy).trans
+  exact pow_le_pow_right₀ (by norm_num) (by omega)
+
+/-- The axial specialization of the oriented estimate. -/
+theorem r42_normalized_old_small_value
+    {D : Set Space} (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D) {H : ℝ}
+    (hLower : ∀ x ∈ D, -H ≤ planarHeight x) (hCont : Continuous (planarFluxPotential D))
+    (o : Space) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
+    (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
+      (x ∈ D ↔ 0 < plateHeight r42Normal (x - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
+      lam (Ici 0) 0)
+    {y : Space} (hy : ‖y - o‖ ≤ t/8) :
+    normalizedPotential D (t*lam) y ≤ 2 := by
+  exact r42_normalized_old_small_value_oriented hD hUpper hLower hCont o ht hlam
+    r42Value_normal_norm hOldGeometry hRight hy
+
+/-- The axial specialization of the oriented estimate. -/
+theorem r42_oldSitePotential_far_cap_bound_sharp
+    {D : Set Space} (hD : IsOpen D) (hConn : IsConnected D) (hUpper : upperHalfSpace 2 ⊆ D)
+    {H : ℝ} (hLower : ∀ x ∈ D, -H ≤ planarHeight x) (hCont : Continuous (planarFluxPotential D))
+    (hCone : ∀ x ∈ frontier D, ∀ r : ℝ, 0 < r → ShellCone D x r)
+    (hScale : ComparableScaleBound D) (choose : Space → ℝ → Space)
+    (hChoose : ∀ z ∈ frontier D, ∀ s : ℝ, 0 < s → InteriorPointAtScale D z s (choose z s))
+    (o : Space) (ho : o ∈ frontier D) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
+    (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
+      (x ∈ D ↔ 0 < plateHeight r42Normal (x - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
+      lam (Ici 0) 0)
+    (j : ℕ) {z y : Space} (hz : z ∈ frontier (r42PostSiteDomain D o t))
+    (hShell : z ∈ radialShell 0 j) (hy : y ∈ closedBall z (1/512)) :
+    r42PostSitePotential D o t lam y ≤ (2:ℝ)^(7553+1024*j) := by
+  exact r42_oldSitePotential_far_cap_bound_sharp_oriented hD hConn hUpper hLower hCont
+    hCone hScale choose hChoose o ho ht hlam r42Value_normal_norm hOldGeometry hRight j hz hShell hy
+
+/-- The axial specialization of the oriented estimate. -/
 theorem r42_oldSitePotential_far_cap_bound
     {D : Set Space} (hD : IsOpen D) (hConn : IsConnected D) (hUpper : upperHalfSpace 2 ⊆ D)
     {H : ℝ} (hLower : ∀ x ∈ D, -H ≤ planarHeight x) (hCont : Continuous (planarFluxPotential D))
@@ -183,13 +237,16 @@ theorem r42_oldSitePotential_far_cap_bound
     (j : ℕ) {z y : Space} (hz : z ∈ frontier (r42PostSiteDomain D o t))
     (hShell : z ∈ radialShell 0 j) (hy : y ∈ closedBall z (1/512)) :
     r42PostSitePotential D o t lam y ≤ oldValueCap j := by
-  apply (r42_oldSitePotential_far_cap_bound_sharp hD hConn hUpper hLower hCont hCone
-    hScale choose hChoose o ho ht hlam hOldGeometry hRight j hz hShell hy).trans
-  exact pow_le_pow_right₀ (by norm_num) (by omega)
+  exact r42_oldSitePotential_far_cap_bound_oriented hD hConn hUpper hLower hCont
+    hCone hScale choose hChoose o ho ht hlam r42Value_normal_norm hOldGeometry hRight j hz hShell hy
 
 #print axioms r42_normalized_old_small_value
 #print axioms r42_oldSitePotential_far_cap_bound_sharp
 #print axioms r42_oldSitePotential_far_cap_bound
+
+#print axioms r42_normalized_old_small_value_oriented
+#print axioms r42_oldSitePotential_far_cap_bound_sharp_oriented
+#print axioms r42_oldSitePotential_far_cap_bound_oriented
 
 end
 

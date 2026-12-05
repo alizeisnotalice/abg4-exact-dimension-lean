@@ -91,16 +91,17 @@ theorem r42_finite_stage_far_cap_geometry {v : Ambient 2 → ℝ} (B : Generator
 
 /-- Site normalization of actual exterior corkscrews yields the Newton
 approach needed by the old Green stopped representation. -/
-theorem r42_finite_stage_oldSite_approach {v : Ambient 2 → ℝ} (B : GeneratorBounds v)
-    (p : ℝ) (m : ℕ) (o : Space) {t : ℝ} (ht : 0 < t) :
-    ∀ y ∈ frontier (r42PostSiteDomain (stage B p m) o t),
-      HasExteriorNewtonApproach (r42PostSiteDomain (stage B p m) o t) y := by
+theorem r42_finite_stage_oldSite_approach_oriented {v : Ambient 2 → ℝ} (B : GeneratorBounds v)
+    (p : ℝ) (m : ℕ) (o : Space) {t : ℝ} (ht : 0 < t) (L : Space ≃ₗᵢ[ℝ] Space) :
+    ∀ y ∈ frontier (L ⁻¹' r42PostSiteDomain (stage B p m) o t),
+      HasExteriorNewtonApproach (L ⁻¹' r42PostSiteDomain (stage B p m) o t) y := by
   let D := stage B p m
-  let A := r42PostSiteDomain D o t
-  let F := exitSimilarity o ht (LinearIsometryEquiv.refl ℝ Space)
+  let F := exitSimilarity o ht L
+  let A := F ⁻¹' D
   have hDist (x y : Space) : dist (F x) (F y) = t*dist x y := by
-    change dist (o+t • x) (o+t • y) = _
-    rw [dist_eq_norm, add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg ht.le, ← dist_eq_norm]
+    change dist (o+t • L x) (o+t • L y) = _
+    rw [dist_eq_norm, add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg ht.le,
+      ← dist_eq_norm, L.isometry.dist_eq]
   obtain ⟨_,_,_,_,_,hCork⟩ := r42_finite_stage_geometry B p m
   intro y hy
   have hFy : F y ∈ frontier D := by
@@ -120,6 +121,12 @@ theorem r42_finite_stage_oldSite_approach {v : Ambient 2 → ℝ} (B : Generator
       have h := mul_lt_mul_of_pos_left (mem_ball.mp hx) ht
       exact h.trans_eq (by ring)
     exact (hBall hB).1 (subset_closure hxD)
+
+theorem r42_finite_stage_oldSite_approach {v : Ambient 2 → ℝ} (B : GeneratorBounds v)
+    (p : ℝ) (m : ℕ) (o : Space) {t : ℝ} (ht : 0 < t) :
+    ∀ y ∈ frontier (r42PostSiteDomain (stage B p m) o t),
+      HasExteriorNewtonApproach (r42PostSiteDomain (stage B p m) o t) y := by
+  exact r42_finite_stage_oldSite_approach_oriented B p m o ht (LinearIsometryEquiv.refl ℝ Space)
 
 #print axioms r42_finite_stage_geometry
 #print axioms r42_finite_stage_far_cap_geometry

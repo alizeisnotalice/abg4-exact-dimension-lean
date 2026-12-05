@@ -515,3 +515,78 @@
 'ABG4.UnitSiteEntropyCuts.unitSiteEntropyIncrement_le_of_component_estimates' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'ABG4.PhysicalPreGroupReflectedFlux.actual_preGroup_reflected_oldPlaneLaw' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalActualFiniteAge.actual_mixed_finite_age_sum_of_deep_analytic_charge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalSerialCoreFlux.actual_serial_oldPlaneLaw_core_normalized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalSerialCoreFloor.r42_oriented_old_core_mass_strict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.Periodic.r42_actual_oriented_serial_marked_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_oriented_serial_plateau_trace_budget' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialSiteGraphTrace.ae_actual_serial_marked_graph_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.Periodic.r42_actual_oriented_marked_core_after_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_serial_marked_alpha_eq_normalized_oldPlaneLaw' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialSiteRimNear.actual_serial_true_rim_bounds_with_integrability' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialSiteRimNear.actual_serial_true_shared_near_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialSiteFarAtlas.actualSerial_far_signed_entropy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialSiteRemovedCore.actual_serial_old_plane_core_subset_removed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialSiteCoreArea.actual_serial_unit_core_old_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialSiteCoreArea.actual_serial_true_core_budget' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialSiteLedger.actual_serial_unit_decrease' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ActualSerialSiteLedger.exists_actualUnitSiteEstimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ActualSerialFineTileLaw.actual_serial_fineTile_eligible_post_law' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalFineModelVariation.actualFineTiles_model_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ActualSerialDeepAge.actual_serial_deep_age_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42PhysicalEndpoint.exists_r42_actual_high_site_estimates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.R42PhysicalEndpoint.exact_dimension_from_r42_guards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42CataloguePhysical.parentGuards_of_full_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42CataloguePhysical.phaseGuards_of_indexed_catalogue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42CataloguePhysical.exact_dimension_of_indexed_catalogue' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+Command: lake env lean checks/AuditR42MixedQuadrature.lean
+'ABG4.R42MixedQuadrature.entropy_of_parent_fourth_boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42Parent.parentModes_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42Parent.parentSlab' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42Parent.actual_parent_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42MixedBudget.point_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42MixedBudget.entropy_of_parent_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42ParentGraph.periodic_parent_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42ParentGraph.periodic_entropy_of_mixed_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42ParentPilot.parent_data' depends on axioms: [propext]
+'ABG4.FixedR42ParentPilot.parent_raw' depends on axioms: [propext, Quot.sound]
+'ABG4.FixedR42ParentPilot.parent_fourth' depends on axioms: [propext, Quot.sound]
+'ABG4.FixedR42ParentPilot.actual_first_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42ParentPilot.Fine.first_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42ParentPilot.Fine.second_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42ParentSlope.slope_on_selected_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.FixedR42ParentSlope.first_eight_actual_slopes' depends on axioms: [propext, Classical.choice, Quot.sound]

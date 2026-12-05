@@ -103,6 +103,25 @@ private theorem integral_density_eq (B : GeneratorBounds t) (Q : OctadicPlacemen
   rw [integral_const_mul, integral_placement Q hA]
   ring
 
+/-- The actual entrance mass of a frontier patch is the integral of the
+unit-chart density with the physical area and amplitude factor. -/
+theorem serialFlux_real_eq_unitSiteDensity_integral (B : GeneratorBounds t)
+    (Q : OctadicPlacement) (j : ℕ) {lam : ℝ} (hlam : 0 < lam)
+    {A : Set (Ambient 3)} (hA : MeasurableSet A) (hFront : A ⊆ frontier (stage B 1 j)) :
+    (siteFlux B j).real A =
+      octadicScale Q.exponent ^ 2 * lam * ∫ y in Q.chart ⁻¹' A, unitSiteDensity B Q lam j y ∂(area) := by
+  have hRestrict : (siteArea B j).restrict A = (area).restrict A := by
+    rw [siteArea, Measure.restrict_restrict hA, inter_eq_left.mpr hFront]
+  have hIntegral : (siteFlux B j).real A = ∫ z in A, serialStageDensity B j z ∂(area) := by
+    rw [measureReal_def, siteFlux_eq_withDensity_serialStageDensity, withDensity_apply _ hA]
+    change (∫⁻ z, ENNReal.ofReal (serialStageDensity B j z) ∂(siteArea B j).restrict A).toReal = _
+    rw [hRestrict]
+    have hNonneg : 0 ≤ᵐ[(area).restrict A] serialStageDensity B j :=
+      ae_of_all _ (fun _ => ENNReal.toReal_nonneg)
+    exact (integral_eq_lintegral_of_nonneg_ae hNonneg
+      (measurable_serialStageDensity B j).aestronglyMeasurable).symm
+  rw [hIntegral, integral_density_eq B Q hlam j hA]
+
 private theorem integral_signed_density_eq (B : GeneratorBounds t) (Q : OctadicPlacement)
     {lam : ℝ} (hlam : 0 < lam) (j : ℕ) {A : Set (Ambient 3)} (hA : MeasurableSet A) :
     (∫ z in A, serialStageDensity B (j+1) z - serialStageDensity B j z ∂(area)) =

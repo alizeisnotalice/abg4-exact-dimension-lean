@@ -1118,7 +1118,7 @@ private theorem r42_second_spectral_mass :
   rw [Finset.sum_congr rfl he]
   norm_num [Periodic.shells, Periodic.numerator, Finset.sum_insert]
 
-private theorem r42_oscillation_second_sharp (X W : Periodic.Space) (hX : 0 ≤ X 2) :
+theorem r42_oscillation_second_sharp (X W : Periodic.Space) (hX : 0 ≤ X 2) :
     |iteratedDeriv 2 (fun t : ℝ ↦ oscillation (X + t • W)) 0| ≤ 96 * ‖W‖^2 := by
   rw [oscillation_iteratedDeriv_eq X W 2 (by decide)]
   calc
