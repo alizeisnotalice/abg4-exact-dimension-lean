@@ -12,7 +12,7 @@ open scoped ContDiff
 
 noncomputable section
 
-private theorem r42_model_flux_norm_measurable (D : Set Space) (o : Space) (t lam : ℝ)
+theorem r42_model_flux_norm_measurable (D : Set Space) (o : Space) (t lam : ℝ)
     {T : Phase → ℝ} (d : PeriodicGraphData T)
     (hT : Continuous T) : Measurable (fun p ↦ ‖r42ModelFluxVector D o t lam d p‖) := by
   let F := fun w : Phase × ℝ ↦ field (rellichHorizontalPoint w.1) w.2

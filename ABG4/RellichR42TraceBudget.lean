@@ -139,6 +139,46 @@ private theorem r42_actual_comparison_trace_fderiv_budget
 
 /-- Exact squared tangential estimate of the actual R42 comparison field on
 the rounded cap in the projected variables used by the Brownian Rellich theorem. -/
+theorem r42_actual_comparison_trace_budget_on
+    {D : Set Space} {o : Space} {t lam H : ℝ}
+    (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
+    (hLower : ∀ y ∈ D, -H ≤ planarHeight y) (hCont : Continuous (planarFluxPotential D))
+    (ht : 0 < t) (hlam : 0 < lam)
+    (hOldGeometry : ∀ y, ‖y - o‖ ≤ (74/100 : ℝ) * t →
+      (y ∈ D ↔ 0 < plateHeight r42Normal (y - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
+      lam (Ici 0) 0)
+    {T : Phase → ℝ} (d : PeriodicGraphData T) (hT : Continuous T)
+    (hL : ∀ x, ‖fderiv ℝ (taperRoot d) x‖ ≤ (4/5 : ℝ))
+    (hV : ∀ x, (1/8 : ℝ) ≤ fieldVertical x (taperRoot d x))
+    (hRise : RoundedRiseBudget (roundedNodeHeight (taperRoot d)))
+    {S : Set Phase} (hS : MeasurableSet S)
+    (hRadius : ∀ p ∈ S,
+      ‖rellichCartesianPoint (p,(profile d).height (rellichHorizontalPoint p))‖ ≤ 47/100) :
+    ∀ᵐ p ∂volume.restrict S,
+      rellichTraceGradSq ((profile d).height ∘ rellichHorizontalPoint)
+        (r42ComparisonField D o t lam ∘ rellichCartesianPoint) p ≤ (Certificate.U₁ : ℝ)^2 := by
+  let P := (profile d).height
+  let g := fun x ↦ r42ComparisonField D o t lam (r42TracePoint x (P x))
+  have hTr : rellichGraphTrace (P ∘ rellichHorizontalPoint)
+      (r42ComparisonField D o t lam ∘ rellichCartesianPoint) = g ∘ rellichHorizontalPoint := by
+    funext p
+    exact congrArg (r42ComparisonField D o t lam) (r42TracePoint_cartesian p (P (rellichHorizontalPoint p))).symm
+  filter_upwards [ae_r42_taperedProfile_fderiv_error d hT hL hV S,
+    ae_restrict_mem (μ := volume) hS] with p hp hmem
+  let x := rellichHorizontalPoint p
+  have hSlope : ‖fderiv ℝ P x‖ ≤ 1 := by
+    simpa using norm_fderiv_le_of_lipschitz (x₀ := x) ℝ
+      (taperedProfile_lipschitz_one_of_rise_budget d hRise)
+  have hRad : ‖r42TracePoint x (P x)‖ ≤ 47/100 := by
+    simpa only [x, r42TracePoint_cartesian] using hRadius p hmem
+  obtain ⟨hg, hB⟩ := r42_actual_comparison_trace_fderiv_budget hD hUpper hLower hCont ht hlam
+    hOldGeometry hRight d hT hL hV hp.1 hSlope hp.2 hRad
+  change rellichSlopeSq (rellichGraphTrace (P ∘ rellichHorizontalPoint)
+    (r42ComparisonField D o t lam ∘ rellichCartesianPoint)) p ≤ _
+  rw [hTr, rellichSlopeSq_comp_horizontalPoint p hg]
+  exact pow_le_pow_left₀ (norm_nonneg _) hB 2
+
 theorem r42_actual_comparison_trace_budget
     {D : Set Space} {o : Space} {t lam H L : ℝ}
     (hD : IsOpen D) (hUpper : upperHalfSpace 2 ⊆ D)
@@ -156,30 +196,13 @@ theorem r42_actual_comparison_trace_budget
       ‖rellichCartesianPoint (p,(profile d).height (rellichHorizontalPoint p))‖ ≤ 47/100) :
     ∀ᵐ p ∂volume.restrict (rellichSquare L),
       rellichTraceGradSq ((profile d).height ∘ rellichHorizontalPoint)
-        (r42ComparisonField D o t lam ∘ rellichCartesianPoint) p ≤ (Certificate.U₁ : ℝ)^2 := by
-  let P := (profile d).height
-  let g := fun x ↦ r42ComparisonField D o t lam (r42TracePoint x (P x))
-  have hTr : rellichGraphTrace (P ∘ rellichHorizontalPoint)
-      (r42ComparisonField D o t lam ∘ rellichCartesianPoint) = g ∘ rellichHorizontalPoint := by
-    funext p
-    exact congrArg (r42ComparisonField D o t lam) (r42TracePoint_cartesian p (P (rellichHorizontalPoint p))).symm
-  filter_upwards [ae_r42_taperedProfile_fderiv_error d hT hL hV (rellichSquare L),
-    ae_restrict_mem (μ := volume) (measurableSet_Icc : MeasurableSet (rellichSquare L))] with p hp hmem
-  let x := rellichHorizontalPoint p
-  have hSlope : ‖fderiv ℝ P x‖ ≤ 1 := by
-    simpa using norm_fderiv_le_of_lipschitz (x₀ := x) ℝ
-      (taperedProfile_lipschitz_one_of_rise_budget d hRise)
-  have hRad : ‖r42TracePoint x (P x)‖ ≤ 47/100 := by
-    simpa only [x, r42TracePoint_cartesian] using hRadius p hmem
-  obtain ⟨hg, hB⟩ := r42_actual_comparison_trace_fderiv_budget hD hUpper hLower hCont ht hlam
-    hOldGeometry hRight d hT hL hV hp.1 hSlope hp.2 hRad
-  change rellichSlopeSq (rellichGraphTrace (P ∘ rellichHorizontalPoint)
-    (r42ComparisonField D o t lam ∘ rellichCartesianPoint)) p ≤ _
-  rw [hTr, rellichSlopeSq_comp_horizontalPoint p hg]
-  exact pow_le_pow_left₀ (norm_nonneg _) hB 2
+        (r42ComparisonField D o t lam ∘ rellichCartesianPoint) p ≤ (Certificate.U₁ : ℝ)^2 :=
+  r42_actual_comparison_trace_budget_on hD hUpper hLower hCont ht hlam hOldGeometry hRight
+    d hT hL hV hRise measurableSet_Icc hRadius
 
 #print axioms r42_actual_comparison_value_trace_budget
 #print axioms r42_actual_comparison_trace_budget
+#print axioms r42_actual_comparison_trace_budget_on
 
 end
 end ABG4.Periodic

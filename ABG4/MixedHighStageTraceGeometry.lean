@@ -46,11 +46,12 @@ private theorem affine_difference (f : Ambient 2 →ᵃ[ℝ] ℝ) (x y : Ambient
   rw [aff x,aff y]
   ring
 
-private theorem affineHalf_of_local_graph {D : Set (Ambient 3)} {z : Ambient 3} {r : ℝ}
+private theorem affineHalf_on_radius_of_local_graph {D : Set (Ambient 3)} {z : Ambient 3} {r : ℝ}
     (G : LocalGraphChart D z r) (hr : 0 < r) (hD : IsOpen D) (hz : z ∈ frontier D)
     {a : Ambient 2 →ᵃ[ℝ] ℝ} {s : ℝ} (hs : 0 < s)
     (hA : EqOn G.height a (ball (dropLast (G.chart.chart.symm z)) s)) :
-    AffineFaceAt D z := by
+    ∃ L : Ambient 3 ≃ₗᵢ[ℝ] Ambient 3, ∀ x ∈ ball z (min r (octadicScale G.chart.exponent*s)),
+      x ∈ D ↔ 0 < ⟪x-z,affineFaceNormal L⟫_ℝ := by
   let v := G.chart.chart.symm z
   let w := octadicScale G.chart.exponent
   have hw : 0 < w := octadicScale_pos _
@@ -75,7 +76,7 @@ private theorem affineHalf_of_local_graph {D : Set (Ambient 3)} {z : Ambient 3} 
     rw [← real_inner_self_eq_norm_sq, show ⟪n,n⟫_ℝ = 1 from OrientedFacetWindows.normal_inner_self a]
     norm_num
   obtain ⟨L,hL⟩ := exists_affineFaceNormal_eq hn
-  refine ⟨min r (w*s), L, lt_min hr (mul_pos hw hs),?_⟩
+  refine ⟨L,?_⟩
   intro x hx
   let u := G.chart.chart.symm x
   have hU : G.chart.place u = x := G.chart.chart.apply_symm_apply x
@@ -109,6 +110,14 @@ private theorem affineHalf_of_local_graph {D : Set (Ambient 3)} {z : Ambient 3} 
   change a (dropLast u) < u.ofLp 2 ↔
     0 < u.ofLp 2-a (dropLast v)-(a (dropLast u)-a (dropLast v))
   constructor <;> intro hh <;> linarith only [hh]
+
+private theorem affineHalf_of_local_graph {D : Set (Ambient 3)} {z : Ambient 3} {r : ℝ}
+    (G : LocalGraphChart D z r) (hr : 0 < r) (hD : IsOpen D) (hz : z ∈ frontier D)
+    {a : Ambient 2 →ᵃ[ℝ] ℝ} {s : ℝ} (hs : 0 < s)
+    (hA : EqOn G.height a (ball (dropLast (G.chart.chart.symm z)) s)) :
+    AffineFaceAt D z := by
+  obtain ⟨L,hL⟩ := affineHalf_on_radius_of_local_graph G hr hD hz hs hA
+  exact ⟨_,L,lt_min hr (mul_pos (octadicScale_pos _) hs),hL⟩
 
 def capProfileSeamSet (P : CapProfile) : Set (Ambient 3) :=
   ⋃ i : CapProfilePhysicalSeamIndex P, (capProfilePhysicalSeam P i).carrier
@@ -167,15 +176,14 @@ private theorem stageSeams_mono (B : GeneratorBounds t) (p : ℝ) (N : ℕ) :
   obtain ⟨j,hj⟩ := mem_iUnion.mp hx
   exact mem_iUnion.mpr ⟨j.castSucc,hj⟩
 
-private theorem siteChart_or_prior (B : GeneratorBounds t) (p : ℝ) (N : ℕ) (z : Ambient 3) :
+private theorem siteChart_or_prior_at_radius (B : GeneratorBounds t) (p : ℝ) (N : ℕ) (z : Ambient 3)
+    {r : ℝ} (hr : 0 < r) (hrW : 160*r ≤ octadicScale ((tree t p).site N).placement.exponent) :
     let a := (tree t p).site N
     let P := profileAt p (positiveProfile B) a.generation
-    (∃ r > 0, ∀ x ∈ ball z r, x ∈ stage B p (N+1) ↔ x ∈ stage B p N) ∨
-    (∃ r > 0, ∀ x ∈ ball z r, x ∈ stage B p (N+1) ↔
+    (∀ x ∈ ball z r, x ∈ stage B p (N+1) ↔ x ∈ stage B p N) ∨
+    (∀ x ∈ ball z r, x ∈ stage B p (N+1) ↔
       P.height (dropLast (a.placement.chart.symm x)) < (a.placement.chart.symm x).ofLp 2) := by
   intro a P
-  let r := octadicScale a.placement.exponent/160
-  have hr : 0 < r := div_pos (octadicScale_pos _) (by norm_num)
   by_cases hAlt : ∃ x ∈ stage B p (N+1) \ stage B p N, x ∈ ball z r
   · obtain ⟨y,hy,hyB⟩ := hAlt
     right
@@ -186,9 +194,8 @@ private theorem siteChart_or_prior (B : GeneratorBounds t) (p : ℝ) (N : ℕ) (
       have h1 := mem_ball.mp hyB
       have h2 := mem_ball.mp hx
       rw [dist_comm y z] at h1
-      dsimp [r] at h1 h2
-      linarith only [dist_triangle x z y,h1,h2,octadicScale_pos a.placement.exponent]
-    refine ⟨r,hr,fun x hx => ?_⟩
+      linarith only [dist_triangle x z y,h1,h2,hrW,hr]
+    intro x hx
     have hnew := fluidStage_succ_inter_window p (positiveProfile B) (tree t p).site N
       (actual_stage_flat B p N)
     have hxW := hIn hx
@@ -207,10 +214,22 @@ private theorem siteChart_or_prior (B : GeneratorBounds t) (p : ℝ) (N : ℕ) (
       have hu' : x ∈ siteCap p (positiveProfile B) a := ⟨u,⟨hu,hxD⟩,he⟩
       exact (show x ∈ stage B p (N+1) ∩ siteWindow a from hnew.symm ▸ hu').1
   · left
-    refine ⟨r,hr,fun x hx => ⟨fun h => ?_,fun h => ?_⟩⟩
+    refine fun x hx => ⟨fun h => ?_,fun h => ?_⟩
     · by_contra hn
       exact hAlt ⟨x,⟨h,hn⟩,hx⟩
     · exact fluidStage_monotone p (positiveProfile B) (tree t p).site (Nat.le_succ N) h
+
+private theorem siteChart_or_prior (B : GeneratorBounds t) (p : ℝ) (N : ℕ) (z : Ambient 3) :
+    let a := (tree t p).site N
+    let P := profileAt p (positiveProfile B) a.generation
+    (∃ r > 0, ∀ x ∈ ball z r, x ∈ stage B p (N+1) ↔ x ∈ stage B p N) ∨
+    (∃ r > 0, ∀ x ∈ ball z r, x ∈ stage B p (N+1) ↔
+      P.height (dropLast (a.placement.chart.symm x)) < (a.placement.chart.symm x).ofLp 2) := by
+  let r := octadicScale ((tree t p).site N).placement.exponent/160
+  have hr : 0 < r := div_pos (octadicScale_pos _) (by norm_num)
+  have hrW : 160*r ≤ octadicScale ((tree t p).site N).placement.exponent := by dsimp [r]; linarith
+  exact (siteChart_or_prior_at_radius B p N z hr hrW).imp
+    (fun h => ⟨r,hr,h⟩) (fun h => ⟨r,hr,h⟩)
 
 /-- Outside the finite union of actual seam lines, the physical stage is
 locally exactly one open halfspace. This includes portions of the original plane. -/
@@ -281,6 +300,162 @@ theorem affineFaceAt_stage_off_seams (B : GeneratorBounds t) (p : ℝ) (N : ℕ)
         exact mem_iUnion.mpr ⟨(Fin.last N),v,hv,a.placement.chart.apply_symm_apply z⟩
       obtain ⟨f,s,hs,hf⟩ := local_affine_of_offSeams P hg ho
       exact affineHalf_of_local_graph G hr hOpen hz hs hf
+
+private theorem chartGap_boundary {D : Set (Ambient 3)} (hD : IsOpen D) {z : Ambient 3}
+    {r : ℝ} (hr : 0 < r) (G : LocalGraphChart D z r) (hz : z ∈ frontier D) :
+    G.height (dropLast (G.chart.chart.symm z)) = (G.chart.chart.symm z).ofLp 2 := by
+  have hOut : z ∉ D := fun h => hz.2 (hD.interior_eq.symm ▸ h)
+  have hu : G.physicalGap z ≤ 0 := le_of_not_gt
+    (fun h => hOut ((G.physicalGap_test (mem_ball_self hr)).mpr h))
+  have hl : 0 ≤ G.physicalGap z := by
+    by_contra! h
+    let V := ball z r ∩ {y | G.physicalGap y < 0}
+    have hV : IsOpen V := isOpen_ball.inter (isOpen_lt G.continuous_physicalGap continuous_const)
+    obtain ⟨y,hy,hyV⟩ := (closure_inter_open_nonempty_iff hV).mp
+      ⟨z,frontier_subset_closure hz,mem_ball_self hr,h⟩
+    exact (not_lt_of_ge hyV.2.le) ((G.physicalGap_test hyV.1).mp hy)
+  have hzero := le_antisymm hu hl
+  change octadicScale G.chart.exponent *
+    ((G.chart.chart.symm z).ofLp 2-G.height (dropLast (G.chart.chart.symm z))) = 0 at hzero
+  exact (sub_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_left (octadicScale_pos _).ne')).symm
+
+private theorem layer_eq_of_height (v : Ambient 3) : horizontalLayer (v.ofLp 2) (dropLast v) = v := by
+  ext j
+  refine Fin.lastCases ?_ (fun l => ?_) j
+  · exact horizontalLayer_height _ _
+  · exact Fin.snoc_castSucc (α := fun _ : Fin 3 => ℝ) _ _ _
+
+private theorem lip_markGraph (P : CapProfile) :
+    ∃ K : NNReal, 1 ≤ K ∧ ∀ j, LipschitzWith K (capProfileMarkGraph (P.affineHeight j)) := by
+  classical
+  choose K hK using fun j => (capProfileMarkGraph (P.affineHeight j)).lipschitzWith_of_finiteDimensional
+  refine ⟨1+∑ j, K j,le_add_of_nonneg_right (by positivity),?_⟩
+  intro j
+  exact (hK j).weaken ((Finset.single_le_sum (fun i _ => show 0 ≤ K i from zero_le)
+    (Finset.mem_univ j)).trans (le_add_of_nonneg_left (by norm_num)))
+
+private theorem local_mark_on_ball_avoiding_seams (P : CapProfile) (a : OctadicPlacement)
+    {z : Ambient 3} {r : ℝ} (hr : 0 < r) {K : NNReal} (hK : 1 ≤ K)
+    (hLip : ∀ j, LipschitzWith K (capProfileMarkGraph (P.affineHeight j)))
+    (hGap : P.height (dropLast (a.chart.symm z)) = (a.chart.symm z).ofLp 2)
+    (hAvoid : ball z r ⊆ (a.chart '' capProfileSeamSet P)ᶜ) :
+    ∃ j, EqOn P.height (P.affineHeight j)
+      (ball (dropLast (a.chart.symm z)) (r/(octadicScale a.exponent * K))) := by
+  let v := a.chart.symm z
+  let x₀ := dropLast v
+  let w := octadicScale a.exponent
+  let s := r/(w*K)
+  have hw : 0 < w := octadicScale_pos _
+  have hpK : (0:ℝ) < K := by exact_mod_cast (zero_lt_one.trans_le hK)
+  have hs : 0 < s := div_pos hr (mul_pos hw hpK)
+  obtain ⟨k,hk⟩ := P.exists_cell x₀
+  let F := capProfileMarkGraph (P.affineHeight k)
+  have hFv : F x₀ = v := by
+    change horizontalLayer (P.affineHeight k (dropLast v)) (dropLast v) = v
+    rw [← P.height_eq hk,hGap]
+    exact layer_eq_of_height v
+  apply exists_eqOn_affine_of_preconnected P.affineHeight P.continuous_height
+    (convex_ball x₀ s).isPreconnected ⟨x₀,mem_ball_self hs⟩
+  · intro x _
+    obtain ⟨j,hj⟩ := P.exists_cell x
+    exact ⟨j,P.height_eq hj⟩
+  · intro x hx i j hEq
+    by_contra hij
+    have hCoin := (mem_capProfileCoincidence P i j x).mpr hEq
+    let c : CapProfilePhysicalSeamIndex P := (⟨(i,j),hij,x,hCoin⟩,k)
+    have hSeam : F x ∈ capProfileSeamSet P := by
+      apply mem_iUnion.mpr
+      refine ⟨c,?_⟩
+      rw [capProfilePhysicalSeam_carrier]
+      exact ⟨x,hCoin,rfl⟩
+    have hz' : a.place (F x₀) = z := by rw [hFv]; exact a.chart.apply_symm_apply z
+    have hNear : a.chart (F x) ∈ ball z r := by
+      apply mem_ball.mpr
+      change dist (a.place (F x)) z < r
+      rw [← hz',a.dist_place]
+      have h1 := (hLip k).dist_le_mul x x₀
+      have h2 := (lt_div_iff₀ (mul_pos hw hpK)).mp (mem_ball.mp hx)
+      refine (mul_le_mul_of_nonneg_left h1 hw.le).trans_lt ?_
+      nlinarith only [h2]
+    exact hAvoid hNear ⟨F x,hSeam,rfl⟩
+
+/-- Uniform finite-stage affine clearance. An unaltered ball avoiding the
+finite seam family contains an actual halfspace chart of comparable radius. -/
+theorem affine_chart_of_stage_seam_clearance (B : GeneratorBounds t) (p : ℝ) (N : ℕ) :
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ z ∈ frontier (stage B p N), ∀ r > 0,
+      (∀ j < N, 160*r ≤ octadicScale ((tree t p).site j).placement.exponent) →
+      ball z r ⊆ (finiteStageSeams B p N)ᶜ →
+      ∃ L : Ambient 3 ≃ₗᵢ[ℝ] Ambient 3, ∀ x ∈ ball z (r/K),
+        x ∈ stage B p N ↔ 0 < ⟪x-z,affineFaceNormal L⟫_ℝ := by
+  induction N with
+  | zero =>
+    refine ⟨1,le_rfl,?_⟩
+    intro z hz r hr _ _
+    let L : Ambient 3 ≃ₗᵢ[ℝ] Ambient 3 := LinearIsometryEquiv.refl ℝ _
+    have hp : z.ofLp 2 = 0 := by
+      have hNonpos : z.ofLp 2 ≤ 0 := by
+        by_contra! h
+        exact hz.2 ((fluidStage_open p (positiveProfile B) (tree t p).site 0).interior_eq.symm ▸ Or.inl h)
+      have hNonneg : 0 ≤ z.ofLp 2 := by
+        apply closure_minimal _ (isClosed_le continuous_const continuous_planarHeight)
+          (frontier_subset_closure hz)
+        change fluidStage p (positiveProfile B) (tree t p).site 0 ⊆ _
+        rw [fluidStage_zero]
+        exact fun x hx => hx.le
+      exact le_antisymm hNonpos hNonneg
+    refine ⟨L,fun x _ => ?_⟩
+    change x ∈ fluidStage p (positiveProfile B) (tree t p).site 0 ↔ _
+    rw [fluidStage_zero]
+    change 0 < x.ofLp 2 ↔ 0 < ⟪x-z,EuclideanSpace.basisFun (Fin 3) ℝ (Fin.last 2)⟫_ℝ
+    rw [real_inner_comm,EuclideanSpace.basisFun_inner]
+    change 0 < x.ofLp 2 ↔ 0 < x.ofLp 2-z.ofLp 2
+    rw [hp,sub_zero]
+  | succ N ih =>
+    obtain ⟨K₀,hK₀,hPrior⟩ := ih
+    let a := (tree t p).site N
+    let P := profileAt p (positiveProfile B) a.generation
+    obtain ⟨K₁,hK₁,hLip⟩ := lip_markGraph P
+    let K := max K₀ (K₁:ℝ)
+    have hK : 1 ≤ K := hK₀.trans (le_max_left _ _)
+    have hK₁' : (1:ℝ) ≤ K₁ := by exact_mod_cast hK₁
+    refine ⟨K,hK,?_⟩
+    intro z hz r hr hWidths hAvoid
+    have hrK : r/K ≤ r := div_le_self hr.le hK
+    rcases siteChart_or_prior_at_radius B p N z hr (hWidths N (Nat.lt_succ_self _)) with h | h
+    · have he : stage B p (N+1) ∩ ball z r = stage B p N ∩ ball z r := by
+        ext x
+        exact ⟨fun hx => ⟨(h x hx.2).mp hx.1,hx.2⟩,fun hx => ⟨(h x hx.2).mpr hx.1,hx.2⟩⟩
+      have hz' : z ∈ frontier (stage B p N) := by
+        have hz' : z ∈ frontier (stage B p (N+1) ∩ ball z r) ∩ ball z r := by
+          rw [frontier_inter_open_inter isOpen_ball]
+          exact ⟨hz,mem_ball_self hr⟩
+        rw [he,frontier_inter_open_inter isOpen_ball] at hz'
+        exact hz'.1
+      have hAvoid' : ball z r ⊆ (finiteStageSeams B p N)ᶜ :=
+        hAvoid.trans (compl_subset_compl.mpr (stageSeams_mono B p N))
+      obtain ⟨L,hL⟩ := hPrior z hz' r hr
+        (fun j hj => hWidths j (hj.trans (Nat.lt_succ_self _))) hAvoid'
+      exact ⟨L,fun x hx => (h x (ball_subset_ball hrK hx)).trans
+        (hL x (ball_subset_ball (div_le_div_of_nonneg_left hr.le (zero_lt_one.trans_le hK₀)
+          (le_max_left _ _)) hx))⟩
+    · have hOpen := fluidStage_open p (positiveProfile B) (tree t p).site (N+1)
+      let G : LocalGraphChart (stage B p (N+1)) z r :=
+        ⟨a.placement,P.height,profileSlope_of_generatorBounds B p a.generation,h⟩
+      have hAvoid' : ball z r ⊆ (a.placement.chart '' capProfileSeamSet P)ᶜ := by
+        intro x hx hx'
+        exact hAvoid hx (mem_iUnion.mpr ⟨Fin.last N,hx'⟩)
+      obtain ⟨j,hj⟩ := local_mark_on_ball_avoiding_seams P a.placement hr hK₁ hLip
+        (chartGap_boundary hOpen hr G hz) hAvoid'
+      let w := octadicScale a.placement.exponent
+      let s := r/(w*K₁)
+      have hw : 0 < w := octadicScale_pos _
+      have hs : 0 < s := div_pos hr (mul_pos hw (zero_lt_one.trans_le hK₁'))
+      obtain ⟨L,hL⟩ := affineHalf_on_radius_of_local_graph G hr hOpen hz hs hj
+      have hEq : w*s = r/(K₁:ℝ) := by dsimp [s]; field_simp
+      have hLe : r/K ≤ min r (w*s) := le_min hrK (by
+        rw [hEq]
+        exact div_le_div_of_nonneg_left hr.le (zero_lt_one.trans_le hK₁') (le_max_right _ _))
+      exact ⟨L,fun x hx => hL x (ball_subset_ball hLe hx)⟩
 
 end
 end ABG4.MixedHighStageTraceGeometry

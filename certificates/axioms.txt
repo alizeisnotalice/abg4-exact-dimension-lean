@@ -463,3 +463,55 @@
 'ABG4.Periodic.r42_projected_entrance_density_of_site_face' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ABG4.Periodic.r42_actual_projected_core_entropy_of_rellich' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ABG4.Periodic.r42_actual_far_signed_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedSignedEndpoint.HighSiteEstimates.of_serial_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ActualStageEntropyBalance.actual_stage_entropy_of_signed_sites' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualStageEntropyBalance.widthDecrease_of_site_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ActualSerialStageDensity.serialStageDensity_eq_inward_derivative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialStageDensity.serialStageEntropy_integrable_of_signed_changes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHighStageSeamTube.actual_stage_seam_tube_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedHighStageTraceTail.actual_preGridStage_entropy_trace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalRotatedFaceFlux.projected_entrance_density_placement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalGroupBallGeometry.marked_comparison_ball_projects_inside' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.Periodic.r42_actual_marked_core_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_far_atlas_exists_of_local_shared_faces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_far_cap_local_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_finite_stage_far_cap_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_far_signed_entropy_of_old_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalGroupFlatBall.actual_preGroup_comparison_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalGroupFlatBall.actual_serial_old_comparison_closedBall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.Periodic.r42_actual_weighted_core_period_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_markedCore_weighted_period_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_marked_old_core_mass_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_marked_core_after_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ActualSerialSiteNormalization.actualSiteIncrement_eq_unitSiteEntropyIncrement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialSiteStageInput.actual_stage_entropy_of_unit_site_estimates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.ActualSerialFarAtlas.actual_site_r42_far_atlas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ActualSerialFarAtlas.actual_r42_far_atlas_outer_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ActualSerialSiteFarAtlas.actualSerial_far_entropy_rotate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.SerialCoreRenewal.preGroup_coreLaw_le_serial_coreLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.SerialCoreRenewal.highSiteEstimates_of_actual_unit_sites' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.UnitSiteEntropyCuts.unitSiteEntropyIncrement_le_of_component_estimates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

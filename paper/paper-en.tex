@@ -282,6 +282,12 @@ The comparison extension has the bounds for the squared Laplacian and the rounde
 
 \Lean{ABG4.MixedHighEntropyTransfer} uses the same Brownian paths for the stage and terminal grids. The outside label contributes a binary entropy, and the coarsening and displacement errors are \(o(m)\). Jensen's inequality and the actual pure high local dimension then transfer a signed stage entropy lower estimate to the stationary rate.
 
+\Lean{ABG4.MixedHighStageTraceTail} controls the physical entropy near the finite affine seams. The mass of the shrinking seam tubes decays geometrically. This gives integrability of the actual \(f\log f\) on the finite aperture.
+
+\Lean{ABG4.ActualStageEntropyBalance} sums changes in the real serial order. The contribution from outside the aperture is nonnegative. In \Lean{ABG4.ActualSerialSiteNormalization}, the flux balance cancels the logarithm of the normalizing derivative, with physical entropy restored by the factor \(t^2\lambda\).
+
+\Lean{ABG4.RellichR42PeriodicCore} proves the actual weighted averaging bounds at \(P\) on the centered core. \Lean{ABG4.PhysicalGroupFlatBall} supplies the pre-group half-ball at \(12/5\) and the closed serial comparison at \(37/50\). \Lean{ABG4.SerialCoreRenewal} orders the two actual core charges and uses the same signed width sum to control both.
+
 \Lean{ABG4.MixedSignedEndpoint} combines this transfer with the normalized age budget and the exact rational calibration. Its site estimates concern the same physical decreases in the finite-age and integrated stage bounds. The concrete generator, the remaining near and far flux integrals, and the summation of the signed site estimates are needed for the complete Lean endpoint.
 \par
 \endgroup

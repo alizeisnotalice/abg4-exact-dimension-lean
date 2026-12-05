@@ -1,0 +1,4 @@
+Python 3.13.18
+Width upper bound = 1/2
+Single averaging error / epsilon <= 140738562097152
+Two estimated errors / certified P <= 131073/16777216

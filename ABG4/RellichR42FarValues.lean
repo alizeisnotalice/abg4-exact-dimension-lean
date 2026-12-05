@@ -91,7 +91,7 @@ private theorem r42_far_pow_down (t : ℝ) (j : ℕ) :
 /-- The actual normalized old potential is bounded on the enlarged
 far-shell cap. Two dyadic corkscrew chains use (8j+29) comparisons
 in total, with the remaining constants absorbed by the published cap. -/
-theorem r42_oldSitePotential_far_cap_bound
+theorem r42_oldSitePotential_far_cap_bound_sharp
     {D : Set Space} (hD : IsOpen D) (hConn : IsConnected D) (hUpper : upperHalfSpace 2 ⊆ D)
     {H : ℝ} (hLower : ∀ x ∈ D, -H ≤ planarHeight x) (hCont : Continuous (planarFluxPotential D))
     (hCone : ∀ x ∈ frontier D, ∀ r : ℝ, 0 < r → ShellCone D x r)
@@ -104,7 +104,7 @@ theorem r42_oldSitePotential_far_cap_bound
       lam (Ici 0) 0)
     (j : ℕ) {z y : Space} (hz : z ∈ frontier (r42PostSiteDomain D o t))
     (hShell : z ∈ radialShell 0 j) (hy : y ∈ closedBall z (1/512)) :
-    r42PostSitePotential D o t lam y ≤ oldValueCap j := by
+    r42PostSitePotential D o t lam y ≤ (2:ℝ)^(7553+1024*j) := by
   let Z := o+t • z
   let s := t/512
   let b := t/8
@@ -161,20 +161,34 @@ theorem r42_oldSitePotential_far_cap_bound
       ring
   apply (div_le_iff₀ (mul_pos ht hlam)).2
   refine hCombined.trans ?_
-  rw [← cap_harnack_multiplier]
-  have hPow : K^(8*j+29) ≤ K^(8*j+48) := pow_le_pow_right₀ (by norm_num [K]) (by omega)
-  calc
-    _ ≤ (2:ℝ)^3840*K^(8*j+48)*(2*(t*lam)) :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hPow (by positivity)) (by positivity)
-    _ ≤ _ := by
-      calc
-        _ = ((2:ℝ)^3840*K^(8*j+48)) * 2 * (t*lam) := by ring
-        _ ≤ ((2:ℝ)^3840*K^(8*j+48)) * 2^16 * (t*lam) :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by norm_num) (by dsimp [K]; positivity))
-            (by positivity)
-        _ = _ := by dsimp [K]; ring
+
+  have hPow : (2:ℝ)^3840*K^(8*j+29)*2 = (2:ℝ)^(7553+1024*j) := by
+    rw [show K = (2:ℝ)^128 from rfl, ← pow_mul, ← pow_add, ← pow_succ]
+    exact congrArg (fun n : ℕ ↦ (2:ℝ)^n)
+      (show 3840+128*(8*j+29)+1 = 7553+1024*j by omega)
+  rw [← hPow]
+  exact le_of_eq (by ring)
+
+theorem r42_oldSitePotential_far_cap_bound
+    {D : Set Space} (hD : IsOpen D) (hConn : IsConnected D) (hUpper : upperHalfSpace 2 ⊆ D)
+    {H : ℝ} (hLower : ∀ x ∈ D, -H ≤ planarHeight x) (hCont : Continuous (planarFluxPotential D))
+    (hCone : ∀ x ∈ frontier D, ∀ r : ℝ, 0 < r → ShellCone D x r)
+    (hScale : ComparableScaleBound D) (choose : Space → ℝ → Space)
+    (hChoose : ∀ z ∈ frontier D, ∀ s : ℝ, 0 < s → InteriorPointAtScale D z s (choose z s))
+    (o : Space) (ho : o ∈ frontier D) {t lam : ℝ} (ht : 0 < t) (hlam : 0 < lam)
+    (hOldGeometry : ∀ x, ‖x - o‖ ≤ (74 / 100 : ℝ) * t →
+      (x ∈ D ↔ 0 < plateHeight r42Normal (x - o)))
+    (hRight : HasDerivWithinAt (fun s : ℝ ↦ planarFluxPotential D (o + s • r42Normal))
+      lam (Ici 0) 0)
+    (j : ℕ) {z y : Space} (hz : z ∈ frontier (r42PostSiteDomain D o t))
+    (hShell : z ∈ radialShell 0 j) (hy : y ∈ closedBall z (1/512)) :
+    r42PostSitePotential D o t lam y ≤ oldValueCap j := by
+  apply (r42_oldSitePotential_far_cap_bound_sharp hD hConn hUpper hLower hCont hCone
+    hScale choose hChoose o ho ht hlam hOldGeometry hRight j hz hShell hy).trans
+  exact pow_le_pow_right₀ (by norm_num) (by omega)
 
 #print axioms r42_normalized_old_small_value
+#print axioms r42_oldSitePotential_far_cap_bound_sharp
 #print axioms r42_oldSitePotential_far_cap_bound
 
 end

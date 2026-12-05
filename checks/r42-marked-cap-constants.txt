@@ -1,0 +1,4 @@
+Python 3.13.18
+Squared enclosing radius = 19/100
+Squared radius slack = 27/1250
+Horizontal and vertical slope bounds = 450/11, 75/4
