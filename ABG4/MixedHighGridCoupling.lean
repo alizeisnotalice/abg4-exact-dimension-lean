@@ -27,15 +27,15 @@ def preGridStage (B : GeneratorBounds t) : ℕ → Set (Ambient 3)
 /-- The coarser terminal grid spacing, exactly 8^(-m + floor √m). -/
 def gridTransferScale (m : ℕ) : ℝ := octadicScale (m - m.sqrt)
 
-private theorem preGridStage_open (B : GeneratorBounds t) (m : ℕ) :
+theorem preGridStage_open (B : GeneratorBounds t) (m : ℕ) :
     IsOpen (preGridStage B m) := by
   cases m <;> exact fluidStage_open 1 (positiveProfile B) (tree t 1).site _
 
-private theorem preGridStage_upper (B : GeneratorBounds t) (m : ℕ) :
+theorem preGridStage_upper (B : GeneratorBounds t) (m : ℕ) :
     upperHalfSpace 2 ⊆ preGridStage B m := by
   cases m <;> exact subset_union_left
 
-private theorem preGridStage_subset (B : GeneratorBounds t) (m : ℕ) :
+theorem preGridStage_subset (B : GeneratorBounds t) (m : ℕ) :
     preGridStage B m ⊆ horizontalRoot (mixedGraft B 1) := by
   rw [eventualFluid_eq_union_stages]
   cases m with
@@ -54,19 +54,20 @@ theorem gridTransferScale_eq (m : ℕ) :
 theorem gridTransferScale_pos (m : ℕ) : 0 < gridTransferScale m :=
   octadicScale_pos _
 
+theorem tendsto_gridTransferIndex : Tendsto (fun m : ℕ => m-m.sqrt) atTop atTop := by
+  apply Filter.tendsto_atTop.mpr
+  intro k
+  filter_upwards [eventually_ge_atTop (2*k), eventually_ge_atTop 4] with m hm h4
+  have h₂ : 2 ≤ m.sqrt := Nat.le_sqrt.mpr h4
+  have hMul := Nat.mul_le_mul_left m.sqrt h₂
+  have h := hMul.trans (Nat.sqrt_le m)
+  omega
+
 theorem gridTransferScale_tendsto : Tendsto gridTransferScale atTop (𝓝 0) := by
-  have hIndex : Tendsto (fun m : ℕ => m-m.sqrt) atTop atTop := by
-    apply Filter.tendsto_atTop.mpr
-    intro k
-    filter_upwards [eventually_ge_atTop (2*k), eventually_ge_atTop 4] with m hm h4
-    have h₂ : 2 ≤ m.sqrt := Nat.le_sqrt.mpr h4
-    have hMul := Nat.mul_le_mul_left m.sqrt h₂
-    have h := hMul.trans (Nat.sqrt_le m)
-    omega
   have h : Tendsto (fun k : ℕ => (8:ℝ)⁻¹^k) atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
   change Tendsto (fun m : ℕ => ((8:ℝ)^(m-m.sqrt))⁻¹) atTop (𝓝 0)
-  simpa only [inv_pow,Function.comp_def] using h.comp hIndex
+  simpa only [inv_pow,Function.comp_def] using h.comp tendsto_gridTransferIndex
 
 private theorem finiteExit_nesting {U D : Set (Ambient 3)} (hD : IsOpen D)
     (hUD : U ⊆ D) (γ : Path (Ambient 3)) (hFin : exitTime D γ ≠ ⊤) :
@@ -281,7 +282,7 @@ private theorem preGridStage_exit_convergence (B : GeneratorBounds t) :
   intro m
   cases m <;> simp [preGridStage,stage]
 
-private theorem ae_root_exit_frontier {U : Set (Ambient 3)} (hU : IsOpen U)
+theorem ae_root_exit_frontier {U : Set (Ambient 3)} (hU : IsOpen U)
     (hUpper : upperHalfSpace 2 ⊆ U) (hLow : ∀ x ∈ U, -(1/10:ℝ) ≤ x.ofLp 2) :
     ∀ᵐ w ∂rootExperiment, rootObservation U w ∈ frontier U := by
   apply ae_iff.mpr

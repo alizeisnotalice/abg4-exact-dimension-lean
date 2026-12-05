@@ -1,0 +1,5 @@
+Python 3.13.18
+Core window squared slack = 41/40000
+Model norm lower endpoint = 1/128
+Fourier upper estimate = 1280
+Exact rational normalization checks passed for three positive scales.

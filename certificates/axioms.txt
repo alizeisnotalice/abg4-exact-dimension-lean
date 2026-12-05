@@ -419,3 +419,47 @@
 'ABG4.PhysicalMixedPreGroup.actual_preGroup_failure_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ABG4.PhysicalMixedPreGroup.tendsto_preGroupMass' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ABG4.PhysicalRingBands.groupDensity_ring_bands_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.gridEntropy_apertureLabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.coarsen_apertureEntropy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.apertureEntropy_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedHighStageArea.actual_preGridStage_cap_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedHighStageEntropy.actual_preGridStage_exit_grid_entropy_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHighStageTrace.actual_preGridStage_integrable_trace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHighStageTrace.actual_stage_trace_eq_inward_derivative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHighStageTrace.actual_stage_entropy_integrable_on_closed_affine_patch' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHighEntropyTransfer.actual_tagged_stageEntropy_transfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHighEntropyTransfer.actual_stage_apertureMass_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedHighEntropyTransfer.actual_stage_decrement_le_high_dimension' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.MixedSignedEndpoint.high_surplus_of_site_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.MixedSignedEndpoint.actual_exact_dimension_of_site_estimates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalMixedAgeRenewal.actual_mixed_normalized_age_budget' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalMixedFineCharge.actual_high_deepPostAge_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalMixedFineTiles.actual_fine_tile_age_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.PhysicalPostProjectedAssembly.eligibleProjectedPostLaw_eq_entrance_map' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.PhysicalPostProjectedAssembly.post_site_profile_seams_null' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.Periodic.r42_smooth_core_model_norm_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_projected_entrance_density_of_site_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_projected_core_entropy_of_rellich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.Periodic.r42_actual_far_signed_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]

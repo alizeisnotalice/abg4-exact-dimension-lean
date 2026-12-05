@@ -108,9 +108,9 @@ private theorem capField_second_vertical_le (q : Ambient 2 × ℝ) (hq : -2 * ep
   dsimp only [C]
   ring
 
-private theorem field_fderiv_vertical_lipschitz (x : Ambient 2) {a b : ℝ}
+theorem r42_field_fderiv_vertical_lipschitz (x : Ambient 2) {a b : ℝ}
     (ha : -2 * epsilon ≤ a) (hb : -2 * epsilon ≤ b) :
-    ‖fderiv ℝ capField (x,b) - fderiv ℝ capField (x,a)‖ ≤
+    ‖fderiv ℝ (fun s : Ambient 2 × ℝ ↦ field s.1 s.2) (x,b) - fderiv ℝ (fun s : Ambient 2 × ℝ ↦ field s.1 s.2) (x,a)‖ ≤
       ((2 : ℝ)^10 / epsilon) * |b - a| := by
   let f : ℝ → (Ambient 2 × ℝ) →L[ℝ] ℝ := fun z ↦ fderiv ℝ capField (x,z)
   have hd (z : ℝ) : HasDerivAt f (fderiv ℝ (fderiv ℝ capField) (x,z) verticalUnit) z := by
@@ -178,7 +178,7 @@ theorem r42_field_trace_transport {T : ABG4.Periodic.Phase → ℝ} (d : Periodi
     simp
   have hrDepth := (taperRoot_depth d x).1
   have hVal := r42_field_value_vertical_lipschitz x hrDepth hDepth
-  have hDer := field_fderiv_vertical_lipschitz x hrDepth hDepth
+  have hDer := r42_field_fderiv_vertical_lipschitz x hrDepth hDepth
   have hVert : |Hp verticalUnit| ≤ 151 := by
     change |fderiv ℝ capField (x,P x) verticalUnit| ≤ _
     rw [field_fderiv_vertical]
@@ -217,7 +217,7 @@ theorem r42_field_trace_transport {T : ABG4.Periodic.Phase → ℝ} (d : Periodi
 
 #print axioms r42_field_trace_transport
 
-#print axioms field_fderiv_vertical_lipschitz
+#print axioms r42_field_fderiv_vertical_lipschitz
 #print axioms r42_field_value_vertical_lipschitz
 
 end

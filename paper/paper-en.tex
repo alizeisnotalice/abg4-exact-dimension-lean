@@ -276,11 +276,13 @@ The normalized Brownian potential correction has size \(M<2^{13}\epsilon\) under
 
 The comparison extension has the bounds for the squared Laplacian and the rounded trace. \Lean{ABG4.RellichR42CartesianEnergy} controls the actual residual bulk energy by the stated centered-window estimate. \Lean{ABG4.PhysicalMixedHarnack} and \Lean{ABG4.PhysicalApertureLower} give the matching bounds for the outer profile and the actual interior aperture. Their long-age charge sums over all ages at least 8192 and all actual width groups.
 
-\Lean{ABG4.MixedHighLocalDimension} identifies the pure high local dimension.
+\Lean{ABG4.MixedHighStageArea} bounds every stage grid cap at width \(8^{-m}\) by \(2^{70}8^{-2m}\) in surface area.
 
-\Lean{ABG4.MixedHighGridCoupling} proves that displacement and aperture switch errors tend to zero on the same Brownian paths.
+\Lean{ABG4.MixedHighStageTrace} identifies a nonnegative integrable surface density for the actual stage aperture law. The density agrees locally with the inward derivative on every affine patch.
 
-\Lean{ABG4.TerminalGridEntropy} transfers a terminal entropy lower estimate to the homogeneous stationary rate through the exact cubic grid entropy bound. The full lower estimate still requires the assembled signed site decrements and the finite-age budget.
+\Lean{ABG4.MixedHighEntropyTransfer} uses the same Brownian paths for the stage and terminal grids. The outside label contributes a binary entropy, and the coarsening and displacement errors are \(o(m)\). Jensen's inequality and the actual pure high local dimension then transfer a signed stage entropy lower estimate to the stationary rate.
+
+\Lean{ABG4.MixedSignedEndpoint} combines this transfer with the normalized age budget and the exact rational calibration. Its site estimates concern the same physical decreases in the finite-age and integrated stage bounds. The concrete generator, the remaining near and far flux integrals, and the summation of the signed site estimates are needed for the complete Lean endpoint.
 \par
 \endgroup
 

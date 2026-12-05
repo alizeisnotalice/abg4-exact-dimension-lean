@@ -135,9 +135,9 @@ theorem measurableSet_lowerCapRadius3 (R : ℝ) : MeasurableSet (lowerCapRadius3
   isClosed_sphere.measurableSet.inter
     (isClosed_le (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2) continuous_const).measurableSet
 
-theorem harmonicMeasure_lowerCapRadius3 {R : ℝ} (hR : 0 < R) {p : Ambient 3}
-    (hp : ‖p‖ ≤ R/8) :
-    ENNReal.ofReal (7/405) ≤ harmonicMeasure (ball 0 R) p (lowerCapRadius3 R) := by
+theorem harmonicMeasure_lowerCapRadius3_of_mass {R : ℝ} (hR : 0 < R) {p : Ambient 3}
+    (hp : ‖p‖ ≤ R/8) {m : ℝ≥0∞} (hMass : m ≤ unitSphereProbability 3 lowerCap3) :
+    ENNReal.ofReal (56/81)*m ≤ harmonicMeasure (ball 0 R) p (lowerCapRadius3 R) := by
   have hp' : p ∈ ball 0 R := by
     rw [mem_ball, dist_zero_right]
     exact hp.trans_lt (by linarith)
@@ -159,13 +159,15 @@ theorem harmonicMeasure_lowerCapRadius3 {R : ℝ} (hR : 0 < R) {p : Ambient 3}
     Measure.map_apply hTo (measurableSet_lowerCapRadius3 R), hSet,
     withDensity_apply _ measurableSet_lowerCap3]
   calc
-    _ = ENNReal.ofReal (56/81)*ENNReal.ofReal (1/40) := by
-      rw [← ENNReal.ofReal_mul (by norm_num)]
-      congr 1
-      norm_num
-    _ ≤ ENNReal.ofReal (56/81)*unitSphereProbability 3 lowerCap3 := mul_le_mul_right lowerCap3_mass _
+    _ ≤ ENNReal.ofReal (56/81)*unitSphereProbability 3 lowerCap3 := mul_le_mul_right hMass _
     _ = ∫⁻ x in lowerCap3, ENNReal.ofReal (56/81) ∂unitSphereProbability 3 := by
       rw [lintegral_const, Measure.restrict_apply_univ]
     _ ≤ _ := lintegral_mono hDen
+
+theorem harmonicMeasure_lowerCapRadius3 {R : ℝ} (hR : 0 < R) {p : Ambient 3}
+    (hp : ‖p‖ ≤ R/8) :
+    ENNReal.ofReal (7/405) ≤ harmonicMeasure (ball 0 R) p (lowerCapRadius3 R) := by
+  have h := harmonicMeasure_lowerCapRadius3_of_mass hR hp lowerCap3_mass
+  rwa [← ENNReal.ofReal_mul (by norm_num), show (56/81:ℝ)*(1/40) = 7/405 by norm_num] at h
 
 end Harmonic

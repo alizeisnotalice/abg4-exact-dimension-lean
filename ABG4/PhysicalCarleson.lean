@@ -8,12 +8,14 @@ namespace ABG4.PhysicalCarleson
 open Set Metric Filter MeasureTheory Harmonic PhysicalLongLag PhysicalStage SixFaces
 open scoped ENNReal Topology Laplacian
 
-/-- At a boundary-centered sphere the translated physical cone excludes a
-cap whose actual Brownian mass is at least (7/405) from the inner eighth. -/
-theorem survival_eighth_of_shellCone {D : Set (Ambient 3)} (hD : IsOpen D)
+/-- At a boundary-centered sphere the translated physical cone excludes
+the same lower cap as the standard axial chart. -/
+theorem survival_eighth_of_shellCone_of_cap_mass {D : Set (Ambient 3)} (hD : IsOpen D)
     {z p : Ambient 3} {R : ℝ} (hR : 0 < R)
-    (hp : p ∈ D) (hpClose : dist p z ≤ R/8) (hCone : ShellCone D z (2*R)) :
-    harmonicMeasure (D ∩ ball z R) p D ≤ ENNReal.ofReal (398/405) := by
+    (hp : p ∈ D) (hpClose : dist p z ≤ R/8) (hCone : ShellCone D z (2*R))
+    {m : ℝ≥0∞} (hm : m ≠ ⊤) (hMass : ∀ p', ‖p'‖ ≤ R/8 →
+      m ≤ harmonicMeasure (ball 0 R) p' (lowerCapRadius3 R)) :
+    harmonicMeasure (D ∩ ball z R) p D ≤ 1-m := by
   obtain ⟨a, _, L, hApex, hIncl⟩ := hCone
   let e := exitSimilarity z (show 0 < (1:ℝ) by norm_num) L.symm
   let C := e '' lowerCapRadius3 R
@@ -36,12 +38,12 @@ theorem survival_eighth_of_shellCone {D : Set (Ambient 3)} (hD : IsOpen D)
       refine ⟨e.symm x, ?_,e.apply_symm_apply x⟩
       rw [mem_ball, dist_zero_right, ← hDist, Homeomorph.apply_symm_apply]
       exact mem_ball.mp hx
-  have hCapMass : ENNReal.ofReal (7/405) ≤ harmonicMeasure (ball z R) p C := by
+  have hCapMass : m ≤ harmonicMeasure (ball z R) p C := by
     have h := harmonicMeasure_similarity_apply_image z (r := 1) (by norm_num) L.symm
       (show IsOpen (ball (0:Ambient 3) R) from isOpen_ball) (measurableSet_lowerCapRadius3 R) p'
     change harmonicMeasure (e '' ball 0 R) (e p') C = _ at h
     rw [hB, Homeomorph.apply_symm_apply] at h
-    exact (harmonicMeasure_lowerCapRadius3 hR hPCR).trans_eq h.symm
+    exact (hMass _ hPCR).trans_eq h.symm
   have hCapSphere : C ⊆ sphere z R := by
     rintro _ ⟨q,hq,rfl⟩
     rw [mem_sphere, hDist]
@@ -110,17 +112,25 @@ theorem survival_eighth_of_shellCone {D : Set (Ambient 3)} (hD : IsOpen D)
   have hPartition : ν Cᶜ + ν C = 1 := by
     rw [add_comm, measure_add_measure_compl hCMeas, measure_univ]
   have hSC : S ⊆ Cᶜ := fun x hx hC => hCapExt hC hx.1
-  have hBudget : μ D + ENNReal.ofReal (7/405) ≤ 1 := by
+  have hBudget : μ D + m ≤ 1 := by
     calc
       _ ≤ ν Cᶜ + ν C :=
         add_le_add (hEq.trans_le (hComparison.trans (measure_mono hSC))) hCapMass
       _ = _ := hPartition
+  exact ENNReal.le_sub_of_add_le_left hm (by simpa [add_comm] using hBudget)
+
+/-- The initial lower-cap certificate gives a survival factor of 398/405. -/
+theorem survival_eighth_of_shellCone {D : Set (Ambient 3)} (hD : IsOpen D)
+    {z p : Ambient 3} {R : ℝ} (hR : 0 < R)
+    (hp : p ∈ D) (hpClose : dist p z ≤ R/8) (hCone : ShellCone D z (2*R)) :
+    harmonicMeasure (D ∩ ball z R) p D ≤ ENNReal.ofReal (398/405) := by
   have hRest : (1:ℝ≥0∞) - ENNReal.ofReal (7/405) = ENNReal.ofReal (398/405) := by
     rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 (by norm_num : (0:ℝ) ≤ 7/405)]
     congr 1
     norm_num
   rw [← hRest]
-  exact ENNReal.le_sub_of_add_le_left ENNReal.ofReal_ne_top (by simpa [add_comm] using hBudget)
+  exact survival_eighth_of_shellCone_of_cap_mass hD hR hp hpClose hCone
+    ENNReal.ofReal_ne_top (fun _ ↦ harmonicMeasure_lowerCapRadius3 hR)
 
 /-- A physical path starting at clearance (d) yields a point within
 (9d) where the profile grows by at least (65/64). The sphere of radius

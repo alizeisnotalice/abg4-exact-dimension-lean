@@ -144,6 +144,105 @@ theorem physicalG_horizontal_derivative_bound (x : Space) (hz : 0 ≤ x 2) (i : 
       rw [← Finset.sum_mul, spectral_mode_weights hm, mul_assoc]
     _ ≤ _ := mul_le_mul_of_nonneg_right spectral_scale_mass (Real.exp_nonneg _)
 
+private theorem mode_fderiv_norm_bound {m : ℕ} {k : ℤ × ℤ}
+    (hk : shellIndex k = m) (x : Space) (hz : 0 ≤ x 2) :
+    ‖fderiv ℝ (physicalMode k m) x‖ ≤ Real.sqrt m := by
+  let s := Real.sqrt (m : ℝ)
+  let c := horizontalWave k x
+  let T := Real.exp (-s * x 2)
+  have hs : s^2 = (m : ℝ) := Real.sq_sqrt (Nat.cast_nonneg _)
+  have hw := wave_norm_sq k
+  rw [hk, Int.cast_natCast] at hw
+  apply ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _)
+  intro v
+  let b := horizontalWave k v
+  let a := s * v 2
+  have hb : b^2 ≤ (m : ℝ) * (v 0^2 + v 1^2) := by
+    change (waveX k * v 0 + waveY k * v 1)^2 ≤ _
+    rw [← hw]
+    nlinarith only [sq_nonneg (waveX k * v 1 - waveY k * v 0)]
+  have ha : a^2 = (m : ℝ) * v 2^2 := by dsimp only [a]; rw [mul_pow, hs]
+  have hSize : a^2+b^2 ≤ (m : ℝ)*‖v‖^2 := by
+    rw [ha, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
+    linarith only [hb]
+  have hCS : (Real.cos c * a + Real.sin c * b)^2 ≤ a^2+b^2 := by
+    calc
+      _ ≤ ((Real.cos c)^2+(Real.sin c)^2)*(a^2+b^2) := by
+        nlinarith only [sq_nonneg (Real.cos c * b - Real.sin c * a)]
+      _ = _ := by rw [Real.cos_sq_add_sin_sq, one_mul]
+  have hAbs : |Real.cos c * a + Real.sin c * b| ≤ s * ‖v‖ := by
+    apply (sq_le_sq₀ (abs_nonneg _) (mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _))).mp
+    rw [sq_abs, mul_pow, hs]
+    exact hCS.trans hSize
+  have hT₀ : 0 ≤ T := Real.exp_nonneg _
+  have hT₁ : T ≤ 1 := Real.exp_le_one_iff.mpr
+    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (Real.sqrt_nonneg _)) hz)
+  have hEval : fderiv ℝ (physicalMode k m) x v = -(T*(Real.cos c*a+Real.sin c*b)) := by
+    rw [(mode_hasFDerivAt k m x).fderiv]
+    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+    change Real.cos c * (T * (-s * v 2)) + T * (-Real.sin c * b) = _
+    dsimp only [a]
+    ring
+  rw [hEval, Real.norm_eq_abs, abs_neg, abs_mul, abs_of_nonneg hT₀]
+  exact (mul_le_of_le_one_left (abs_nonneg _) hT₁).trans hAbs
+
+/-- The Euclidean derivative of the actual R42 Fourier field above height
+zero has norm at most ten. The cosine and exponential directions for
+each mode combine at their common shell frequency. -/
+theorem physicalG_fderiv_norm_le_ten (x : Space) (hz : 0 ≤ x 2) :
+    ‖fderiv ℝ physicalG x‖ ≤ 10 := by
+  let b := (523 / 500 : ℝ)
+  let F (m : ℕ) (k : ℤ × ℤ) := fun y ↦ weight m * physicalMode k m y
+  let S (m : ℕ) := fun y ↦ ∑ k ∈ modes m, F m k y
+  have hF (m : ℕ) (k : ℤ × ℤ) : DifferentiableAt ℝ (F m k) x :=
+    ((mode_hasFDerivAt k m x).const_mul (weight m)).differentiableAt
+  have hS (m : ℕ) : DifferentiableAt ℝ (S m) x :=
+    DifferentiableAt.fun_sum (fun _ _ ↦ hF _ _)
+  have hC : ‖normalCoordinate‖ ≤ 1 := by
+    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+    intro v
+    simpa only [one_mul, normalCoordinate, PiLp.proj_apply] using PiLp.norm_apply_le v (2 : Fin 3)
+  have heq : fderiv ℝ physicalG x =
+      normalCoordinate + ∑ m ∈ shells, ∑ k ∈ modes m,
+        weight m • fderiv ℝ (physicalMode k m) x := by
+    change fderiv ℝ (fun y : Space ↦ (normalCoordinate y - b) + ∑ m ∈ shells,S m y) x = _
+    rw [fderiv_fun_add (normalCoordinate.differentiableAt.sub_const b)
+      (DifferentiableAt.fun_sum fun m _ ↦ hS m),
+      (normalCoordinate.hasFDerivAt.sub_const b).fderiv,
+      fderiv_fun_sum (fun m _ ↦ hS m)]
+    refine congrArg (normalCoordinate + ·) (Finset.sum_congr rfl fun m _ ↦ ?_)
+    change fderiv ℝ (fun y ↦ ∑ k ∈ modes m,F m k y) x = _
+    rw [fderiv_fun_sum (fun k _ ↦ hF m k)]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [(mode_hasFDerivAt k m x).fderiv]
+    exact ((mode_hasFDerivAt k m x).const_mul (weight m)).fderiv
+  have hOsc : ‖∑ m ∈ shells, ∑ k ∈ modes m,
+      weight m • fderiv ℝ (physicalMode k m) x‖ ≤ 9 := by
+    calc
+      _ ≤ ∑ m ∈ shells, ‖∑ k ∈ modes m, weight m • fderiv ℝ (physicalMode k m) x‖ :=
+        norm_sum_le _ _
+      _ ≤ ∑ m ∈ shells, ∑ k ∈ modes m, |weight m| * Real.sqrt m := by
+        apply Finset.sum_le_sum
+        intro m hm
+        apply (norm_sum_le _ _).trans
+        apply Finset.sum_le_sum
+        intro k hk
+        rw [norm_smul, Real.norm_eq_abs]
+        have hm21 : m ≤ 21 := by
+          simp only [shells, mem_insert, mem_singleton] at hm
+          rcases hm with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+        exact mul_le_mul_of_nonneg_left (mode_fderiv_norm_bound ((mem_modes hm21 k).mp hk).2 x hz)
+          (abs_nonneg _)
+      _ = ∑ m ∈ shells, |(numerator m : ℝ)| / 10000000 * Real.sqrt m := by
+        exact Finset.sum_congr rfl fun m hm ↦ by rw [← Finset.sum_mul, spectral_mode_weights hm]
+      _ ≤ 9 := spectral_scale_mass
+  rw [heq]
+  calc
+    _ ≤ 1 + 9 := (norm_add_le _ _).trans (add_le_add hC hOsc)
+    _ = _ := by norm_num
+
+#print axioms physicalG_fderiv_norm_le_ten
+
 #print axioms physicalG_horizontal_derivative_bound
 
 end

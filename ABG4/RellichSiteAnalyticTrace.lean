@@ -414,7 +414,7 @@ theorem tendsto_sitePotential_collar_gradient_of_value
     (fun j ↦ (huc.pow 2).continuousOn.integrableOn_compact (hTc j))
     (by positivity) (fun j x _ ↦ hgrad j x) hValue
 
-private theorem eventuallyEq_height_cartesian_affine
+theorem site_eventuallyEq_height_cartesian_affine
     (P : CapProfile) (p : Phase)
     (hp : ∀ s, rellichCartesianPoint (p, P.height (rellichHorizontalPoint p)) ∉
       (capProfilePhysicalSeam P s).carrier) :
@@ -500,7 +500,7 @@ theorem capProfile_siteCorrection_R42_trace_bound_of_collar_leakage
         V =ᶠ[𝓝[cap] w] siteGraphCorrection U G := by
     have hNear : ∀ᶠ x in 𝓝 w, x ∈ O := hO.mem_nhds (hCap hw)
     exact exists_contDiffAt_siteCorrection_eqOn_cap data hG.contDiffAt hw
-      (hNear.mono hGraph) fun hz ↦ eventuallyEq_height_cartesian_affine P w.1
+      (hNear.mono hGraph) fun hz ↦ site_eventuallyEq_height_cartesian_affine P w.1
         ((graph_point_off_capProfileTrueGraphSeams_iff P w.1).mp (by
           have hwEq : w = (w.1,H w.1) := Prod.ext rfl hz
           exact hwEq ▸ hOff))

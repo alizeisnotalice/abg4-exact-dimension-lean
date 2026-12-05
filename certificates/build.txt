@@ -1,12 +1,12 @@
 Command: lake build
 Exit status: 0
-Elapsed wall time: 15.17 s
-Build completed successfully (8862 jobs).
+Elapsed wall time: 4.26 s
+Build completed successfully (8936 jobs).
 Command: lake env lean checks/AuditR42MixedQuadrature.lean
 Exit status: 0
-Elapsed wall time: 3.50 s
+Elapsed wall time: 3.86 s
 Standard axiom subsets: 16. Axiom free: 0.
 Command: lake env lean Axioms.lean
 Exit status: 0
-Elapsed wall time: 3.34 s
-Standard axiom subsets: 355. Axiom free: 0.
+Elapsed wall time: 3.84 s
+Standard axiom subsets: 377. Axiom free: 0.

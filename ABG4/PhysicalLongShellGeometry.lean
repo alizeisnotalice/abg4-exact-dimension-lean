@@ -86,9 +86,11 @@ set_option maxHeartbeats 600000 in
 /-- The literal finite or limiting graph comparison gives the translated
 cone needed by the Brownian 24-level return estimate. The apex is moved
 down by exactly \(2^{-78}R\) in the physical local frame. -/
-theorem shellCone_of_bilateralGraph {D : Set (Ambient 3)} {z : Ambient 3}
+theorem shellCone_of_bilateralGraph_exact_apex {D : Set (Ambient 3)} {z : Ambient 3}
     (hD : IsOpen D) (hz : z ∈ frontier D) {R : ℝ} (hR : 0 < R)
-    (M : BilateralGraphModel D z R) : ShellCone D z R := by
+    (M : BilateralGraphModel D z R) :
+    ∃ a ∉ D, ∃ L : Ambient 3 ≃ₗᵢ[ℝ] Ambient 3,
+      dist z a = (2:ℝ)⁻¹^78*R ∧ D ∩ ball z R ⊆ L ⁻¹' Cone.coneSector (L a) := by
   let C := M.graph
   let Q := C.chart
   let L := Q.frame.symm
@@ -114,12 +116,30 @@ theorem shellCone_of_bilateralGraph {D : Set (Ambient 3)} {z : Ambient 3}
     have hh : -δ < C.physicalGap a := by
       simpa only [δ, neg_mul] using M.local_gap_small hR hAball h
     exact (not_lt_of_ge haGap) hh
-  refine ⟨a,ha,L,hZA,?_⟩
+  refine ⟨a,ha,L,hdist,?_⟩
   rintro x ⟨hxD,hxB⟩
   have hxB' : x ∈ ball z (90*R) := ball_subset_ball (by linarith) hxB
   have hg : C.physicalGap a < C.physicalGap x := haGap.trans_lt (by
     simpa only [δ, neg_mul] using M.local_gap_small hR hxB' hxD)
   exact physicalGap_lt_mem_cone C x a hg
+
+theorem shellCone_of_bilateralGraph {D : Set (Ambient 3)} {z : Ambient 3}
+    (hD : IsOpen D) (hz : z ∈ frontier D) {R : ℝ} (hR : 0 < R)
+    (M : BilateralGraphModel D z R) : ShellCone D z R := by
+  obtain ⟨a,ha,L,hd,hCone⟩ := shellCone_of_bilateralGraph_exact_apex hD hz hR M
+  refine ⟨a,ha,L,?_,hCone⟩
+  rw [hd]
+  have hh : (2:ℝ)⁻¹^78 ≤ octadicScale 24 := by norm_num [octadicScale]
+  exact (mul_le_mul_of_nonneg_right hh hR.le).trans_eq (mul_comm _ _)
+
+theorem actual_mixed_shellCone_exact_apex {t : Ambient 2 → ℝ} (B : GeneratorBounds t) (p : ℝ)
+    {z : Ambient 3} (hz : z ∈ frontier (horizontalRoot (mixedGraft B p)))
+    {r : ℝ} (hr : 0 < r) :
+    ∃ a ∉ horizontalRoot (mixedGraft B p), ∃ L : Ambient 3 ≃ₗᵢ[ℝ] Ambient 3,
+      dist z a = (2:ℝ)⁻¹^78*r ∧
+        horizontalRoot (mixedGraft B p) ∩ ball z r ⊆ L ⁻¹' Cone.coneSector (L a) := by
+  obtain ⟨M⟩ := actual_limiting_bilateral_graph B p hz hr
+  exact shellCone_of_bilateralGraph_exact_apex (mixedGraft_topology B p).2.2.2.1 hz hr M
 
 /-- Every exterior return shell of the actual mixed or homogeneous root
 has the concrete angular certificate, at every physical scale. -/
