@@ -1,9 +1,9 @@
 Command: lake build
 Exit status: 0
-Build completed successfully (9154 jobs).
+Build completed successfully (9168 jobs).
 Command: lake env lean checks/AuditR42MixedQuadrature.lean
 Exit status: 0
 Standard axiom subsets: 16. Axiom free: 0.
 Command: lake env lean Axioms.lean
 Exit status: 0
-Standard axiom subsets: 430. Axiom free: 0.
+Standard axiom subsets: 437. Axiom free: 0.

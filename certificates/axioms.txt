@@ -572,21 +572,12 @@
 'ABG4.R42CataloguePhysical.exact_dimension_of_indexed_catalogue' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-
-Command: lake env lean checks/AuditR42MixedQuadrature.lean
-'ABG4.R42MixedQuadrature.entropy_of_parent_fourth_boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42Parent.parentModes_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42Parent.parentSlab' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42Parent.actual_parent_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42MixedBudget.point_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42MixedBudget.entropy_of_parent_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42ParentGraph.periodic_parent_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42ParentGraph.periodic_entropy_of_mixed_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42ParentPilot.parent_data' depends on axioms: [propext]
-'ABG4.FixedR42ParentPilot.parent_raw' depends on axioms: [propext, Quot.sound]
-'ABG4.FixedR42ParentPilot.parent_fourth' depends on axioms: [propext, Quot.sound]
-'ABG4.FixedR42ParentPilot.actual_first_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42ParentPilot.Fine.first_point' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42ParentPilot.Fine.second_point' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42ParentSlope.slope_on_selected_root' depends on axioms: [propext, Classical.choice, Quot.sound]
-'ABG4.FixedR42ParentSlope.first_eight_actual_slopes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42HalfMidpointFold.midpoint_sum_of_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42HalfMidpointFold.exact_dimension_of_half_catalogue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42QuarterParent.quarter_parent_2900_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42QuarterParent.periodic_entropy_of_quarter_certificates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ABG4.R42QuarterParent.MergeTable.parentGuards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42QuarterParent.MergeTable.vertical' depends on axioms: [propext, Quot.sound]
+'ABG4.R42QuarterParent.MergeTable.fourthBudget' depends on axioms: [propext, Classical.choice, Quot.sound]

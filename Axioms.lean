@@ -469,3 +469,10 @@ example (G : Set (Ambient 3)) (hG : G ⊆ SixFaces.horizontalPyramid)
 #print axioms ABG4.R42CataloguePhysical.parentGuards_of_full_edges
 #print axioms ABG4.R42CataloguePhysical.phaseGuards_of_indexed_catalogue
 #print axioms ABG4.R42CataloguePhysical.exact_dimension_of_indexed_catalogue
+#print axioms ABG4.R42HalfMidpointFold.midpoint_sum_of_half
+#print axioms ABG4.R42HalfMidpointFold.exact_dimension_of_half_catalogue
+#print axioms ABG4.R42QuarterParent.quarter_parent_2900_margin
+#print axioms ABG4.R42QuarterParent.periodic_entropy_of_quarter_certificates
+#print axioms ABG4.R42QuarterParent.MergeTable.parentGuards
+#print axioms ABG4.R42QuarterParent.MergeTable.vertical
+#print axioms ABG4.R42QuarterParent.MergeTable.fourthBudget

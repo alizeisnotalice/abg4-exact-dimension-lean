@@ -126,3 +126,6 @@ public import ABG4.UnitSiteEntropyCuts
 public import ABG4.RellichR42OrientedMarked
 public import ABG4.RellichR42OrientedCoreLaw
 public import ABG4.R42CataloguePhysical
+public import ABG4.R42HalfMidpointFold
+public import ABG4.R42QuarterParentPointAttach
+public import ABG4.R42QuarterParentMerge

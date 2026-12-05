@@ -28,6 +28,8 @@ The mixed quadrature uses \(128^2\) parent cells for the fourth partials and \(2
 
 The physical endpoint is also connected to the indexed arithmetic catalogues. Reflection and coordinate exchange reduce the adaptive slope checks to a quarter of the finest phase grid. The indexed assembly checks that each accepted local slope enclosure attaches to its parent root branch. Complete parent, midpoint and slope catalogues remain the numerical input of this Lean endpoint. [Quarter slope](ABG4/R42QuarterSlope.lean) · [Catalogue endpoint](ABG4/R42CataloguePhysical.lean)
 
+Central reflection reduces the unchanged midpoint sum to twice the sum of the first 128 rows. All 128 rows and the doubled integer budget were kernel-checked in the independent replay workspace. Coordinate exchange together with the same central reflection reduces the parent grid to 4,160 orbit representatives. The weighted fourth-derivative sum uses a mean bound of 2,900 and retains the strict entropy threshold \(-3549/10^6\). The parent and slope catalogues continue to supply the remaining exact arithmetic. [Midpoint fold](ABG4/R42HalfMidpointFold.lean) · [Parent orbit assembly](ABG4/R42QuarterParentMerge.lean) · [Fourth-derivative budget](ABG4/R42QuarterParentBudget.lean)
+
 ## Reproduction
 
 Use Lean v4.36.0 and the committed Lake manifest, which pins mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
@@ -57,7 +59,7 @@ The full replay writes newly generated receipts to a temporary directory and com
 
 The full replay completed with exit status 0 on 2026-12-05 using Python 3.13.18, NumPy 2.5.4, and a temporary directory on the data volume. Both 1024×1024 grids were recomputed with outward-enclosed IEEE binary64 interval arithmetic and explicit Taylor remainders. The replay checked that each enclosed midpoint root belongs to the monotone slab used for its Hessian bound. The regenerated receipts matched the archived SHA-256 digests.
 
-The default Lake build completed 9,154 jobs. The 430 main and 16 mixed-grid axiom queries used only `propext`, `Classical.choice`, and `Quot.sound`. The exported Lean derivative expression matched the archived 1,624-node expression byte for byte. A separate directed replay with 7,680-cell blocks gave entropy upper bound \(-0.003550206030116804\). The exact rational replays check the squared forcing, affine flux scaling, marked-cap and weighted averaging constants. [Lake output](certificates/build.txt) · [Axiom output](certificates/axioms.txt) · [Fourth-order checks](checks/ABG4-fourth-and-slope.md) · [Marked cap](checks/r42-marked-cap-constants.txt) · [Weighted average](checks/r42-weighted-period-budget.txt)
+The default Lake build completed 9,168 jobs. The 437 main and 16 mixed-grid axiom queries used only `propext`, `Classical.choice`, and `Quot.sound`. The exported Lean derivative expression matched the archived 1,624-node expression byte for byte. A separate directed replay with 7,680-cell blocks gave entropy upper bound \(-0.003550206030116804\). The exact rational replays check the squared forcing, affine flux scaling, marked-cap and weighted averaging constants. [Lake output](certificates/build.txt) · [Axiom output](certificates/axioms.txt) · [Fourth-order checks](checks/ABG4-fourth-and-slope.md) · [Marked cap](checks/r42-marked-cap-constants.txt) · [Weighted average](checks/r42-weighted-period-budget.txt)
 
 | Row block | Receipt SHA-256 |
 | --- | --- |
