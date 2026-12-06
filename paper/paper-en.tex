@@ -17,7 +17,6 @@
 \newcommand{\EE}{\mathbb E}
 \newcommand{\gain}{\frac{21667200125}{953884995657993}}
 \newcommand{\Lean}[1]{{\small\texttt{\detokenize{#1}}}}
-\newcommand{\source}[2]{\href{https://github.com/alizeisnotalice/Math-Research-2/blob/f8cbc3d2ed6029628e29bc1adc7724d2a08357f9/bishop-icm-harmonic-measure/#1}{#2}}
 \title{Calibrating an exact dimension for a\\three-dimensional Brownian exit law}
 \author{Haotian Tang$^{1}$, Yibo Peng$^{2}$, and Zhihao Zheng$^{3}$\\[4pt]
 {\small $^{1}$ School of Mathematical Sciences, Beijing Normal University, Beijing, China (2024 entering cohort)}\\
@@ -33,12 +32,12 @@ We construct a bounded connected domain in three dimensions whose Brownian first
 \section{The endpoint and its physical estimates}
 Let $D\subset\R^3$ be bounded, connected and open, and let $p\in D$. For standard Brownian motion $B$ started at $p$, put $\tau_D=\inf\{t\ge0:B_t\notin D\}$ and $\omega=\mathcal L(B_{\tau_D})$. The upper Hausdorff dimension of a finite measure is
 $\dimup\mu=\inf\{\dim_{\mathrm H}E:E\text{ Borel},\ \mu(E^c)=0\}$.
-Challenge 4 asks for an example with an explicit value above two \cite{abg}.
+Albert, Badger, and Genschaw ask for a domain in $\R^3$ whose harmonic measure has upper Hausdorff dimension strictly above two and whose dimension can be computed exactly \cite[Challenge~4]{abg}.
 The extremal number $d_3$ is the supremum of such upper dimensions over domains. A value prescribed for one domain gives a lower bound for $d_3$.
 
 The proof uses the following estimates for the marked construction. On an isolated normalized root patch put $P(a\mid v)=\omega(K_{va})/\omega(K_v)$ for a positive cylinder and child, with $\omega$ the patch law. Write $X=-\log P(a\mid v)$ and $J=-\log(\ell_{va}/\ell_v)$ for information and log contraction.
 \begin{enumerate}
-\item[(H)] The homogeneous flat and periodic root laws have rates $(h_i,\chi_i)$ per generation with $\chi_i>0$, $h_0=2\chi_0$, and the positive template satisfies the signed entropy and Brownian renewal transfer \eqref{eq:physical} with the constants in Section 3.
+\item[(H)] The homogeneous flat and periodic root laws have rates $(h_i,\chi_i)$ per generation with $\chi_i>0$, $h_0=2\chi_0$, and the positive template satisfies the signed entropy and Brownian renewal transfer \eqref{eq:physical} with the constants in Section~\ref{sec:physical}.
 \item[(B)] For either $Y=X,J$ the true conditional second moments are uniformly bounded. Given $\delta>0$, some fixed $k,m$ make the conditional mean of a $k$-block divided by $k$ differ by at most $\delta$ from the corresponding homogeneous rate, uniformly at every positive prefix with $m+k$ subsequent labels of the same type. These conditions apply under the normalized isolated mixed root law in each marked face frame.
 \item[(E)] The six limiting patches cover the exit boundary up to a null seam set and are the shared boundaries of the bounded domain and their respective isolated models. For almost every address with cylinder $K_j$, width $t_j$ and endpoint $z$, eventually,
 \begin{equation}\label{eq:trap}
@@ -57,9 +56,9 @@ There is a bounded connected open set \(D\subset\mathbb R^3\) with a pole \(p\) 
 \]
 The all-positive schedule has local dimension \(h_1/\chi_1>2+g\) almost everywhere. The mixed frequency is specified in \eqref{eq:mix}.
 \end{theorem}
-The construction builds on the periodic profiles, width-group estimates and mixed prescription of \cite{r33,r36,r42}. We give the physical estimates with the parameters of the coarser generator and use the whole-law comparison to assemble the six patches.
+Section~\ref{sec:geometry} constructs the flat and periodic replacements and establishes the geometric estimates for their assembly. Sections~\ref{sec:physical} and~\ref{sec:grid} transfer the periodic flux entropy to a strict dimension excess for the homogeneous periodic law. Section~\ref{sec:clock} uses the homogeneous rates to choose a mixed schedule, and Section~\ref{sec:whole} passes from the isolated root laws to the complete exit measure on the six-face domain.
 
-\section{The periodic zero graph and the marked domain}
+\section{The periodic zero graph and the marked domain}\label{sec:geometry}
 For $m\in(1,3,4,7,9,12,13,16,19,21)$ let $\Lambda_m$ contain one vector from each opposite pair of triangular frequencies indexed by $i^2+j^2-ij=m$. Take $i>0$, or $i=0,j>0$, and average $\cos(iu+jv)$ over $\Lambda_m$ to obtain $F_m$. The physical covectors for the phase coordinates are $(1,0)$ and $(-1/2,\sqrt3/2)$. Put
 \[
  G(u,v,z)=z-523/500+\sum_m a_m e^{-\sqrt m z}F_m(u,v).
@@ -97,7 +96,7 @@ An omitted width tail after cutoff $t$ moves either side by at most $8H_0t/7$. I
 
 \input{coarse-geometry}
 
-\section{The physical decrement and the strict homogeneous surplus}
+\section{The physical decrement and the strict homogeneous surplus}\label{sec:physical}
 The true pre-site Green profile has central inward derivative $\lambda>0$. Comparing the post-site profile with the reflected old one plus the tapered corrector produces a residual solving an inhomogeneous elliptic equation. The Rellich estimate for its flux error is
 \[
  Q_e \le \sqrt{64(U_1^2+512W+2\sqrt W F)}+2^{33}\epsilon+2^{29}\delta^2 .
@@ -154,7 +153,13 @@ Indeed $c=z/r$ satisfies $\nabla c\cdot\nabla r=0$, $|\nabla c|^2=(1-c^2)/r^2$ a
 The function $U$ extends continuously to the apex by zero and is bounded on $\overline V$. Exhaust $V$ by relatively compact open sets and stop also at deterministic time $n$. On each compact stopped region It\^o's formula has a mean-zero stochastic integral and a nonpositive drift \cite[Theorem 7.15]{mp}. The stopping times increase to the almost surely finite exit time. Continuity and dominated convergence give $\int U\,d\omega_V^p\le U(p)$. On the outer event $U\ge m\sqrt R$ and elsewhere $U\ge0$. The charge is at most $m^{-1}\sqrt{|p-o|/R}\le 2/(m8^{12})$, as stated.
 \end{proof}
 
-To use this envelope in a coarse chart of slope $L$, suppose the physical point is within $d$ of its coarse epigraph and the boundary center within $d$ of the coarse graph. The vertical Lipschitz inequality and the horizontal triangle inequality put the fluid in a cone with apex lowered by at most $2(1+L)d$. In the inclusive width convention of \cite{r36}, $d\le(16/7)81920\epsilon r_0$, where $r_0$ is the test radius. The translated-apex displacement is then less than $2^{20}\epsilon r_0<8^{-24}r_0$. The post-group convention of \cite{r33} instead gives $4(2/7)128000\epsilon r_0<2^{18}\epsilon r_0$. A start within $8^{-24}r_0$ of the true center lies within $2\,8^{-24}r_0$ of the translated apex, whereas the original outer sphere has distance at least $r_0/2$ from that apex. Apply the lemma to the physical fluid intersected with the test ball. This argument requires an actual epigraph comparison throughout that ball.
+For a test ball $B(z,r_0)$ centered on the actual boundary, use the closed-side and boundary comparisons of Section~\ref{sec:geometry}. Write the coarse graph as $y_3=f(y')$ with slope $L=13/16$. If the fluid in the ball is within distance $d$ of the coarse epigraph and $z$ is within $d$ of the coarse graph, then
+\[
+ y_3\ge f(y')-(1+L)d\ge z_3-L|y'-z'|-2(1+L)d
+\]
+throughout the fluid in the test ball. The first inequality converts distance to vertical height and the second uses the slope of $f$ and the boundary displacement at $z$. The cone thus has apex $o=z-2(1+L)d\,e_3$ in the chart frame.
+
+One may use the chart after the entire width-$T$ group, where $T$ is the least octadic width with $T/160\ge100r_0$. Then $T<128000r_0$, and the omitted widths along any address are at most $T/8,T/8^2,\dots$. Their displacements sum to at most $d=H_0T/7$, so $|z-o|<4(2/7)128000\epsilon r_0<2^{18}\epsilon r_0$. If the cutoff is taken immediately before the width-$T$ group, the omitted widths start at $T$ and the sum is at most $8H_0T/7$. The chart before that group still has radius at least $T/160$. Choosing $T$ least with $T/160\ge64r_0$ gives $T<81920r_0$, $d\le(16/7)81920\epsilon r_0$ and $|z-o|<2^{20}\epsilon r_0$. The original plane supplies the chart when $T>1$, and a sufficiently large current finite-stage chart gives $d=0$. Both displacement bounds are less than $8^{-24}r_0$. A start within $8^{-24}r_0$ of $z$ lies within $2\,8^{-24}r_0$ of $o$, and every point of the outer sphere is at distance at least $r_0/2$ from $o$. Apply Lemma~\ref{lem:cone} to the fluid intersected with the test ball.
 
 At the first exit from a deterministic post-site domain, the position and the centered future path have joint law $\omega_{\mathrm{post}}^p\otimes\mathbb P^0$. Thus a measurable bad future with section probability bounded by $\Theta$ at each eligible position has total probability at most $\Theta\omega_{\mathrm{post}}^p(\text{eligible})$, even after intersection with a later terminal event. One lower coordinate bound on the stage suffices for almost sure finite exit at a finite pole.
 There is also a normalization of the isolated flux that couples different stages without a limiting pole. Suppose $\{z>0\}\subseteq D\subseteq\{z>-H\}$, write $Z$ for the final coordinate of Brownian motion, and put $U_D(x,z)=z-\EE_{(x,z)} Z_{\tau_D}$. This function is harmonic by strong Markov. Stopping the vertical coordinate at exit or at height \(L\) and letting \(L\to\infty\) gives \(U_D\ge0\), since the endpoint height on exit is bounded and the probability of top exit is nonnegative. It is positive in the domain by the maximum principle and \(U_D\ge z\) on \(z>0\). The exterior cap bound gives continuous vanishing on the boundary by forcing the exit to stay arbitrarily near its starting boundary point in probability. Extend \(U_D\) by zero on \(D^c\).
@@ -181,7 +186,7 @@ Cesàro convergence of $M_k$ and both estimates on the \emph{same} $E_k$ now giv
 \]
 The logarithm bound follows from $\log 8=3\log2$ and $\log2<0.6931471808$.
 
-\section{Frequency, conditional means and the clock}
+\section{Frequency, conditional means and the clock}\label{sec:clock}
 \input{coding-transfer}
 
 \subsection{Calibrating the type frequency}
@@ -229,14 +234,14 @@ Zero joint atoms satisfy this inequality directly with $0\log0=0$. Summation giv
 \input{grid-transfer}
 
 \section{Verification}\label{sec:verification}
-The classical proof establishes Theorem~\ref{thm:target} for the specified six-face domain. The directed R42 verifier evaluates the actual real functions by outward-enclosed endpoint arithmetic and explicit Taylor remainders. Its two receipts summarize the slabs and entropy bounds obtained from the cell calculations. The rational kernels bound the trace error and signed entropy cost, and certify the waiting-time constants and final quotient. Formula~\eqref{eq:mix} specifies the mixing frequency intrinsically from the homogeneous information and contraction rates. The numerical certification concerns the dimension endpoint and the homogeneous surplus, with the mixing frequency given in exact formula form.
+The proof of Theorem~\ref{thm:target} uses finite certificates for the periodic profile and the explicit constants. The directed interval verifier encloses the real functions by outward-rounded arithmetic and explicit Taylor remainders. The rational checks bound the trace error and signed entropy cost and certify the waiting-time constants and final quotient. Formula~\eqref{eq:mix} specifies the mixing frequency from the homogeneous information and contraction rates. The Lean formalization verifies the periodic profile by an exact mixed-grid calculation and proves the analytic estimates and the whole-law endpoint for the specified six-face domain.
 
 \begingroup
 \setlength{\emergencystretch}{2em}
 \paragraph{Periodic potential.}
 The file \Lean{ABG4/PeriodicGenerator.lean} defines the exact triangular spectrum, mode averages and potential. In namespace \Lean{ABG4.Periodic}, the theorems \Lean{physicalG_harmonic} and \Lean{Q_eq_physical_gradient} identify the Euclidean harmonic function and its actual squared gradient. The theorems \Lean{slab_of_residual} and \Lean{smooth_graph_of_slabs} construct a \(C^2\) zero graph from certified centered residuals and positive slab slopes on a locally finite cover with chains of overlapping slabs at shared points. The theorem \Lean{periodMean_eq_grid} identifies the normalized integral of the actual density over the phase square with the average of its \(1024^2\) cell means. The theorem \Lean{entropy_of_cell_bounds} gives the strict entropy bound from real midpoint and Hessian inequalities. The classical directed replay uses this second-order test. The formal endpoint uses the mixed fourth-order calculation below.
 
-\Lean{PeriodicInterval.firstCell_slab} certifies the root bracket \([1/200,1/50]\) and the derivative lower bound \(1/4\) on the entire first phase cell \([0,\pi/512]^2\). The subsequent kernel replay in \Lean{ABG4.RowReplayPairGeometry} verifies the two R42 cells in row zero, columns zero and one. Both slabs have vertical derivative at least \(2/5\), both midpoint roots lie in the stated 48-bit brackets, and the crossing agrees on the shared edge. The four upper enclosures for the phase Hessian entries used in the quadrature are negative. The fixed-point evaluator verifies the center jet enclosures with the stated additional dyadic rounding. \Lean{ABG4.SlopeBlock32} proves the strict squared-slope bound \((79/100)^2\) on 32 consecutive real slabs and checks their shared crossings.
+\Lean{PeriodicInterval.firstCell_slab} certifies the root bracket \([1/200,1/50]\) and the derivative lower bound \(1/4\) on the entire first phase cell \([0,\pi/512]^2\). The kernel check in \Lean{ABG4.RowReplayPairGeometry} verifies the first two cells of that row. Both slabs have vertical derivative at least \(2/5\), both midpoint roots lie in the stated 48-bit brackets, and the crossing agrees on the shared edge. The four upper enclosures for the phase Hessian entries used in the quadrature are negative. The fixed-point evaluator verifies the center jet enclosures with the stated additional dyadic rounding. \Lean{ABG4.SlopeBlock32} proves the strict squared-slope bound \((79/100)^2\) on 32 consecutive real slabs and checks their shared crossings.
 
 \Lean{ABG4.IntegerRectSlabs} glues the actual periodic zero graph from closed rectangular slabs and their integer-grid adjacencies. \Lean{ABG4.ExprAxisDerivative} proves a finite formula for the fourth phase derivatives of the compensated density along the actual implicit branch. \Lean{ABG4.R42FourthQuadrature} gives the fourth-order midpoint error from the real derivative budgets. A directed run on \(256^2\) cells with the exported expression gives the entropy upper bound \(-0.0035502060301\), rounded upward, which is below \(-0.003549\). An adaptive directed run verifies the slope bound on the same branch. These directed runs provide additional numerical checks on the profile.
 
@@ -296,12 +301,12 @@ The comparison extension has the bounds for the squared Laplacian and the rounde
 \par
 \endgroup
 
+\section*{Code and data availability}
+The Lean formalization, directed interval and rational verification code, finite certificates, and instructions for reproducing the checks are available in the \href{https://github.com/alizeisnotalice/abg4-exact-dimension-lean}{public companion repository}.
+
 \begin{thebibliography}{9}
-\bibitem{mp} P. M\"orters and Y. Peres, \emph{Brownian Motion}, Cambridge University Press, 2010, Chapter 7. \href{https://www.mi.uni-koeln.de/~moerters/book/book.pdf}{Author manuscript}.
-\bibitem{abg} M. Albert, M. Badger and A. Genschaw, \emph{One-ring Bourgain alternative and a 5-decimal bound on the dimension of harmonic measure}, Section 2, Challenge 4, \href{https://arxiv.org/html/2610.28037v1\#S2}{arXiv:2610.28037v1}.
-\bibitem{jk} D. S. Jerison and C. E. Kenig, \emph{Boundary behavior of harmonic functions in non-tangentially accessible domains}, Adv. Math. \textbf{46} (1982), 80--147. \href{https://doi.org/10.1016/0001-8708(82)90055-X}{Publisher record}.
-\bibitem{r33} H. Tang and Z. Zheng, \source{paper/ten-shell-wolff/papers/ten-shell-en.tex}{\emph{A ten-shell Wolff construction}}, sections on the corrected profile, signed entropy and finite-pole consequence.
-\bibitem{r36} H. Tang and Z. Zheng, \source{paper/ten-shell-prescription/proof-source-en.md}{\emph{Prescribing the dimension of harmonic measure with a ten-shell generator}}, sections on edge tails, homogeneous blocks and the full boundary.
-\bibitem{r42} \source{paper/coarser-wolff/proof.md}{\emph{Coarser physical realization of a ten-shell Brownian example}} and its \source{paper/coarser-wolff/mixed-transfer.md}{mixed transfer}, archived research sources, round 42.
+\bibitem{abg} M. Albert, M. Badger, and A. Genschaw, \emph{One-ring Bourgain alternative and a 5-decimal bound on the dimension of harmonic measure}, preprint, 2026. \href{https://arxiv.org/abs/2610.28037v1}{arXiv:2610.28037v1}.
+\bibitem{jk} D. S. Jerison and C. E. Kenig, \emph{Boundary behavior of harmonic functions in non-tangentially accessible domains}, Adv. Math. \textbf{46} (1982), no.~1, 80--147. \href{https://doi.org/10.1016/0001-8708(82)90055-X}{doi:10.1016/0001-8708(82)90055-X}.
+\bibitem{mp} P. M\"orters and Y. Peres, \emph{Brownian Motion}, Cambridge University Press, 2010. \href{https://doi.org/10.1017/CBO9780511750489}{doi:10.1017/CBO9780511750489}.
 \end{thebibliography}
 \end{document}
