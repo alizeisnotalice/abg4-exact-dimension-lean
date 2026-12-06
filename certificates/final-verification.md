@@ -13,3 +13,7 @@ The mixed-root proof turns the homogeneous information and contraction rates int
 The production assembly compiled the numerical certificate, the generator and high-site estimates, and the exact-dimension theorem. Its five axiom queries used only `propext`, `Classical.choice` and `Quot.sound`. The separate source scan found no Lean `sorry`, `admit` or new axiom declarations in the proof files. [Audited endpoint declarations](../ABG4/R42QuarterFinal.lean)
 
 An isolated Lean 4.36.0 run of the first-exit audit against the checked production assembly exited with code 0. The same audit checks the strict positivity of the rational gain. Its five axiom queries each used only the three standard axioms above. [First-exit audit output](r42-endpoint-axioms.txt)
+
+## Standalone source build
+
+On 7 December 2026, the standalone release checkout completed `lake --fail-fast build` with exit status 0 and 17,716 jobs. Lake resumed the source build from its completed artifacts and used the pinned dependency cache. The build compiled `ABG4` and `ABG4.R42QuarterFinal`. The five axiom queries printed by the latter module again reported only `propext`, `Classical.choice` and `Quot.sound`. [Final declarations](../ABG4/R42QuarterFinal.lean)
