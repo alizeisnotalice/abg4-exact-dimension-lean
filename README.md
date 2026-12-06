@@ -1,6 +1,10 @@
 # Calibrating an exact dimension for a three-dimensional Brownian exit law
 
-Haotian Tang, Yibo Peng, and Zhihao Zheng
+| Author | Affiliation | Entering cohort |
+| --- | --- | --- |
+| Haotian Tang | School of Mathematical Sciences, Beijing Normal University | 2024 |
+| Yibo Peng | School of Mathematical Sciences, Beijing Normal University | 2025 |
+| Zhihao Zheng | School of Physics and Astronomy, Beijing Normal University | 2026 |
 
 [English manuscript](paper/paper-en.pdf) · [LaTeX source](paper/paper-en.tex) · [Theorem correspondence](THEOREMS.md) · [Lean verification](certificates/final-verification.md)
 
