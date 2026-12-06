@@ -2,7 +2,7 @@
 
 Haotian Tang, Yibo Peng, and Zhihao Zheng
 
-[English manuscript](paper/paper-en.pdf) · [LaTeX source](paper/paper-en.tex) · [Theorem correspondence](THEOREMS.md)
+[English manuscript](paper/paper-en.pdf) · [LaTeX source](paper/paper-en.tex) · [Theorem correspondence](THEOREMS.md) · [Lean verification](certificates/final-verification.md)
 
 ## Classical result
 
@@ -10,7 +10,9 @@ The manuscript proves that the ordinary Brownian first-exit law at the center of
 
 ## Lean result
 
-The Lean development constructs a bounded connected open cube graft from six isometric copies of one horizontal root. The actual mixed-root measure has full cylinder coverage, uniform second moments and almost-sure Euclidean ball trapping. Uniform paired aperture comparisons give the all-prefix word transfer, and the actual homogeneous word laws give both information and contraction rate limits. The rational endpoint theorem requires the generator bounds and the strict high-seed stationary surplus. [Actual trapping](ABG4/MixedWindowTrapping.lean) · [Homogeneous rate laws](ABG4/MixedHomogeneousCoding.lean) · [Rational endpoint](ABG4/MixedHomogeneousEndpoint.lean)
+`ABG4.R42QuarterFinal.exact_dimension` proves the same center-pole endpoint for the six-face construction. It gives a bounded connected open set in `Ambient 3` containing the origin. Its ordinary Brownian exit measure is carried by the frontier, has almost-everywhere local dimension \(2+21667200125/953884995657993\), and has this same upper Hausdorff dimension. The companion theorem `ABG4.R42QuarterFinal.generator_and_high_sites` constructs the rounded-generator bounds and physical high-site estimates used by the proof. [Final Lean declarations](ABG4/R42QuarterFinal.lean) · [Physical assembly](ABG4/R42QuarterPhysicalEndpoint.lean)
+
+The Lean development constructs a bounded connected open cube graft from six isometric copies of one horizontal root. The actual mixed-root measure has full cylinder coverage, uniform second moments and almost-sure Euclidean ball trapping. Uniform paired aperture comparisons give the all-prefix word transfer, and the actual homogeneous word laws give both information and contraction rate limits. The mixed-root transfer uses the generator bounds and the strict high-seed stationary surplus furnished by the physical assembly. [Actual trapping](ABG4/MixedWindowTrapping.lean) · [Homogeneous rate laws](ABG4/MixedHomogeneousCoding.lean) · [Rational endpoint](ABG4/MixedHomogeneousEndpoint.lean)
 
 The periodic generator and tapered graph use the actual triangular Fourier potential. The central mesh and the eight ring facets use exact upward nodal rounding. The oriented Whitney windows are disjoint and have the prescribed old fluid under the central slope and taper bounds. The finite and limiting mixed domains have actual two-sided graph comparisons, with interior and exterior balls of radius \(r/8\) at every boundary point and scale \(r\). Periodic divergence identifies the compensated entropy with physical signed surface entropy. Lean checks two adjacent R42 cells through the Hessian signs and 32 adjacent cells through the strict squared-slope bound. It also verifies the actual fourth phase derivatives and the tensor midpoint error. The directed verifier evaluates the complete \(256^2\) fourth-order entropy grid and the adaptive slope covering. [Oriented windows](ABG4/OrientedFacetWindows.lean) · [Phase geometry](ABG4/MixedPhaseGeometryIntegration.lean) · [Fourth-order and slope replay](checks/ABG4-fourth-and-slope.md)
 
@@ -24,19 +26,26 @@ The shared affine far atlas covers the actual boundary up to null seams. The ori
 
 The actual centered periodic model has unit mean flux and the signed mean from the periodic integral. Weighted averaging on the measured core gives the explicit error \(P\), including the physical affine slope weight and its logarithm. [Weighted period mean](ABG4/RellichR42PeriodicCore.lean)
 
-The mixed quadrature uses \(128^2\) parent cells for the fourth partials and \(256^2\) fine midpoint evaluations. Lean proves the exact two-grid implication at the original entropy threshold, checks the first parent and two fine midpoint guards, and places eight actual slope slabs on the selected parent graph. It separately replays the complete first row of 256 midpoint bounds. The full mixed mesh is verified by the directed evaluator. [Mixed grid](checks/R42MixedQuadrature.md)
+The mixed quadrature uses \(128^2\) parent cells for the fourth partials and \(256^2\) fine midpoint evaluations. Central reflection reduces the midpoint sum to twice the sum of its first 128 rows. Coordinate exchange and central reflection reduce the parent grid to 4,160 orbit representatives. The weighted fourth-derivative mean bound of 2,900 preserves the strict entropy threshold \(-3549/10^6\). [Mixed grid](checks/R42MixedQuadrature.md) · [Midpoint fold](ABG4/R42HalfMidpointFold.lean) · [Parent orbit assembly](ABG4/R42QuarterParentMerge.lean) · [Fourth-derivative budget](ABG4/R42QuarterParentBudget.lean)
 
-The physical endpoint is also connected to the indexed arithmetic catalogues. Reflection and coordinate exchange reduce the adaptive slope checks to a quarter of the finest phase grid. The indexed assembly checks that each accepted local slope enclosure attaches to its parent root branch. Complete parent, midpoint and slope catalogues remain the numerical input of this Lean endpoint. [Quarter slope](ABG4/R42QuarterSlope.lean) · [Catalogue endpoint](ABG4/R42CataloguePhysical.lean)
-
-Central reflection reduces the unchanged midpoint sum to twice the sum of the first 128 rows. All 128 rows and the doubled integer budget were kernel-checked in the independent replay workspace. Coordinate exchange together with the same central reflection reduces the parent grid to 4,160 orbit representatives. The weighted fourth-derivative sum uses a mean bound of 2,900 and retains the strict entropy threshold \(-3549/10^6\). The parent and slope catalogues continue to supply the remaining exact arithmetic. [Midpoint fold](ABG4/R42HalfMidpointFold.lean) · [Parent orbit assembly](ABG4/R42QuarterParentMerge.lean) · [Fourth-derivative budget](ABG4/R42QuarterParentBudget.lean)
+The quarter slope covering uses 27,859 leaves from 2,585 replay shards. The final Lean module combines the parent, midpoint and slope ledgers. It verifies that both the midpoint and slope enclosures attach to the selected parent root branch. Reflection and coordinate exchange extend the quarter slope bound to the full phase grid. [Quarter slope](ABG4/R42QuarterSlope.lean) · [Final assembly](ABG4/R42QuarterFinal.lean) · [SHA-256 source inventory](certificates/r42-kernel-source.sha256)
 
 ## Reproduction
 
 Use Lean v4.36.0 and the committed Lake manifest, which pins mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
 
+From the checkout root, verify the source inventory, build the project and run the endpoint audit. The audit writes the law as the first exit of Euclidean Brownian motion and checks probability, frontier support, the almost-everywhere limit and upper Hausdorff dimension. [Endpoint audit](checks/R42EndpointAudit.lean)
+
 ~~~sh
+shasum -a 256 -c certificates/r42-kernel-source.sha256
 lake exe cache get
 lake build
+lake env lean checks/R42EndpointAudit.lean
+~~~
+
+The earlier directed certificates and auxiliary audits can also be replayed.
+
+~~~sh
 lake env lean Axioms.lean
 lake env lean checks/AuditR42MixedQuadrature.lean
 python3 -B certificates/replay.py
@@ -59,7 +68,7 @@ The full replay writes newly generated receipts to a temporary directory and com
 
 The full replay completed with exit status 0 on 2026-12-05 using Python 3.13.18, NumPy 2.5.4, and a temporary directory on the data volume. Both 1024×1024 grids were recomputed with outward-enclosed IEEE binary64 interval arithmetic and explicit Taylor remainders. The replay checked that each enclosed midpoint root belongs to the monotone slab used for its Hessian bound. The regenerated receipts matched the archived SHA-256 digests.
 
-The default Lake build completed 9,168 jobs. The 437 main and 16 mixed-grid axiom queries used only `propext`, `Classical.choice`, and `Quot.sound`. The exported Lean derivative expression matched the archived 1,624-node expression byte for byte. A separate directed replay with 7,680-cell blocks gave entropy upper bound \(-0.003550206030116804\). The exact rational replays check the squared forcing, affine flux scaling, marked-cap and weighted averaging constants. [Lake output](certificates/build.txt) · [Axiom output](certificates/axioms.txt) · [Fourth-order checks](checks/ABG4-fourth-and-slope.md) · [Marked cap](checks/r42-marked-cap-constants.txt) · [Weighted average](checks/r42-weighted-period-budget.txt)
+The earlier Lake build recorded in the archived log completed 9,168 jobs. The 437 main and 16 mixed-grid axiom queries used only `propext`, `Classical.choice`, and `Quot.sound`. The exported Lean derivative expression matched the archived 1,624-node expression byte for byte. A separate directed replay with 7,680-cell blocks gave entropy upper bound \(-0.003550206030116804\). The exact rational replays check the squared forcing, affine flux scaling, marked-cap and weighted averaging constants. [Lake output](certificates/build.txt) · [Axiom output](certificates/axioms.txt) · [Fourth-order checks](checks/ABG4-fourth-and-slope.md) · [Marked cap](checks/r42-marked-cap-constants.txt) · [Weighted average](checks/r42-weighted-period-budget.txt)
 
 | Row block | Receipt SHA-256 |
 | --- | --- |

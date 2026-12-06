@@ -129,3 +129,4 @@ public import ABG4.R42CataloguePhysical
 public import ABG4.R42HalfMidpointFold
 public import ABG4.R42QuarterParentPointAttach
 public import ABG4.R42QuarterParentMerge
+public import ABG4.R42QuarterFinal

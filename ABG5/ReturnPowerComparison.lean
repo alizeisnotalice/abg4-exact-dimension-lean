@@ -1,7 +1,7 @@
 module
 
 public import ABG5.LocalReturnComparison
-public import ABG5.EntropyDefect
+public import ABG5.EntryComparison
 
 /-!
 # Power comparison from Brownian returns

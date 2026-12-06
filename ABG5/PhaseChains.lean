@@ -1,5 +1,6 @@
 module
 
+public import ABG5.CapAnchors
 public import Harmonic.VaryingDomains
 public import Harmonic.InteriorHarnack
 public import Mathlib.Analysis.Convex.PathConnected
@@ -707,6 +708,166 @@ theorem two_sided_phase_geometry_of_local_models [ProperSpace E] {D : Set E}
 
 end LocalComparison
 
+section BasalProduct
+
+/-- The closure of a straight basal product is the product of the
+closure. Approximation is performed at the point's own height. -/
+theorem closure_basal_product {n : ℕ} (U : Set (Ambient n)) :
+    closure (dropLast ⁻¹' U) = dropLast ⁻¹' closure U := by
+  refine subset_antisymm ((continuous_dropLast n).closure_preimage_subset U) ?_
+  intro x hx
+  change dropLast x ∈ closure U at hx
+  rw [Metric.mem_closure_iff] at hx ⊢
+  intro ε hε
+  obtain ⟨y, hy, hdist⟩ := hx ε hε
+  refine ⟨atHeight y x, show dropLast (atHeight y x) ∈ U by rwa [atHeight_drop], ?_⟩
+  rw [dist_comm, atHeight_dist, dist_comm]
+  exact hdist
+
+private theorem frontier_basal_product {n : ℕ} {U : Set (Ambient n)} (hU : IsOpen U) :
+    frontier (dropLast ⁻¹' U) = dropLast ⁻¹' frontier U := by
+  rw [frontier, frontier, closure_basal_product,
+    (hU.preimage (continuous_dropLast n)).interior_eq, hU.interior_eq, preimage_sdiff]
+
+private theorem atHeight_last {n : ℕ} (x : Ambient n) (y : Ambient (n+1)) :
+    atHeight x y (Fin.last n) = y (Fin.last n) := by simp [atHeight]
+
+private theorem atHeight_ext {n : ℕ} {x y : Ambient (n+1)}
+    (h : dropLast x = dropLast y) (hlast : x (Fin.last n) = y (Fin.last n)) : x = y := by
+  apply WithLp.ofLp_injective 2
+  funext i
+  refine Fin.lastCases hlast (fun j => ?_) i
+  exact congrArg (fun u : Ambient n => u j) h
+
+private theorem atHeight_self {n : ℕ} (x : Ambient (n+1)) : atHeight (dropLast x) x = x :=
+  atHeight_ext (atHeight_drop _ _) (atHeight_last _ _)
+
+private theorem atHeight_dist_same_height {n : ℕ} (x y : Ambient n) (p : Ambient (n+1)) :
+    dist (atHeight x p) (atHeight y p) = dist x y := by
+  have he : atHeight x (atHeight y p) = atHeight x p :=
+    atHeight_ext (by simp [atHeight_drop]) (by simp [atHeight_last])
+  rw [← he, atHeight_dist, atHeight_drop]
+
+private theorem dist_of_same_projection {n : ℕ} {x y : Ambient (n+1)}
+    (h : dropLast x = dropLast y) :
+    dist x y = |x (Fin.last n) - y (Fin.last n)| := by
+  rw [EuclideanSpace.dist_eq, Fin.sum_univ_castSucc]
+  have he (i : Fin n) : x i.castSucc = y i.castSucc :=
+    congrArg (fun p : Ambient n => p i) h
+  simp [he, Real.dist_eq, Real.sqrt_sq_eq_abs]
+
+private theorem ball_basal_product_of_horizontal {n : ℕ} {U : Set (Ambient n)}
+    {p : Ambient (n+1)} {s : ℝ} (h : ball (dropLast p) s ⊆ U) :
+    ball p s ⊆ dropLast ⁻¹' U :=
+  fun x hx => h ((dropLast_dist_le x p).trans_lt hx)
+
+/-- The straight basal product inherits two-sided corkscrews with a
+factor-two loss of aperture when the testing balls are Euclidean. -/
+theorem twoSidedPhaseBalls_basal_product {n : ℕ} {U : Set (Ambient n)}
+    (hU : IsOpen U) {a : ℝ} (ha : 0 < a) (ha₁ : a ≤ 1) (h : TwoSidedPhaseBalls U a) :
+    TwoSidedPhaseBalls (dropLast ⁻¹' U) (a/2) := by
+  intro z hz r hr
+  have hzb : dropLast z ∈ frontier U := by
+    rw [frontier_basal_product hU] at hz
+    exact hz
+  obtain ⟨x, y, hx, hy⟩ := h (dropLast z) hzb (r/2) (half_pos hr)
+  have hradius : (a/2)*r = a*(r/2) := by ring
+  have hp {p : Ambient n} {F : Set (Ambient n)}
+      (hp : ball p (a*(r/2)) ⊆ F ∩ ball (dropLast z) (r/2)) :
+      ball (atHeight p z) ((a/2)*r) ⊆ (dropLast ⁻¹' F) ∩ ball z r := by
+    rw [hradius]
+    refine subset_inter (ball_basal_product_of_horizontal ?_) ?_
+    · rw [atHeight_drop]
+      exact hp.trans inter_subset_left
+    · apply ball_subset_ball'
+      rw [atHeight_dist]
+      have hnear : dist p (dropLast z) < r/2 :=
+        (hp (mem_ball_self (mul_pos ha (half_pos hr)))).2
+      have hsmall := mul_le_mul_of_nonneg_right ha₁ (half_pos hr).le
+      linarith
+  refine ⟨atHeight x z, atHeight y z, hp hx, ?_⟩
+  simpa only [closure_basal_product, preimage_compl] using (hp hy)
+
+private theorem atHeight_down_height {n : ℕ} (u : Ambient n) (x : Ambient (n+1)) (t : ℝ) :
+    atHeight u (down x (x (Fin.last n)-t)) (Fin.last n) = t := by
+  rw [atHeight_last, down_last, sub_sub_cancel]
+
+/-- A chain in the basal slice lifts at the initial height. A vertical
+chain at its final projection completes the straight product chain. -/
+theorem clearedBallChain_basal_product {n : ℕ} {U : Set (Ambient n)}
+    {x y : Ambient (n+1)} {s : ℝ} {N M : ℕ} (_hs : 0 < s) (hM : 0 < M)
+    (hheight : |x (Fin.last n)-y (Fin.last n)| ≤ (M:ℝ)*s)
+    (hh : ClearedBallChain U (dropLast x) (dropLast y) s N) :
+    ClearedBallChain (dropLast ⁻¹' U) x y s (N+M) := by
+  obtain ⟨f, hf₀, hfN, hstep, hball⟩ := hh
+  let mid := atHeight (dropLast y) x
+  have hhorizontal : ClearedBallChain (dropLast ⁻¹' U) x mid s N := by
+    refine ⟨fun i => atHeight (f i) x, ?_, ?_, ?_, ?_⟩
+    · change atHeight (f 0) x = x
+      rw [hf₀, atHeight_self]
+    · change atHeight (f N) x = mid
+      rw [hfN]
+    · intro i hi
+      rw [atHeight_dist_same_height]
+      exact hstep i hi
+    · intro i hi
+      apply ball_basal_product_of_horizontal
+      rw [atHeight_drop]
+      exact hball i hi
+  have hyball : ball (dropLast y) (4*s) ⊆ U := hfN ▸ hball N le_rfl
+  have hvertical : ClearedBallChain (dropLast ⁻¹' U) mid y s M := by
+    let t (i : ℕ) := x (Fin.last n) + (i:ℝ)/(M:ℝ)*(y (Fin.last n)-x (Fin.last n))
+    let g (i : ℕ) := atHeight (dropLast y) (down x (x (Fin.last n)-t i))
+    have hM₀ : (0:ℝ) < M := Nat.cast_pos.mpr hM
+    have hdrop (i : ℕ) : dropLast (g i) = dropLast y := atHeight_drop _ _
+    have hgheight (i : ℕ) : g i (Fin.last n) = t i := atHeight_down_height _ _ _
+    refine ⟨g, ?_, ?_, ?_, ?_⟩
+    · exact atHeight_ext ((hdrop _).trans (atHeight_drop _ _).symm)
+        (by rw [hgheight, atHeight_last]; simp [t])
+    · exact atHeight_ext (hdrop _) (by rw [hgheight]; simp [t, hM₀.ne'])
+    · intro i _
+      rw [dist_of_same_projection ((hdrop i).trans (hdrop (i+1)).symm), hgheight, hgheight]
+      have hdiff : t i-t (i+1) = (x (Fin.last n)-y (Fin.last n))/(M:ℝ) := by
+        dsimp [t]
+        push_cast
+        ring
+      rw [hdiff, abs_div, abs_of_pos hM₀]
+      exact (div_le_iff₀ hM₀).mpr (by simpa only [mul_comm s] using hheight)
+    · intro i _
+      apply ball_basal_product_of_horizontal
+      rwa [hdrop]
+  exact hhorizontal.trans hvertical
+
+/-- The fixed-amplitude physical cap slice is exactly the straight basal
+product in the swept coordinates, including amplitude zero. -/
+theorem fixedAmplitude_sweptCap_chain {n : ℕ} {ι : Type*} (H : Set (Ambient n))
+    (c : ι → Ambient n) (K : ι → Set (Ambient n)) (a : ℝ)
+    {x y : Ambient (n+1)} {s : ℝ} {N M : ℕ} (hs : 0 < s) (hM : 0 < M)
+    (hheight : |x (Fin.last n)-y (Fin.last n)| ≤ (M:ℝ)*s)
+    (hc : ClearedBallChain (physicalCapSlice H c K (fun _ => a) 0)
+      (dropLast x) (dropLast y) s N) :
+    ClearedBallChain (sweptCap H c K (fun _ => a)) x y s (N+M) :=
+  clearedBallChain_basal_product hs hM hheight hc
+
+theorem fixedAmplitude_sweptCap_phaseBalls {n : ℕ} {ι : Type*} (H : Set (Ambient n))
+    (c : ι → Ambient n) (K : ι → Set (Ambient n)) (a : ℝ)
+    (hU : IsOpen (physicalCapSlice H c K (fun _ => a) 0))
+    {b : ℝ} (hb : 0 < b) (hb₁ : b ≤ 1)
+    (h : TwoSidedPhaseBalls (physicalCapSlice H c K (fun _ => a) 0) b) :
+    TwoSidedPhaseBalls (sweptCap H c K (fun _ => a)) (b/2) :=
+  twoSidedPhaseBalls_basal_product hU hb hb₁ h
+
+theorem fixedAmplitude_sweptCap_exterior_chain {n : ℕ} {ι : Type*} (H : Set (Ambient n))
+    (c : ι → Ambient n) (K : ι → Set (Ambient n)) (a : ℝ)
+    {x y : Ambient (n+1)} {s : ℝ} {N M : ℕ} (hs : 0 < s) (hM : 0 < M)
+    (hheight : |x (Fin.last n)-y (Fin.last n)| ≤ (M:ℝ)*s)
+    (hc : ClearedBallChain (closure (physicalCapSlice H c K (fun _ => a) 0))ᶜ
+      (dropLast x) (dropLast y) s N) :
+    ClearedBallChain (closure (sweptCap H c K (fun _ => a)))ᶜ x y s (N+M) := by
+  have he : sweptCap H c K (fun _ => a) = dropLast ⁻¹' physicalCapSlice H c K (fun _ => a) 0 := rfl
+  rw [he, closure_basal_product, ← preimage_compl]
+  exact clearedBallChain_basal_product hs hM hheight hc
+
 /-- The geometric chain feeds the existing interior harmonic-measure
 estimate. Almost-sure finite exit remains an explicit analytic input. -/
 theorem ClearedBallChain.harmonicMeasure_le {n : ℕ} (hn : 0 < n)
@@ -732,5 +893,7 @@ theorem VariableClearedBallChain.harmonicMeasure_le {n : ℕ} (hn : 0 < n)
       (ball_subset_ball (by linarith [(hstep i hi).1] : 2*r i ≤ 4*r i)).trans
         (hstep i hi).2.2.2)
   simpa only [hp₀, hpN] using hh
+
+end BasalProduct
 
 end ABG5

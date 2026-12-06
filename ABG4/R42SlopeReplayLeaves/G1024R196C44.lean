@@ -1,0 +1,38 @@
+module
+
+public import ABG4.R42SlopeLedger
+public import ABG4.R42SharedCharacters
+public import ABG4.R42SlopeCorners
+
+@[expose] public section
+namespace ABG4.R42SlopeReplayLeaves.G1024R196C44
+
+open ABG4.RowReplay ABG4.R42AdaptiveSlopeReplay ABG4.R42SlopeLedger ABG4.R42CatalogAssembly
+open ABG4.R42SharedCharacters
+open ABG4.R42SlopeCorners
+set_option maxRecDepth 30000
+set_option maxHeartbeats 0
+
+def data718 : Proposal := ⟨196,718,164562428141846,163783739187694,165341117095998,0,0⟩
+theorem checked718 : AcceptsUsing corners sharedCharacters (factor 2) data718 := by decide +kernel
+def certificate718 : CheckedProposal 2 196 718 := ⟨data718,rfl,rfl,sharedCharacters,corners,checked718⟩
+
+def data719 : Proposal := ⟨196,719,163448435350967,162668612460920,164228258241013,0,0⟩
+theorem checked719 : AcceptsUsing corners sharedCharacters (factor 2) data719 := by decide +kernel
+def certificate719 : CheckedProposal 2 196 719 := ⟨data719,rfl,rfl,sharedCharacters,corners,checked719⟩
+
+def ledger (k : Fin 3) (i j : ℕ) : Option (CheckedProposal k i j) := by
+  by_cases h : k = 2 ∧ i = 196 ∧ j = 718
+  · obtain ⟨rfl,rfl,rfl⟩ := h
+    exact some certificate718
+  ·
+    by_cases h : k = 2 ∧ i = 196 ∧ j = 719
+    · obtain ⟨rfl,rfl,rfl⟩ := h
+      exact some certificate719
+    ·
+      exact none
+
+#print axioms checked718
+#print axioms checked719
+
+end ABG4.R42SlopeReplayLeaves.G1024R196C44

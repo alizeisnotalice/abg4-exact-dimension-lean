@@ -1,0 +1,5 @@
+'ABG4.R42QuarterFinal.numerical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42QuarterFinal.exact_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.R42QuarterFinal.generator_and_high_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ReleaseAudit.actual_first_exit_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG4.ReleaseAudit.positive_gain' depends on axioms: [propext, Classical.choice, Quot.sound]

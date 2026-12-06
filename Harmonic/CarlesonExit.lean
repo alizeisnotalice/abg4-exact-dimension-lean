@@ -78,7 +78,7 @@ private theorem carleson_growth_iteration {X : Type*} [MetricSpace X]
     linarith))
   exact (not_lt_of_ge (hB x hxBall)) (hj.trans hxLarge)
 
-private theorem nearest_compl_mem_frontier {n : ℕ} {D : Set (Ambient n)}
+theorem nearest_compl_mem_frontier {n : ℕ} {D : Set (Ambient n)}
     (hD : IsOpen D) (hDc : Dᶜ.Nonempty) {p : Ambient n} (hp : p ∈ D) :
     ∃ x ∈ frontier D, dist p x = Metric.infDist p Dᶜ := by
   obtain ⟨x, hx, hdist⟩ := hD.isClosed_compl.exists_infDist_eq_dist hDc p

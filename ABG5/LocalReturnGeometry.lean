@@ -13,24 +13,6 @@ open scoped ENNReal
 
 namespace ABG5
 
-private theorem nearest_compl_mem_frontier {n : ℕ} {D : Set (Ambient n)}
-    (hD : IsOpen D) (hDc : Dᶜ.Nonempty) {p : Ambient n} (hp : p ∈ D) :
-    ∃ x ∈ frontier D, dist p x = Metric.infDist p Dᶜ := by
-  obtain ⟨x, hx, hdist⟩ := hD.isClosed_compl.exists_infDist_eq_dist hDc p
-  have hd : 0 < Metric.infDist p Dᶜ :=
-    (hD.isClosed_compl.notMem_iff_infDist_pos hDc).1 (notMem_compl_iff.mpr hp)
-  have hBall : ball p (Metric.infDist p Dᶜ) ⊆ D := by
-    intro y hy
-    by_contra hyD
-    have h := Metric.infDist_le_dist_of_mem (x := p) (show y ∈ Dᶜ from hyD)
-    rw [dist_comm] at h
-    exact (not_lt_of_ge h) (mem_ball.mp hy)
-  have hxC : x ∈ closure D := by
-    apply closure_mono hBall
-    rw [closure_ball p hd.ne', mem_closedBall, dist_comm, hdist]
-  exact ⟨x, ⟨hxC, by simpa only [hD.interior_eq, mem_compl_iff] using hx⟩, hdist.symm⟩
-
-
 noncomputable section
 
 private theorem geometric_scale {L q t : ℝ} (hL : 1 < L) (hq : 0 < q) (hq₁ : q < 1)

@@ -180,11 +180,11 @@ theorem le_dimH_of_eventually_ball_le {μ : Measure X} {s : Set X} {d : ℝ≥0}
   rw [measure_mono_null hsub hz] at hval
   exact nonpos_iff_eq_zero.mp hval
 
-/-- If a finite measure admits the stated pointwise small-ball lower bound,
-the set of centers has Hausdorff dimension at most the exponent. -/
-theorem dimH_le_of_eventually_le_ball [SecondCountableTopology X]
+/-- A finite measure with a lower mass bound at arbitrarily small radii
+gives an upper bound on the Hausdorff dimension of the centers. -/
+theorem dimH_le_of_frequently_le_ball [SecondCountableTopology X]
     {μ : Measure X} [IsFiniteMeasure μ] {s : Set X} {d : ℝ≥0}
-    (h : ∀ x ∈ s, ∀ᶠ r : ℝ in 𝓝[>] 0, ENNReal.ofReal r ^ (d : ℝ) ≤ μ (ball x r)) :
+    (h : ∀ x ∈ s, ∃ᶠ r : ℝ in 𝓝[>] 0, ENNReal.ofReal r ^ (d : ℝ) ≤ μ (ball x r)) :
     dimH s ≤ (d : ℝ≥0∞) := by
   classical
   let T (R : ℝ) : Set (X × ℝ) := {p | p.1 ∈ s ∧ 0 < p.2 ∧ p.2 < R ∧
@@ -197,15 +197,13 @@ theorem dimH_le_of_eventually_le_ball [SecondCountableTopology X]
       Vitali.exists_disjoint_subfamily_covering_enlargement_ball (T (R n)) Prod.fst Prod.snd
         (R n) (fun p hp => hp.2.2.1.le) 4 (by norm_num)
     refine ⟨u, hut, hdisj, fun x hx => ?_⟩
-    obtain ⟨δ, hδ, hp⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp (h x hx)
-    let r := min δ (R n) / 2
-    have hrmin : 0 < min δ (R n) := lt_min (show 0 < δ from hδ) (by positivity)
-    have hr : 0 < r := half_pos hrmin
-    have hlt : r < min δ (R n) := half_lt_self hrmin
-    have hmem : (x, r) ∈ T (R n) := ⟨hx, hr, hlt.trans_le (min_le_right _ _),
-      hp ⟨hr, hlt.trans_le (min_le_left _ _)⟩⟩
+    have hpositive : ∀ᶠ r : ℝ in 𝓝[>] 0, 0 < r := self_mem_nhdsWithin
+    have hsmall : ∀ᶠ r : ℝ in 𝓝[>] 0, r ∈ Ioo 0 (R n) :=
+      hpositive.and (mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by positivity)))
+    obtain ⟨r, hrm, hr⟩ := ((h x hx).and_eventually hsmall).exists
+    have hmem : (x, r) ∈ T (R n) := ⟨hx, hr.1, hr.2, hrm⟩
     obtain ⟨p, hp', hball⟩ := hu (x, r) hmem
-    exact mem_iUnion.mpr ⟨⟨p, hp'⟩, hball (mem_ball_self hr)⟩
+    exact mem_iUnion.mpr ⟨⟨p, hp'⟩, hball (mem_ball_self hr.1)⟩
   choose u hut hdisj hu using hcover
   have hcount (n : ℕ) : Countable (u n) :=
     (hdisj n).countable_of_isOpen (fun _ _ => isOpen_ball)
@@ -238,6 +236,14 @@ theorem dimH_le_of_eventually_le_ball [SecondCountableTopology X]
   exact dimH_le_of_hausdorffMeasure_ne_top (ne_top_of_le_ne_top
     (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg d.2 ENNReal.ofReal_ne_top)
       (measure_ne_top μ _)) hmass)
+
+/-- A small-ball lower mass bound at every sufficiently small radius is a
+special case of the arbitrarily-small-radii estimate. -/
+theorem dimH_le_of_eventually_le_ball [SecondCountableTopology X]
+    {μ : Measure X} [IsFiniteMeasure μ] {s : Set X} {d : ℝ≥0}
+    (h : ∀ x ∈ s, ∀ᶠ r : ℝ in 𝓝[>] 0, ENNReal.ofReal r ^ (d : ℝ) ≤ μ (ball x r)) :
+    dimH s ≤ (d : ℝ≥0∞) :=
+  dimH_le_of_frequently_le_ball (fun x hx => (h x hx).frequently)
 
 /-- The pointwise logarithmic quotient used to define local dimension. -/
 noncomputable def localDimensionQuotient (μ : Measure X) (x : X) (r : ℝ) : ℝ :=

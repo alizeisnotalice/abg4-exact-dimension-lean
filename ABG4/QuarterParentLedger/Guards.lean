@@ -1,0 +1,365 @@
+module
+
+public import ABG4.QuarterParentLedger.Checks000
+public import ABG4.QuarterParentLedger.Checks016
+public import ABG4.QuarterParentLedger.Checks032
+public import ABG4.QuarterParentLedger.Checks048
+public import ABG4.QuarterParentLedger.Checks064
+public import ABG4.QuarterParentLedger.Checks080
+public import ABG4.QuarterParentLedger.Checks096
+public import ABG4.QuarterParentLedger.Checks112
+
+@[expose] public section
+namespace ABG4.QuarterParentLedger
+
+open ABG4.R42QuarterParent ABG4.DyadicInterval ABG4.FixedR42Inputs ABG4.FixedR42Parent
+  ABG4.FixedR42RowCache ABG4.ModalPartialJet
+
+set_option maxRecDepth 4096
+set_option maxHeartbeats 0
+
+theorem allindex : ∀ i < 64, table.indexRow i := by
+  intro i hi
+  interval_cases i
+  · exact index0
+  · exact index1
+  · exact index2
+  · exact index3
+  · exact index4
+  · exact index5
+  · exact index6
+  · exact index7
+  · exact index8
+  · exact index9
+  · exact index10
+  · exact index11
+  · exact index12
+  · exact index13
+  · exact index14
+  · exact index15
+  · exact index16
+  · exact index17
+  · exact index18
+  · exact index19
+  · exact index20
+  · exact index21
+  · exact index22
+  · exact index23
+  · exact index24
+  · exact index25
+  · exact index26
+  · exact index27
+  · exact index28
+  · exact index29
+  · exact index30
+  · exact index31
+  · exact index32
+  · exact index33
+  · exact index34
+  · exact index35
+  · exact index36
+  · exact index37
+  · exact index38
+  · exact index39
+  · exact index40
+  · exact index41
+  · exact index42
+  · exact index43
+  · exact index44
+  · exact index45
+  · exact index46
+  · exact index47
+  · exact index48
+  · exact index49
+  · exact index50
+  · exact index51
+  · exact index52
+  · exact index53
+  · exact index54
+  · exact index55
+  · exact index56
+  · exact index57
+  · exact index58
+  · exact index59
+  · exact index60
+  · exact index61
+  · exact index62
+  · exact index63
+
+theorem alledge : ∀ i < 128, table.edgeRow i := by
+  intro i hi
+  interval_cases i
+  · exact edge0
+  · exact edge1
+  · exact edge2
+  · exact edge3
+  · exact edge4
+  · exact edge5
+  · exact edge6
+  · exact edge7
+  · exact edge8
+  · exact edge9
+  · exact edge10
+  · exact edge11
+  · exact edge12
+  · exact edge13
+  · exact edge14
+  · exact edge15
+  · exact edge16
+  · exact edge17
+  · exact edge18
+  · exact edge19
+  · exact edge20
+  · exact edge21
+  · exact edge22
+  · exact edge23
+  · exact edge24
+  · exact edge25
+  · exact edge26
+  · exact edge27
+  · exact edge28
+  · exact edge29
+  · exact edge30
+  · exact edge31
+  · exact edge32
+  · exact edge33
+  · exact edge34
+  · exact edge35
+  · exact edge36
+  · exact edge37
+  · exact edge38
+  · exact edge39
+  · exact edge40
+  · exact edge41
+  · exact edge42
+  · exact edge43
+  · exact edge44
+  · exact edge45
+  · exact edge46
+  · exact edge47
+  · exact edge48
+  · exact edge49
+  · exact edge50
+  · exact edge51
+  · exact edge52
+  · exact edge53
+  · exact edge54
+  · exact edge55
+  · exact edge56
+  · exact edge57
+  · exact edge58
+  · exact edge59
+  · exact edge60
+  · exact edge61
+  · exact edge62
+  · exact edge63
+  · exact edge64
+  · exact edge65
+  · exact edge66
+  · exact edge67
+  · exact edge68
+  · exact edge69
+  · exact edge70
+  · exact edge71
+  · exact edge72
+  · exact edge73
+  · exact edge74
+  · exact edge75
+  · exact edge76
+  · exact edge77
+  · exact edge78
+  · exact edge79
+  · exact edge80
+  · exact edge81
+  · exact edge82
+  · exact edge83
+  · exact edge84
+  · exact edge85
+  · exact edge86
+  · exact edge87
+  · exact edge88
+  · exact edge89
+  · exact edge90
+  · exact edge91
+  · exact edge92
+  · exact edge93
+  · exact edge94
+  · exact edge95
+  · exact edge96
+  · exact edge97
+  · exact edge98
+  · exact edge99
+  · exact edge100
+  · exact edge101
+  · exact edge102
+  · exact edge103
+  · exact edge104
+  · exact edge105
+  · exact edge106
+  · exact edge107
+  · exact edge108
+  · exact edge109
+  · exact edge110
+  · exact edge111
+  · exact edge112
+  · exact edge113
+  · exact edge114
+  · exact edge115
+  · exact edge116
+  · exact edge117
+  · exact edge118
+  · exact edge119
+  · exact edge120
+  · exact edge121
+  · exact edge122
+  · exact edge123
+  · exact edge124
+  · exact edge125
+  · exact edge126
+  · exact edge127
+
+theorem allfourth : ∀ i < 128, table.fourthRow i ≤ fourthNumerator i := by
+  intro i hi
+  interval_cases i
+  · exact fourth0
+  · exact fourth1
+  · exact fourth2
+  · exact fourth3
+  · exact fourth4
+  · exact fourth5
+  · exact fourth6
+  · exact fourth7
+  · exact fourth8
+  · exact fourth9
+  · exact fourth10
+  · exact fourth11
+  · exact fourth12
+  · exact fourth13
+  · exact fourth14
+  · exact fourth15
+  · exact fourth16
+  · exact fourth17
+  · exact fourth18
+  · exact fourth19
+  · exact fourth20
+  · exact fourth21
+  · exact fourth22
+  · exact fourth23
+  · exact fourth24
+  · exact fourth25
+  · exact fourth26
+  · exact fourth27
+  · exact fourth28
+  · exact fourth29
+  · exact fourth30
+  · exact fourth31
+  · exact fourth32
+  · exact fourth33
+  · exact fourth34
+  · exact fourth35
+  · exact fourth36
+  · exact fourth37
+  · exact fourth38
+  · exact fourth39
+  · exact fourth40
+  · exact fourth41
+  · exact fourth42
+  · exact fourth43
+  · exact fourth44
+  · exact fourth45
+  · exact fourth46
+  · exact fourth47
+  · exact fourth48
+  · exact fourth49
+  · exact fourth50
+  · exact fourth51
+  · exact fourth52
+  · exact fourth53
+  · exact fourth54
+  · exact fourth55
+  · exact fourth56
+  · exact fourth57
+  · exact fourth58
+  · exact fourth59
+  · exact fourth60
+  · exact fourth61
+  · exact fourth62
+  · exact fourth63
+  · exact fourth64
+  · exact fourth65
+  · exact fourth66
+  · exact fourth67
+  · exact fourth68
+  · exact fourth69
+  · exact fourth70
+  · exact fourth71
+  · exact fourth72
+  · exact fourth73
+  · exact fourth74
+  · exact fourth75
+  · exact fourth76
+  · exact fourth77
+  · exact fourth78
+  · exact fourth79
+  · exact fourth80
+  · exact fourth81
+  · exact fourth82
+  · exact fourth83
+  · exact fourth84
+  · exact fourth85
+  · exact fourth86
+  · exact fourth87
+  · exact fourth88
+  · exact fourth89
+  · exact fourth90
+  · exact fourth91
+  · exact fourth92
+  · exact fourth93
+  · exact fourth94
+  · exact fourth95
+  · exact fourth96
+  · exact fourth97
+  · exact fourth98
+  · exact fourth99
+  · exact fourth100
+  · exact fourth101
+  · exact fourth102
+  · exact fourth103
+  · exact fourth104
+  · exact fourth105
+  · exact fourth106
+  · exact fourth107
+  · exact fourth108
+  · exact fourth109
+  · exact fourth110
+  · exact fourth111
+  · exact fourth112
+  · exact fourth113
+  · exact fourth114
+  · exact fourth115
+  · exact fourth116
+  · exact fourth117
+  · exact fourth118
+  · exact fourth119
+  · exact fourth120
+  · exact fourth121
+  · exact fourth122
+  · exact fourth123
+  · exact fourth124
+  · exact fourth125
+  · exact fourth126
+  · exact fourth127
+
+def parentGuards : ParentGuards := table.parentGuards allindex alledge
+
+theorem vertical : ∀ r, Canonical r → (denom precision : ℤ) ≤ 8*(parentRaw (parentGuards.candidate r) eZ).lo :=
+  fun r _ => table.vertical r
+
+theorem fourthBudget : FourthBudget parentGuards :=
+  table.fourthBudget allindex alledge fourthNumerator allfourth (by decide +kernel)
+
+#print axioms parentGuards
+#print axioms vertical
+#print axioms fourthBudget
+
+end ABG4.QuarterParentLedger

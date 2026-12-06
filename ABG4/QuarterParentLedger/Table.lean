@@ -1,0 +1,276 @@
+module
+
+public import ABG4.QuarterParentLedger.Row00
+public import ABG4.QuarterParentLedger.Row01
+public import ABG4.QuarterParentLedger.Row02
+public import ABG4.QuarterParentLedger.Row03
+public import ABG4.QuarterParentLedger.Row04
+public import ABG4.QuarterParentLedger.Row05
+public import ABG4.QuarterParentLedger.Row06
+public import ABG4.QuarterParentLedger.Row07
+public import ABG4.QuarterParentLedger.Row08
+public import ABG4.QuarterParentLedger.Row09
+public import ABG4.QuarterParentLedger.Row10
+public import ABG4.QuarterParentLedger.Row11
+public import ABG4.QuarterParentLedger.Row12
+public import ABG4.QuarterParentLedger.Row13
+public import ABG4.QuarterParentLedger.Row14
+public import ABG4.QuarterParentLedger.Row15
+public import ABG4.QuarterParentLedger.Row16
+public import ABG4.QuarterParentLedger.Row17
+public import ABG4.QuarterParentLedger.Row18
+public import ABG4.QuarterParentLedger.Row19
+public import ABG4.QuarterParentLedger.Row20
+public import ABG4.QuarterParentLedger.Row21
+public import ABG4.QuarterParentLedger.Row22
+public import ABG4.QuarterParentLedger.Row23
+public import ABG4.QuarterParentLedger.Row24
+public import ABG4.QuarterParentLedger.Row25
+public import ABG4.QuarterParentLedger.Row26
+public import ABG4.QuarterParentLedger.Row27
+public import ABG4.QuarterParentLedger.Row28
+public import ABG4.QuarterParentLedger.Row29
+public import ABG4.QuarterParentLedger.Row30
+public import ABG4.QuarterParentLedger.Row31
+public import ABG4.QuarterParentLedger.Row32
+public import ABG4.QuarterParentLedger.Row33
+public import ABG4.QuarterParentLedger.Row34
+public import ABG4.QuarterParentLedger.Row35
+public import ABG4.QuarterParentLedger.Row36
+public import ABG4.QuarterParentLedger.Row37
+public import ABG4.QuarterParentLedger.Row38
+public import ABG4.QuarterParentLedger.Row39
+public import ABG4.QuarterParentLedger.Row40
+public import ABG4.QuarterParentLedger.Row41
+public import ABG4.QuarterParentLedger.Row42
+public import ABG4.QuarterParentLedger.Row43
+public import ABG4.QuarterParentLedger.Row44
+public import ABG4.QuarterParentLedger.Row45
+public import ABG4.QuarterParentLedger.Row46
+public import ABG4.QuarterParentLedger.Row47
+public import ABG4.QuarterParentLedger.Row48
+public import ABG4.QuarterParentLedger.Row49
+public import ABG4.QuarterParentLedger.Row50
+public import ABG4.QuarterParentLedger.Row51
+public import ABG4.QuarterParentLedger.Row52
+public import ABG4.QuarterParentLedger.Row53
+public import ABG4.QuarterParentLedger.Row54
+public import ABG4.QuarterParentLedger.Row55
+public import ABG4.QuarterParentLedger.Row56
+public import ABG4.QuarterParentLedger.Row57
+public import ABG4.QuarterParentLedger.Row58
+public import ABG4.QuarterParentLedger.Row59
+public import ABG4.QuarterParentLedger.Row60
+public import ABG4.QuarterParentLedger.Row61
+public import ABG4.QuarterParentLedger.Row62
+public import ABG4.QuarterParentLedger.Row63
+
+@[expose] public section
+namespace ABG4.QuarterParentLedger
+
+open ABG4.R42QuarterParent
+
+set_option maxRecDepth 4096
+set_option maxHeartbeats 0
+
+def rows : ℕ → Array MergeEntry
+  | 0 => Row00.entries
+  | 1 => Row01.entries
+  | 2 => Row02.entries
+  | 3 => Row03.entries
+  | 4 => Row04.entries
+  | 5 => Row05.entries
+  | 6 => Row06.entries
+  | 7 => Row07.entries
+  | 8 => Row08.entries
+  | 9 => Row09.entries
+  | 10 => Row10.entries
+  | 11 => Row11.entries
+  | 12 => Row12.entries
+  | 13 => Row13.entries
+  | 14 => Row14.entries
+  | 15 => Row15.entries
+  | 16 => Row16.entries
+  | 17 => Row17.entries
+  | 18 => Row18.entries
+  | 19 => Row19.entries
+  | 20 => Row20.entries
+  | 21 => Row21.entries
+  | 22 => Row22.entries
+  | 23 => Row23.entries
+  | 24 => Row24.entries
+  | 25 => Row25.entries
+  | 26 => Row26.entries
+  | 27 => Row27.entries
+  | 28 => Row28.entries
+  | 29 => Row29.entries
+  | 30 => Row30.entries
+  | 31 => Row31.entries
+  | 32 => Row32.entries
+  | 33 => Row33.entries
+  | 34 => Row34.entries
+  | 35 => Row35.entries
+  | 36 => Row36.entries
+  | 37 => Row37.entries
+  | 38 => Row38.entries
+  | 39 => Row39.entries
+  | 40 => Row40.entries
+  | 41 => Row41.entries
+  | 42 => Row42.entries
+  | 43 => Row43.entries
+  | 44 => Row44.entries
+  | 45 => Row45.entries
+  | 46 => Row46.entries
+  | 47 => Row47.entries
+  | 48 => Row48.entries
+  | 49 => Row49.entries
+  | 50 => Row50.entries
+  | 51 => Row51.entries
+  | 52 => Row52.entries
+  | 53 => Row53.entries
+  | 54 => Row54.entries
+  | 55 => Row55.entries
+  | 56 => Row56.entries
+  | 57 => Row57.entries
+  | 58 => Row58.entries
+  | 59 => Row59.entries
+  | 60 => Row60.entries
+  | 61 => Row61.entries
+  | 62 => Row62.entries
+  | 63 => Row63.entries
+  | _ => #[]
+
+def table : MergeTable := ⟨rows, Row00.entry0_0⟩
+
+def fourthNumerator : ℕ → ℤ
+  | 0 => 954577900411690225309154911258
+  | 1 => 943868501283469523423537823197
+  | 2 => 927823548014636470597408850920
+  | 3 => 901166380172312133605602148926
+  | 4 => 872946333003283907142416764870
+  | 5 => 841999777641078853165729328940
+  | 6 => 807432323595403781716341973883
+  | 7 => 778783009082492633570047880710
+  | 8 => 755320385201562418960268967726
+  | 9 => 738095205148297004632953707010
+  | 10 => 728694762546629747736915817077
+  | 11 => 730135513260261002752510493852
+  | 12 => 746449552512690785928772522226
+  | 13 => 778147157294790402671965410368
+  | 14 => 819116976065079275664575453163
+  | 15 => 867713038727402715283786317027
+  | 16 => 923727874466445962171956212707
+  | 17 => 974587509075671161404011464888
+  | 18 => 1016998616473681392605463543669
+  | 19 => 1034642924224438285880863007875
+  | 20 => 1013408393525973348324218547579
+  | 21 => 938226299390453818294785604401
+  | 22 => 806141491866478078973989369806
+  | 23 => 654558708021300502202845942831
+  | 24 => 497154159688828081385791337804
+  | 25 => 368524724387418207453155961805
+  | 26 => 274135650514570211208995027146
+  | 27 => 205519322359868559421001062377
+  | 28 => 159417919237319303884149447987
+  | 29 => 131484739180289297011192111374
+  | 30 => 115822600945847089579923400038
+  | 31 => 105809481876355079041383073316
+  | 32 => 98023762528310113570977952983
+  | 33 => 92032086403620558914603373255
+  | 34 => 86680801541037883857299204145
+  | 35 => 81702721098937557572442234543
+  | 36 => 76403346190217078235951874760
+  | 37 => 69699137253658978002105765048
+  | 38 => 62388678531605164249490698671
+  | 39 => 54582387500689249582295084193
+  | 40 => 46334624399484416401813970936
+  | 41 => 38090950065179939833327067400
+  | 42 => 30190423660417410426666982497
+  | 43 => 24410244860147312001196287769
+  | 44 => 19441534020728305539114348398
+  | 45 => 15342676608259424239488407745
+  | 46 => 12073742050827721489997346924
+  | 47 => 9535906498011389857960267657
+  | 48 => 7612400454500151692520630019
+  | 49 => 6139424316359234770625575630
+  | 50 => 4986786752777161292731684272
+  | 51 => 4080358566245073049401905401
+  | 52 => 3379890942304751349159227072
+  | 53 => 2838707007028887065550781595
+  | 54 => 2412483586569726189565196383
+  | 55 => 2068987268070925174060802217
+  | 56 => 1792664130354056468096284753
+  | 57 => 1572622829490901011524378209
+  | 58 => 1400096804555982788100547156
+  | 59 => 1267249256730988829601739392
+  | 60 => 1170466767217706233539685008
+  | 61 => 1103843985449733723005175388
+  | 62 => 1058378779542126297234010058
+  | 63 => 1035890740054425296063556480
+  | 64 => 1035890740054425296063556480
+  | 65 => 1058378779542126297234010058
+  | 66 => 1103843985449733723005175388
+  | 67 => 1170466767217706233539685008
+  | 68 => 1267249256730988829601739392
+  | 69 => 1400096804555982788100547156
+  | 70 => 1572622829490901011524378209
+  | 71 => 1792664130354056468096284753
+  | 72 => 2068987268070925174060802217
+  | 73 => 2412483586569726189565196383
+  | 74 => 2838707007028887065550781595
+  | 75 => 3379890942304751349159227072
+  | 76 => 4080358566245073049401905401
+  | 77 => 4986786752777161292731684272
+  | 78 => 6139424316359234770625575630
+  | 79 => 7612400454500151692520630019
+  | 80 => 9535906498011389857960267657
+  | 81 => 12073742050827721489997346924
+  | 82 => 15342676608259424239488407745
+  | 83 => 19441534020728305539114348398
+  | 84 => 24410244860147312001196287769
+  | 85 => 30190423660417410426666982497
+  | 86 => 38090950065179939833327067400
+  | 87 => 46334624399484416401813970936
+  | 88 => 54582387500689249582295084193
+  | 89 => 62388678531605164249490698671
+  | 90 => 69699137253658978002105765048
+  | 91 => 76403346190217078235951874760
+  | 92 => 81702721098937557572442234543
+  | 93 => 86680801541037883857299204145
+  | 94 => 92032086403620558914603373255
+  | 95 => 98023762528310113570977952983
+  | 96 => 105809481876355079041383073316
+  | 97 => 115822600945847089579923400038
+  | 98 => 131484739180289297011192111374
+  | 99 => 159417919237319303884149447987
+  | 100 => 205519322359868559421001062377
+  | 101 => 274135650514570211208995027146
+  | 102 => 368524724387418207453155961805
+  | 103 => 497154159688828081385791337804
+  | 104 => 654558708021300502202845942831
+  | 105 => 806141491866478078973989369806
+  | 106 => 938226299390453818294785604401
+  | 107 => 1013408393525973348324218547579
+  | 108 => 1034642924224438285880863007875
+  | 109 => 1016998616473681392605463543669
+  | 110 => 974587509075671161404011464888
+  | 111 => 923727874466445962171956212707
+  | 112 => 867713038727402715283786317027
+  | 113 => 819116976065079275664575453163
+  | 114 => 778147157294790402671965410368
+  | 115 => 746449552512690785928772522226
+  | 116 => 730135513260261002752510493852
+  | 117 => 728694762546629747736915817077
+  | 118 => 738095205148297004632953707010
+  | 119 => 755320385201562418960268967726
+  | 120 => 778783009082492633570047880710
+  | 121 => 807432323595403781716341973883
+  | 122 => 841999777641078853165729328940
+  | 123 => 872946333003283907142416764870
+  | 124 => 901166380172312133605602148926
+  | 125 => 927823548014636470597408850920
+  | 126 => 943868501283469523423537823197
+  | 127 => 954577900411690225309154911258
+  | _ => 0
+
+end ABG4.QuarterParentLedger

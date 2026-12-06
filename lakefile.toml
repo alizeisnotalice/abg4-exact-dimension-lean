@@ -1,6 +1,7 @@
 name = "abg4_exact_dimension_lean"
 version = "0.1.0"
 defaultTargets = ["ABG4"]
+weakLeanArgs = ["-j", "1"]
 
 [[require]]
 name = "mathlib"
@@ -12,6 +13,40 @@ name = "ABG4"
 
 [[lean_lib]]
 name = "Harmonic"
+roots = []
+globs = ["Harmonic.+"]
 
 [[lean_lib]]
-name = "ABG5"
+name = "ABG5SeedSupport"
+roots = []
+globs = [
+  "ABG5.AddressLaw",
+  "ABG5.Cap",
+  "ABG5.CapAnchors",
+  "ABG5.CapHoles",
+  "ABG5.Entropy",
+  "ABG5.EntropyDefect",
+  "ABG5.EntryComparison",
+  "ABG5.ExitGrid",
+  "ABG5.Geometry",
+  "ABG5.Grid",
+  "ABG5.InformationRate",
+  "ABG5.LocalReturnComparison",
+  "ABG5.LocalReturnGeometry",
+  "ABG5.LocalizedPhaseChains",
+  "ABG5.MovingGrid",
+  "ABG5.NestedGrid",
+  "ABG5.PhaseChains",
+  "ABG5.PhaseFluxDoubling",
+  "ABG5.Projection",
+  "ABG5.ResetHoles",
+  "ABG5.ReturnPowerComparison",
+  "ABG5.SimilarityReturnWindows",
+  "ABG5.SliceHoles",
+  "ABG5.StationaryAddress",
+]
+
+[[lean_lib]]
+name = "SlopeAcceleration"
+roots = []
+globs = ["SlopeAcceleration.+"]
